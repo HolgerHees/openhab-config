@@ -43,14 +43,21 @@ things:
         config:
           stateTopic: wattwaechter/SENSOR
           transformationPattern:
-            - "JSONPATH:$.LK13BE.total"
+            - "JSONPATH:$.SGM.E_in"
       supply:
         type: number
         label: Einspeisung
         config:
           stateTopic: wattwaechter/SENSOR
           transformationPattern:
-            - "JSONPATH:$.LK13BE.total_out"
+            - "JSONPATH:$.SGM.E_out"
+      power:
+        type: number
+        label: Leistung
+        config:
+          stateTopic: wattwaechter/SENSOR
+          transformationPattern:
+            - "JSONPATH:$.SGM.Power"
 
   mqtt:topic:mosquitto:weatherstation:
     bridge: mqtt:broker:mosquitto

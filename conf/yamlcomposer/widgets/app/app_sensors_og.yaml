@@ -11,7 +11,7 @@ vars:
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Schlafzimmer", item: "pFF_Bedroom_Air_Sensor_Message", icon: "oh:selftemperature", target: {widget: "widget:app_sensors_og_bedroom"}}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Ankleide", item: "pFF_Dressingroom_Air_Sensor_Message", icon: "oh:selftemperature"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Sportzimmer", item: "pFF_Dressingroom_Air_Sensor_Message", icon: "oh:selftemperature", target: {widget: "widget:app_sensors_og_sportroom"}}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Sportzimmer", item: "pFF_Fitnessroom_Air_Sensor_Message", icon: "oh:selftemperature", target: {widget: "widget:app_sensors_og_sportroom"}}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Schminkzimmer", item: "pFF_Makeuproom_Air_Sensor_Message", icon: "oh:selftemperature", target: {widget: "widget:app_sensors_og_makeuproom"}}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Badezimmer", item: "pFF_Bathroom_Air_Sensor_Message", icon: "oh:selftemperature", target: {widget: "widget:app_sensors_og_bathroom"}}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Flur oben", item: "pFF_Corridor_Air_Sensor_Message", icon: "oh:selftemperature", target: {widget: "widget:app_sensors_og_corridor"}}}

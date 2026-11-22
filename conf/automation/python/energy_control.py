@@ -2,6 +2,7 @@ import math
 import json
 import threading
 import time
+import traceback
 
 from datetime import datetime, timedelta
 
@@ -35,7 +36,7 @@ class Config:
     #Offshore-Netzumlage: 0,941 ct/kWh
     #Aufschlag für besondere Netznutzung (AbN): 1,559 ct/kWh
     ENERGY_TRAFFIC_COST_PER_KWH = 0.12 + 0.00446 + 0.00941 + 0.01559
-    VAT_COST = 1.19 # %
+    VAT_COST = 1.19 # MWSt
 
     STORAGE_MAX_CAPACITY = None
     STORAGE_EMERGENCY_ENERGY_SOC = None
@@ -51,7 +52,7 @@ class Config:
     #SOLAR_SAFETY_TRESHOLD = 2.0 #1.5 # special logic applies only if 160% of needed energy is expected as solar
     SOLAR_CHARGE_ENDING_TRESHOLD = 0.66 # solar charging should be done, after 66% of total expected charge
 
-    SLEEP_DURATION = 6
+    SLEEP_DURATION = 8
     MAX_CONSUMPTION_PER_DAY = 25.0
     BASE_NIGHT_CONSUMPTION_PER_HOUR = 0.5
     BASE_DAY_CONSUMPTION_PER_HOUR = (MAX_CONSUMPTION_PER_DAY - (SLEEP_DURATION * BASE_NIGHT_CONSUMPTION_PER_HOUR)) / (24 - SLEEP_DURATION)
@@ -64,38 +65,30 @@ class Config:
     HEATING_WW_ENERGY = 1.4 # 2 times 0.7kw
 
     HEATING_HK_JAZ = 4.5
-    #HEATING_MAX_TEMPERATURE = 15.0
+    HEATING_HK_GAS_BY_TEMP = {   # Außentemperatur °C -> m³ Gas/Tag (Messwerte)
+        -20.0: 16.0,
+         -8.0: 10.3,
+         -6.0:  9.6,
+          6.0:  6.0,
+          9.0:  4.0,
+         11.0:  3.55,
+         18.0:  0.0,
+    }
+    GAS_KWH_PER_M3 = 11.5
+
     @staticmethod
     def HEATING_HK_LAMBDA(temp):
-        return ((-0.1417 * temp + 4.1397) * 11.5 / Config.HEATING_HK_JAZ) - Config.HEATING_WW_ENERGY # function comes from gemini, generating a diagramm from data below
-    #from openhab import Registry
-    #from datetime import datetime, timedelta
-    #temp_persistence = Registry.getItem("pOutdoor_WeatherStation_Temperature").getPersistence("jdbc")
-    #gas_persistence = Registry.getItem("pGF_Utilityroom_Gas_Meter_Current_Count").getPersistence("jdbc")
-    #now = datetime.now()
-    #end = datetime.now().replace(day=1, month=1, year=now.year-1, hour=0, minute=0, second=0, microsecond=0)
-    #start = end.replace(year=end.year-1)
-    #rows = [["Date","Gas","Temperature"]]
-    #slot = start
-    #while slot < end:
-    #    _slot = slot + timedelta(days=1)
-    #    temp_value = round(temp_persistence.averageBetween(slot, _slot).doubleValue(), 1)
-    #    gas_value = round(gas_persistence.deltaBetween(slot, _slot).doubleValue(), 2)
-    #    rows.append([slot.date().isoformat(), gas_value, temp_value])
-    #    slot = _slot
-    #print(rows)
-
-    # 18      =>      0.00
-    # 11      =>      3.55
-    # 9       =>      4.00
-    # 6       =>      6.00
-    #-6       =>      9.60
-    #-8       =>      10.30
-    #-20      =>      16.00
-    #HEATING_MAX_TEMPERATURE = 18.0
-    #HEATING_MIN_TEMPERATURE = -20.0
-    #HEATING_MAX_ENERGY = ( 16.05 * 11.5 ) / HEATING_HK_JAZ
-    #HEATING_MAX_ENERGY = ( 15.5 * 11.5 ) / HEATING_HK_JAZ # - 0.5m³ (whater heating)
+        pts = sorted(Config.HEATING_HK_GAS_BY_TEMP.items())   # aufsteigend nach Temperatur
+        if temp <= pts[0][0]:
+            gas = pts[0][1]                                    # kälter als Tabelle: Maximum halten
+        elif temp >= pts[-1][0]:
+            gas = pts[-1][1]                                   # ab Heizgrenze: 0
+        else:
+            for (t0, g0), (t1, g1) in zip(pts, pts[1:]):
+                if t0 <= temp <= t1:
+                    gas = g0 + (g1 - g0) * (temp - t0) / (t1 - t0)
+                    break
+        return max(gas * Config.GAS_KWH_PER_M3 / Config.HEATING_HK_JAZ - Config.HEATING_WW_ENERGY, 0)
 
     VENTILATION_BASE_ENERGY = 0.7 # KW per day
     COOLING_MIN_ENERGY = 4.0 # KW per day
@@ -249,7 +242,7 @@ class StorageInfo:
             if demand_diff < consumption_diff:
                 self.logger.info("SOLAR ONLY CHARGE • DIFF: {} ({})".format(storage_diff, total_charge))
                 new_solar_energy_soc = current_battery_energy_soc - current_grid_energy_soc
-            elif production_diff < 0.01: # smaller then 10 Watt
+            elif production_diff < 0.01: # smaller then 10 Wh
                 self.logger.info("GRID ONLY CHARGE • DIFF: {} ({})".format(storage_diff, total_charge))
                 new_solar_energy_soc = current_solar_energy_soc
             else:
@@ -327,7 +320,7 @@ class StoragePower:
         self.avg_current_temperature = self.avg_expected_temperature = None
         self.target_hk_temperature = self.target_ww_temperature = None
 
-        self.next_cache_calculation = datetime.now().astimezone()
+        self.cache_date = self.next_cache_calculation = datetime.now().astimezone()
         self.expected_solar_productions = None
 
         self.charging_helper = ChargingHelper(Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc"))
@@ -336,10 +329,10 @@ class StoragePower:
         if now >= self.next_temperature_calculation:
             _start = (now - timedelta(hours=24))
             self.max_temperature_past = Registry.getItem("pOutdoor_WeatherStation_Temperature").getPersistence("jdbc").maximumBetween(_start, now).getState().doubleValue()
-            self.avg_day_temperature_past = Registry.getItem("pOutdoor_WeatherStation_Temperature").getPersistence("jdbc").averageBetween(_start.replace(hour=8), _start.replace(hour=20)).doubleValue()
+            self.avg_day_temperature_past = Registry.getItem("pOutdoor_WeatherStation_Temperature").getPersistence("jdbc").averageBetween(_start.replace(hour=8, minute=0, second=0, microsecond=0), _start.replace(hour=20, minute=0, second=0, microsecond=0)).doubleValue()
 
             self.max_temperature_today = Registry.getItem("pOutdoor_WeatherService_Temperature").getPersistence("jdbc").maximumBetween(now, now+timedelta(hours=24)).getState().doubleValue()
-            self.avg_day_temperature_today = Registry.getItem("pOutdoor_WeatherStation_Temperature").getPersistence("jdbc").averageBetween(now.replace(hour=8), now.replace(hour=20)).doubleValue()
+            self.avg_day_temperature_today = Registry.getItem("pOutdoor_WeatherService_Temperature").getPersistence("jdbc").averageBetween(now.replace(hour=8, minute=0, second=0, microsecond=0), now.replace(hour=20, minute=0, second=0, microsecond=0)).doubleValue()
 
             if now >= sunrise:
                 self.avg_current_temperature = Registry.getItem("pOutdoor_WeatherService_Temperature").getPersistence("jdbc").averageBetween(sunrise, sunrise + timedelta(hours=24)).doubleValue()
@@ -355,18 +348,24 @@ class StoragePower:
             if now < sunrise and self.next_temperature_calculation > sunrise:
                 self.next_temperature_calculation = sunrise
 
-        if now >= self.next_cache_calculation:
+        if now >= self.next_cache_calculation or self.cache_date != now.date():
             forecast_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
             forecast_end = forecast_start + timedelta(days=self.TIMESPAN)
 
-            east = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_East_Production").getPersistence("jdbc").deltaBetween(forecast_start, forecast_end).doubleValue()
-            south = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_South_Production").getPersistence("jdbc").deltaBetween(forecast_start, forecast_end).doubleValue()
-            west = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_West_Production").getPersistence("jdbc").deltaBetween(forecast_start, forecast_end).doubleValue()
+            snow_check_timespan_end = now
+            snow_check_timespan_start = now - timedelta(days=2)
+
+            east = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_East_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
+            south = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_South_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
+            west = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_West_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
 
             # TODO camera based snow detection
             if self.max_temperature_past < 0 and self.max_temperature_today < 0 and east < 2.0 and south < 1.2 and west < 1.6:
-                # SNOW active
-                self.expected_solar_productions = None
+                expected_solar_productions = {}
+                for i in range(0, self.TIMESPAN):
+                    expected_solar_productions[i] = {}
+                self.expected_solar_productions = expected_solar_productions
+                self.logger.error("Calculate solar between {} and {} skipped. Snow detected.".format(forecast_start, forecast_end))
             else:
                 expected_solar_productions = {}
 
@@ -420,23 +419,28 @@ class StoragePower:
 
                     expected_solar_productions[diff][timestamp.timestamp()]["total"] += value
 
-                totals = {}
-                for i in range(0, self.TIMESPAN):
-                  for slot in expected_solar_productions[i].values():
-                      if i not in totals:
-                          totals[i] = 0
-                      totals[i] += slot["total"]
-                      slot["chargeable"] = max(slot["total"] - Config.BASE_DAY_CONSUMPTION_PER_HOUR / 4, 0)
-                      slot["consumed"] = min(Config.BASE_DAY_CONSUMPTION_PER_HOUR / 4, slot["total"])
+                if len(expected_solar_productions.keys()) == self.TIMESPAN:
+                    totals = {}
+                    for i in range(0, self.TIMESPAN):
+                        expected_solar_productions[i] = dict(sorted(expected_solar_productions[i].items()))
+                        for slot in expected_solar_productions[i].values():
+                            if i not in totals:
+                                totals[i] = 0
+                            totals[i] += slot["total"]
+                            slot["chargeable"] = max(slot["total"] - Config.BASE_DAY_CONSUMPTION_PER_HOUR / 4, 0)
+                            slot["consumed"] = min(Config.BASE_DAY_CONSUMPTION_PER_HOUR / 4, slot["total"])
 
-                self.expected_solar_productions = expected_solar_productions
-
-                self.logger.info("Calculate solar between {} and {}. Today expected solar: {}, Tomorrow expected solar: {}".format(forecast_start, forecast_end, round(totals[0], 2), round(totals[1], 2)))
+                    self.expected_solar_productions = expected_solar_productions
+                    self.logger.info("Calculate solar between {} and {}. Today expected solar: {}, Tomorrow expected solar: {}".format(forecast_start, forecast_end, round(totals[0], 2), round(totals[1], 2)))
+                else:
+                    self.expected_solar_productions = None
+                    self.logger.error("Calculate solar between {} and {} failed".format(forecast_start, forecast_end))
 
             # weather data are fetched every hour at 5 past
             # expected solar is processed every hour at 6 past
             # this is why we recalculate forcecast every hour at 7 past
             self.next_cache_calculation = (now + timedelta(hours=1)).replace(minute=7,second=0, microsecond=0)
+            self.cache_date = now.date()
 
     def _getExpectedHeatingDemand(self, avg_temperature):
         # House heating
@@ -461,28 +465,24 @@ class StoragePower:
         return house_heating, frost_guard_heating
 
     def _getDurationLeft(self, now, start, end, calculation_slot_end):
+        # sleeping
         if end < start:
-            end += timedelta(days=1)
-
-        if end < calculation_slot_end - timedelta(days=1):
-            start += timedelta(days=1)
-            end += timedelta(days=1)
+            if now < end:
+                start -= timedelta(days=1)
+            else:
+                end += timedelta(days=1)
 
         duration_total = (end - start).total_seconds() / 60 / 60
-
-        if start < calculation_slot_end and end > calculation_slot_end:
-            end = calculation_slot_end
-
-        #print(start, end, calculation_slot_end)
-
-        if start < now:
-            start = now
-        elif start < calculation_slot_end and end > calculation_slot_end:
-            end = calculation_slot_end
-
-        #print(start, end, calculation_slot_end)
-
-        duration_left = (end - start).total_seconds() / 60 / 60 if end > start else 0
+        duration_left = 0
+        _start = start
+        _end = end
+        while _start < calculation_slot_end:
+            _slot_end = min(_end, calculation_slot_end)
+            if _slot_end > now:
+                duration_left += (_slot_end - (_start if _start > now else now)).total_seconds() / 60 / 60
+            _start += timedelta(days=1)
+            _end += timedelta(days=1)
+        #print(start, end, duration_total, duration_left)
 
         return duration_total, duration_left
 
@@ -496,7 +496,7 @@ class StoragePower:
 
         # Cooling / Ventilation
         house_cooling = Config.VENTILATION_BASE_ENERGY
-        if Registry.getItemState("pGF_Utilityroom_Ventilation_Mode") == VentilationHelper.STATE_MODE_COOLING:
+        if Registry.getItemState("pGF_Utilityroom_Ventilation_Mode").intValue()  == VentilationHelper.STATE_MODE_COOLING:
             reference_temperature = Registry.getItemState("pGF_Utilityroom_Ventilation_Extract_Temperature").doubleValue()
             target_temperature = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Temperature").doubleValue()
 
@@ -505,7 +505,7 @@ class StoragePower:
                 if temp_diff > Config.COOLING_DIFF:
                   temp_diff = Config.COOLING_DIFF
                 energy_diff = Config.COOLING_MAX_ENERGY - Config.COOLING_MIN_ENERGY
-                house_cooling += ( temp_diff * Config.COOLING_DIFF / energy_diff ) + Config.COOLING_MIN_ENERGY
+                house_cooling += ( temp_diff * energy_diff / Config.COOLING_DIFF ) + Config.COOLING_MIN_ENERGY
             elif reference_temperature > target_temperature - 1.0: # keep energy buffer also if cooling not nessecarry, because it could be nessecarry soon.
                 house_cooling += Config.COOLING_MIN_ENERGY
 
@@ -569,14 +569,14 @@ class StoragePower:
         base_consumption_until_slot_end = (_day_duration * Config.BASE_DAY_CONSUMPTION_PER_HOUR) + (_sleep_duration_left * Config.BASE_NIGHT_CONSUMPTION_PER_HOUR)
 
         # total until slot end
-        consumtion_until_calculation_slot_end = base_consumption_until_slot_end + hotwater_heating_until_slot_end + house_heating_until_slot_end + house_cooling_until_slot_end + frostguard_heating_until_slot_end + indoor_plant_consumption_until_slot_end + outdoor_plant_consumption_until_slot_end
+        consumption_until_calculation_slot_end = base_consumption_until_slot_end + hotwater_heating_until_slot_end + house_heating_until_slot_end + house_cooling_until_slot_end + frostguard_heating_until_slot_end + indoor_plant_consumption_until_slot_end + outdoor_plant_consumption_until_slot_end
 
         hotwater_msg = "{}{}".format(FormatHelper.format(hotwater_heating_until_slot_end, 2), "(+{})".format(FormatHelper.format(hotwater_offset, 2)) if hotwater_offset > 0 else "")
         heating_msg = "{}{}".format(FormatHelper.format(house_heating_until_slot_end, 2), "(+{})".format(FormatHelper.format(heating_offset, 2)) if heating_offset > 0 else "")
         slot_end_msg = "🏠 Base {}kWh 💧 Water {}kWh 🔥 Heating {}kWh 💨 Cooling {}kWh 🪴 Indoor {}kWh 🌳 Outdoor {}kWh".format(FormatHelper.format(base_consumption_until_slot_end, 2), hotwater_msg, heating_msg, FormatHelper.format(house_cooling_until_slot_end, 2), FormatHelper.format(indoor_plant_consumption_until_slot_end, 2), FormatHelper.format(outdoor_plant_consumption_until_slot_end + frostguard_heating_until_slot_end, 2))
 
         #print(hotwater_heating_until_slot_end, house_heating_until_slot_end, frostguard_heating_until_slot_end, house_cooling_until_slot_end, days_consumption_until_slot_end, night_consumption_until_slot_end)
-        #print(consumtion_until_calculation_slot_end)
+        #print(consumption_until_calculation_slot_end)
         #print(heating_buffer, hotwater_buffer)
 
         ##############################################################################################################
@@ -584,9 +584,11 @@ class StoragePower:
 
         _hotwater_heating = Config.HEATING_WW_ENERGY
         _hotwater_heating -= hotwater_buffer
+        _hotwater_heating = max(_hotwater_heating, 0)
 
         _house_heating, _frost_guard_heating = self._getExpectedHeatingDemand(self.avg_expected_temperature)
         _house_heating -= heating_buffer
+        _house_heating = max(_house_heating, 0)
 
         total_consumption = Config.MAX_CONSUMPTION_PER_DAY + _hotwater_heating + _house_heating + house_cooling + _frost_guard_heating + indoor_plant_energy + outdoor_plant_energy
 
@@ -594,7 +596,7 @@ class StoragePower:
         heating_msg = "{}{}".format(FormatHelper.format(_house_heating, 2), "(+{})".format(FormatHelper.format(heating_buffer, 2)) if heating_buffer > 0 else "")
         total_msg = "🏠 Base {}kWh 💧 Water {}kWh 🔥 Heating {}kWh 💨 Cooling {}kWh 🪴 Indoor {}kWh 🌳 Outdoor {}kWh".format(FormatHelper.format(Config.MAX_CONSUMPTION_PER_DAY, 2), hotwater_msg, heating_msg, FormatHelper.format(house_cooling, 2), FormatHelper.format(indoor_plant_energy, 2), FormatHelper.format(outdoor_plant_energy + _frost_guard_heating, 2))
 
-        return total_consumption, total_msg, consumtion_until_calculation_slot_end, slot_end_msg
+        return total_consumption, total_msg, consumption_until_calculation_slot_end, slot_end_msg
 
     def getStorageChargingPower(self, battery_soc):
         battery_percent = int(round(battery_soc * 100 / Config.STORAGE_MAX_CAPACITY, 0))
@@ -805,223 +807,248 @@ class StoragePower:
         return value * 100 / Config.STORAGE_MAX_CAPACITY
 
     def calculateStorageChargeLevel(self, now):
-        sunrise = Registry.getItemState("pOutdoor_Astro_Sunrise_Time").getZonedDateTime()
-        sunset = Registry.getItemState("pOutdoor_Astro_Sunset_Time").getZonedDateTime()
+        try:
+            sunrise = Registry.getItemState("pOutdoor_Astro_Sunrise_Time").getZonedDateTime()
+            # Fix midnight overlapping where sunrise still has the time from yesterday (mostly until 00:00:30
+            if sunrise.date() < now.date():
+                sunrise += timedelta(days=1)
+            sunset = Registry.getItemState("pOutdoor_Astro_Sunset_Time").getZonedDateTime()
+            # Fix midnight overlapping where sunset still has the time from yesterday (mostly until 00:00:30
+            if sunset.date() < now.date():
+                sunset += timedelta(days=1)
 
-        # *** INIT Timeranges, Vars and Cache ***
-        self.initStorageCache(now, sunrise)
+            # *** INIT Timeranges, Vars and Cache ***
+            self.initStorageCache(now, sunrise)
 
-        debug_log_infos = []
+            debug_log_infos = []
 
-        emergency_battery_soc = Config.STORAGE_EMERGENCY_ENERGY_SOC
+            emergency_battery_soc = Config.STORAGE_EMERGENCY_ENERGY_SOC
 
-        requested_grid_charge_power = requested_max_solar_charge_power = None
-        grid_charge_state_msg = max_solar_charge_info = "wrong time"
-        grid_charge_next_state_msg = grid_charge_details_msg = None
+            requested_grid_charge_power = requested_max_solar_charge_power = None
+            grid_charge_state_msg = max_solar_charge_info = "wrong time"
+            grid_charge_next_state_msg = grid_charge_details_msg = None
 
-        stock_price = Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persistedState(now).getState().doubleValue()
-        battery_price = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Price").doubleValue()
+            stock_price = Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persistedState(now).getState().doubleValue()
+            battery_price = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Price").doubleValue()
 
-        solar_battery_soc = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Solar_Soc").doubleValue()
-        grid_battery_soc = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Grid_Soc").doubleValue()
-        current_battery_soc = Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").doubleValue()
-        current_battery_percent = Registry.getItemState("pGF_Garage_Solar_Storage_EssSoc").intValue()
+            solar_battery_soc = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Solar_Soc").doubleValue()
+            grid_battery_soc = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Grid_Soc").doubleValue()
+            current_battery_soc = Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").doubleValue()
+            current_battery_percent = Registry.getItemState("pGF_Garage_Solar_Storage_EssSoc").intValue()
 
-        #today_consumption = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Consumption").doubleValue()
-        today_production = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Production").doubleValue()
+            #today_consumption = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Consumption").doubleValue()
+            today_production = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Production").doubleValue()
 
-        # NO GRID available
-        if Registry.getItemState("pGF_Garage_Solar_Inverter_GridEnabled").intValue() != 1:
-            emergency_battery_soc = -1
-            grid_charge_state_msg = max_solar_charge_info = "no grid"
-        # NO Forecast available
-        elif self.expected_solar_productions[Config.FORECAST_INDEX_TODAY] is None:
-            grid_charge_state_msg = max_solar_charge_info = "missing forecast"
-        # Default
-        else:
-            calculation_slot_is_today_morning = now < sunrise
-            calculation_slot_end = sunrise if calculation_slot_is_today_morning else sunrise + timedelta(days=1)
+            # Charging disabled
+            if Registry.getItemState("pGF_Garage_Solar_Inverter_Charge_Control") != scope.ON:
+                grid_charge_state_msg = max_solar_charge_info = "disabled"
+            # NO GRID available
+            elif Registry.getItemState("pGF_Garage_Solar_Inverter_GridEnabled").intValue() != 1:
+                emergency_battery_soc = -1
+                grid_charge_state_msg = max_solar_charge_info = "no grid"
+            # NO Forecast available
+            elif self.expected_solar_productions is None:
+                grid_charge_state_msg = max_solar_charge_info = "missing forecast"
+            # Default
+            else:
+                calculation_slot_is_today_morning = now < sunrise
+                calculation_slot_end = sunrise if calculation_slot_is_today_morning else sunrise + timedelta(days=1)
 
-            expected_total_demand, expected_total_demand_msg, expected_consumtion_until_calculation_slot_end, expected_consumtion_until_calculation_slot_end_msg = self.getExpectedDemand(now, calculation_slot_end)
+                expected_total_demand, expected_total_demand_msg, expected_consumption_until_calculation_slot_end, expected_consumption_until_calculation_slot_end_msg = self.getExpectedDemand(now, calculation_slot_end)
 
-            # *** GET EXPECTED SOLAR ***
-            expected_total_solar_production, expected_consumed_solar_production, expected_chargeable_solar_production = self.getSolarForecast(now, Config.FORECAST_INDEX_TODAY if calculation_slot_is_today_morning else Config.FORECAST_INDEX_TOMORROW, debug_log_infos)
+                # *** WORST EXPECTED SOLAR ***
+                expected_total_solar_production, expected_consumed_solar_production, expected_chargeable_solar_production = self.getSolarForecast(now, Config.FORECAST_INDEX_TODAY if calculation_slot_is_today_morning else Config.FORECAST_INDEX_TOMORROW, debug_log_infos)
+                expected_solar_msg = "Solar production {}kWh • Direct consumption {}kWh • Chargeable {}kWh".format(FormatHelper.format(expected_total_solar_production, 2), FormatHelper.format(expected_consumed_solar_production, 2), FormatHelper.format(expected_chargeable_solar_production, 2))
 
-            expected_solar_msg = "Solar production {}kWh • Direct consumption {}kWh • Chargeable {}kWh".format(FormatHelper.format(expected_total_solar_production, 2), FormatHelper.format(expected_consumed_solar_production, 2), FormatHelper.format(expected_chargeable_solar_production, 2))
+                # *** TODAY REMAINING SOLAR ***
+                today_total_remaining_solar_production = today_chargeable_remaining_solar_production = _today_total_solar_production = 0
+                for slot in self.expected_solar_productions[Config.FORECAST_INDEX_TODAY].values():
+                    if slot["timestamp"] >= now:
+                        today_total_remaining_solar_production += slot["total"]
+                        today_chargeable_remaining_solar_production += slot["chargeable"]
+                        #today_consumed_remaining_solar_production += slot["consumed"]
+                    _today_total_solar_production += slot["total"]
+                current_solar_msg = "Solar production {}kWh of {}kWh • Original expected {}kWh".format(FormatHelper.format(today_production, 2), FormatHelper.format(today_total_remaining_solar_production + today_production, 2), FormatHelper.format(_today_total_solar_production, 2))
 
-            # today worst can be affected by 50% of tomorrow
-            today_remaining_solar_production = sum(slot["total"] for slot in self.expected_solar_productions[Config.FORECAST_INDEX_TODAY].values() if slot["timestamp"] >= now)
-            _today_total_solar_production = sum(slot["total"] for slot in self.expected_solar_productions[Config.FORECAST_INDEX_TODAY].values())
-            current_solar_msg = "Solar production {}kWh of {}kWh • Original expected {}kWh".format(FormatHelper.format(today_production, 2), FormatHelper.format(today_remaining_solar_production + today_production, 2), FormatHelper.format(_today_total_solar_production, 2))
-
-            # *** REDUCE LOWER BATTERY LIMIT *************************************
-            # It is allowed to fall below the emergency energy level in the morning of a sunny day. This can occur after several days of poor sunshine.
-            # 1. only if we have enough expected solar soon
-            # 2. only if the battery is already very empty
-            if current_battery_soc <= emergency_battery_soc and today_remaining_solar_production > expected_total_demand * Config.SOLAR_MAX_SAFETY_TRESHOLD:
-                debug_log_infos.append("Reduced emergency allowed")
-                emergency_battery_soc = Config.STORAGE_EMERGENCY_ENERGY_SOC / 2
-            # ********************************************************************
-
-            # *** CALCULATE GENERAL BATTERY TARGET *******************************
-            # >>> INFO: goal is to charge enough energy, taking into account direct consumption
-            min_battery_soc = emergency_battery_soc + expected_total_demand - expected_consumed_solar_production
-            debug_log_infos.append("Base target {:.0f}%  • emergency_battery_soc + expected_total_demand - expected_consumed_solar_production".format(self.socToPersent(min_battery_soc)))
-            # ********************************************************************
-
-            # *** FORCED CHARGING ************************************************
-            charge_offset = Registry.getItemState("pGF_Utilityroom_Electricity_Charge_Offset").intValue()
-            if charge_offset > 0:
-              expected_total_demand += charge_offset
-
-              if emergency_battery_soc + expected_total_demand > Config.STORAGE_MAX_CAPACITY:
-                expected_total_demand = Config.STORAGE_MAX_CAPACITY - emergency_battery_soc
-
-              min_battery_soc = emergency_battery_soc + expected_total_demand
-
-              expected_total_demand_msg = "{} ✨ Offset {:.0f}".format(expected_total_demand_msg, charge_offset)
-            # ********************************************************************
-
-            # *** cleanup min battery soc to fit into battery bounderies *********
-            min_battery_soc = max(min(min_battery_soc, Config.STORAGE_MAX_CAPACITY), emergency_battery_soc)
-            # ********************************************************************
-
-            _min_battery_percent = min_battery_soc * 100 / Config.STORAGE_MAX_CAPACITY
-            self.logger.info("{}: {}".format("Today   " if calculation_slot_is_today_morning else "Tomorrow", expected_total_demand_msg))
-            self.logger.info("        : 🌞 {}".format(expected_solar_msg))
-            self.logger.info("        : 🏠 Total demand {}kWh 🔋 Min Battery {}kWh ({:.0f}%)".format(FormatHelper.format(expected_total_demand, 2), FormatHelper.format(min_battery_soc, 2), _min_battery_percent))
-            self.logger.info("        : --")
-
-            # *** BOOST/REDUCE GRID TARGET, TAKING CARE OF EXPECTED DEMAND AND REMAINING SOLAR PRODUCTION *****
-            self.logger.info("Current : {}".format(expected_consumtion_until_calculation_slot_end_msg))
-            self.logger.info("        : 🌞 {}".format(current_solar_msg))
-            self.logger.info("        : 🔋 Battery {}kWh ({:.0f}%) • {}kWh ({}€/kWh) • {}kWh (0,00€/kWh) 💰 Spot price {}€/kWh".format(FormatHelper.format(current_battery_soc, 2), current_battery_percent, FormatHelper.format(grid_battery_soc, 2), FormatHelper.format(battery_price, 2), FormatHelper.format(solar_battery_soc, 2), FormatHelper.format(stock_price, 2)))
-            #self.logger.info("        : 🏠 Consumption {}kWh".format(FormatHelper.format(today_consumption, 2)))
-            self.logger.info("        : --")
-
-            _maximumSinceOneWeekState = Registry.getItem("pGF_Garage_Solar_Storage_EssSoc").getPersistence("jdbc").maximumSince(sunrise - timedelta(days=6))
-            _forceFullStorageCharge = _maximumSinceOneWeekState.getState().intValue() != 100 or now.date() == _maximumSinceOneWeekState.getTimestamp().date()
-
-            if now >= sunrise:
-                # *** DURING THE DAY, CALCULATE MAX SOLAR CHARGE LEVEL ***************
-                # >>> INFO: goal is to limit solar charge energy
-                if now < sunset:
-                    min_safety_expected_total_demand = expected_total_demand * Config.SOLAR_MIN_SAFETY_TRESHOLD
-                    max_safety_expected_total_demand = expected_total_demand * Config.SOLAR_MAX_SAFETY_TRESHOLD
-
-                    if _forceFullStorageCharge or expected_total_solar_production < min_safety_expected_total_demand: # charge once a week to 100% or for min battery level, tomorrow must be 50% more then needed (safety net)
-                        _target_battery_soc = Config.STORAGE_MAX_CAPACITY
-                        debug_log_infos.append("Solar target {:.0f}% => 100% • {}".format(self.socToPersent(min_battery_soc), "weekly full charge" if _forceFullStorageCharge else "low solar expected tomorrow"))
-                    else:
-                        max_level = min_battery_soc / Config.STORAGE_MAX_CAPACITY
-                        _target_battery_soc = min_battery_soc
-
-                        #print(max_level, _target_battery_soc, min_battery_soc)
-
-                        # *** BOOSTER CALCULATION ***
-                        # based on where the expected solar is located between min and max safety level, we increase (boost) the max level
-                        # if expected_total_solar_production == min_safety_expected_total_demand => we increase max_level to 1.0
-                        # if expected_total_solar_production == max_safety_expected_total_demand => we keep max_level as it is
-                        level_booster = 0
-                        if expected_total_solar_production < max_safety_expected_total_demand:
-                            safety_total_diff = max_safety_expected_total_demand - min_safety_expected_total_demand
-                            expected_diff = max_safety_expected_total_demand - expected_total_solar_production
-                            level_diff = 1.0 - max_level
-                            level_booster = expected_diff * level_diff / safety_total_diff
-
-                            _boosted_battery_soc = round(Config.STORAGE_MAX_CAPACITY * level_booster, 1)
-                            debug_log_infos.append("Solar target {:.0f}% => {:.0f}% boosted • low solar expected tomorrow".format(self.socToPersent(_target_battery_soc), self.socToPersent(_target_battery_soc + _boosted_battery_soc)))
-                            _target_battery_soc += _boosted_battery_soc
-
-                        if _target_battery_soc < Config.STORAGE_MAX_CAPACITY * 0.6:
-                            debug_log_infos.append("Solar target not less then 60%")
-                            _target_battery_soc = Config.STORAGE_MAX_CAPACITY * 0.6
-                        elif _target_battery_soc > Config.STORAGE_MAX_CAPACITY * 0.95:
-                            debug_log_infos.append("Solar target upper 95% => 100%")
-                            _target_battery_soc = Config.STORAGE_MAX_CAPACITY
-
-                    requested_max_solar_charge_power, _max_battery_msg, solar_debug_msg = self.calculateStorageMaxSolarChargePower(now, current_battery_soc, _target_battery_soc)
-                    if solar_debug_msg is not None:
-                        debug_log_infos.append("Solar {}".format(solar_debug_msg))
-
-                    max_solar_charge_info = "{}, max {:.0f}%".format(_max_battery_msg, self.socToPersent(_target_battery_soc))
+                # *** REDUCE LOWER BATTERY LIMIT *************************************
+                # It is allowed to fall below the emergency energy level in the morning of a sunny day. This can occur after several days of poor sunshine.
+                # 1. only if we have enough expected solar soon
+                # 2. only if the battery is already very empty
+                if current_battery_soc <= emergency_battery_soc and today_total_remaining_solar_production > expected_total_demand * Config.SOLAR_MAX_SAFETY_TRESHOLD:
+                    debug_log_infos.append("Reduced emergency allowed")
+                    emergency_battery_soc = Config.STORAGE_EMERGENCY_ENERGY_SOC / 2
                 # ********************************************************************
 
-                remaining_solar_production_until_calculation_slot_end = 0 if calculation_slot_is_today_morning else today_remaining_solar_production
-            else:
-                remaining_solar_production_until_calculation_slot_end = 0
+                # *** CALCULATE GENERAL BATTERY TARGET *******************************
+                # >>> INFO: goal is to charge enough energy, taking into account direct consumption
+                min_battery_soc = emergency_battery_soc + expected_total_demand - expected_consumed_solar_production
+                debug_log_infos.append("Base target {:.0f}%  • emergency_battery_soc + expected_total_demand - expected_consumed_solar_production".format(self.socToPersent(min_battery_soc)))
+                # ********************************************************************
 
-                #if _forceFullStorageCharge:
-                #    debug_log_infos.append("Grid target {:.0f}% => 100% • weekly full charge").format(self.socToPersent(min_battery_soc))
-                #    min_battery_soc = Config.STORAGE_MAX_CAPACITY
+                # *** FORCED CHARGING ************************************************
+                charge_offset = Registry.getItemState("pGF_Utilityroom_Electricity_Charge_Offset").intValue()
+                if charge_offset > 0:
+                  expected_total_demand += charge_offset
 
-            # *** REDUCE GRID TARGET, TAKING CARE OF EXPECTED SOLAR PRODUCTION ***
-            # >>> INFO: if there is expected chargeable solar, it is priorized to give enough battery space (this prevents grid charge and "MAX SOLAR CHARGE" logic will take over)
-            if min_battery_soc + expected_chargeable_solar_production > Config.STORAGE_MAX_CAPACITY:
-                _min_battery_soc = max(Config.STORAGE_MAX_CAPACITY - expected_chargeable_solar_production, emergency_battery_soc)
-                debug_log_infos.append("Grid target {:.0f}% => {:.0f}% • max capacity - expected chargeable solar".format(self.socToPersent(min_battery_soc), self.socToPersent(_min_battery_soc)))
-                min_battery_soc = _min_battery_soc
-            # ********************************************************************
+                  if emergency_battery_soc + expected_total_demand > Config.STORAGE_MAX_CAPACITY:
+                    expected_total_demand = Config.STORAGE_MAX_CAPACITY - emergency_battery_soc
 
-            demand_missing = expected_consumtion_until_calculation_slot_end - remaining_solar_production_until_calculation_slot_end
-            _min_battery_soc = min(max(min_battery_soc + demand_missing, emergency_battery_soc), Config.STORAGE_MAX_CAPACITY)
-            _remaining_solar_info_msg = " - remaining solar [{}kWh]".format(FormatHelper.format(remaining_solar_production_until_calculation_slot_end, 2)) if remaining_solar_production_until_calculation_slot_end > 0 else ""
-            debug_log_infos.append("Grid target {:.0f}% => {:.0f}% • + demand until slot end [{}kWh]{}".format(self.socToPersent(min_battery_soc), self.socToPersent(_min_battery_soc), FormatHelper.format(expected_consumtion_until_calculation_slot_end, 2), _remaining_solar_info_msg))
-            min_battery_soc = _min_battery_soc
-            # ********************************************************************
+                  min_battery_soc = emergency_battery_soc + expected_total_demand
 
-            # *** CALCULATE POSSIBLE CHARGING ************************************
-            if min_battery_soc > current_battery_soc:
-                requested_grid_charge_power, grid_charge_state_msg, grid_charge_next_state_msg, grid_charge_details_msg = self.charging_helper.calculateRequestedPower(
-                    start_time = now,
-                    end_time = calculation_slot_end,
-                    current_time = now,
-                    current_energy_soc = current_battery_soc,
-                    target_energy_soc = min_battery_soc,
-                    min_charging_power = Config.STORAGE_MIN_CHARGING_POWER,
-                    max_charging_power = Config.STORAGE_MAX_CHARGING_POWER,
-                    charging_callback = self.getStorageChargingPower
-                )
-            else:
-                # TODO add forced max charge, if price is 50% of cheapest nightly price and expected solar is low
-                grid_charge_state_msg = "not needed"
+                  expected_total_demand_msg = "{} ✨ Offset {:.0f}".format(expected_total_demand_msg, charge_offset)
+                # ********************************************************************
 
-            if grid_charge_details_msg is not None:
-                self.logger.info("Charging: {}".format(grid_charge_details_msg))
+                # *** cleanup min battery soc to fit into battery bounderies *********
+                min_battery_soc = max(min(min_battery_soc, Config.STORAGE_MAX_CAPACITY), emergency_battery_soc)
+                # ********************************************************************
+
+                _min_battery_percent = min_battery_soc * 100 / Config.STORAGE_MAX_CAPACITY
+                self.logger.info("{}: {}".format("Today   " if calculation_slot_is_today_morning else "Tomorrow", expected_total_demand_msg))
+                self.logger.info("        : 🌞 {}".format(expected_solar_msg))
+                self.logger.info("        : 🏠 Total demand {}kWh 🔋 Min Battery {}kWh ({:.0f}%)".format(FormatHelper.format(expected_total_demand, 2), FormatHelper.format(min_battery_soc, 2), _min_battery_percent))
                 self.logger.info("        : --")
-            # ********************************************************************
 
-        # ************************************
-        # *** CALCULATE DISCHARING ALLOWED ***
-        is_discharging_allowed, max_discharge_info = self.isDischargingAllowed(current_battery_soc, emergency_battery_soc, stock_price, battery_price)
-        # ****************************************
+                # *** BOOST/REDUCE GRID TARGET, TAKING CARE OF EXPECTED DEMAND AND REMAINING SOLAR PRODUCTION *****
+                self.logger.info("Current : {}".format(expected_consumption_until_calculation_slot_end_msg))
+                self.logger.info("        : 🌞 {}".format(current_solar_msg))
+                self.logger.info("        : 🔋 Battery {}kWh ({:.0f}%) • {}kWh ({}€/kWh) • {}kWh (0,00€/kWh) 💰 Spot price {}€/kWh".format(FormatHelper.format(current_battery_soc, 2), current_battery_percent, FormatHelper.format(grid_battery_soc, 2), FormatHelper.format(battery_price, 2), FormatHelper.format(solar_battery_soc, 2), FormatHelper.format(stock_price, 2)))
+                #self.logger.info("        : 🏠 Consumption {}kWh".format(FormatHelper.format(today_consumption, 2)))
+                self.logger.info("        : --")
 
-        grid_charge_msg = "{} ({}{})".format("No grid charge" if requested_grid_charge_power is None else "Active with {}kW".format(FormatHelper.format(requested_grid_charge_power, 2)), grid_charge_state_msg, " • {}".format(grid_charge_next_state_msg) if grid_charge_next_state_msg is not None else "")
-        max_discharge_msg = "{} ({})".format("No discharge limit" if is_discharging_allowed else "Discharging refused" , max_discharge_info)
-        max_solar_charge_msg = "{} ({})".format("No solar charge limit" if requested_max_solar_charge_power is None else "Solar charge limit is {}kW".format(FormatHelper.format(requested_max_solar_charge_power, 2)), max_solar_charge_info)
-        self.logger.info("State   : ✨ {} 🔋 {} 🌞 {}".format(grid_charge_msg, max_discharge_msg, max_solar_charge_msg))
-        #self.logger.info("        : ✨ {}".format(" • ".join(debug_log_infos)))
+                forceFullStorageCharge = False
+                if now >= sunrise:
+                    # *** DURING THE DAY, CALCULATE MAX SOLAR CHARGE LEVEL ***************
+                    # >>> INFO: goal is to limit solar charge energy
+                    if now < sunset:
+                        min_safety_expected_total_demand = expected_total_demand * Config.SOLAR_MIN_SAFETY_TRESHOLD
+                        max_safety_expected_total_demand = expected_total_demand * Config.SOLAR_MAX_SAFETY_TRESHOLD
 
-        first = True
-        self.logger.info("        : --")
-        for debug_log_info in debug_log_infos:
-            if first:
-                self.logger.info("Debug   : 🐛 {}".format(debug_log_info))
-                first = False
-            else:
-                self.logger.info("        : 🐛 {}".format(debug_log_info))
+                        _maximumSinceOneWeekState = Registry.getItem("pGF_Garage_Solar_Storage_EssSoc").getPersistence("jdbc").maximumSince(sunrise - timedelta(days=6))
+                        forceFullStorageCharge = _maximumSinceOneWeekState.getState().intValue() != 100 or now.date() == _maximumSinceOneWeekState.getTimestamp().date()
+                        if forceFullStorageCharge or expected_total_solar_production < min_safety_expected_total_demand: # charge once a week to 100% or for min battery level, tomorrow must be 50% more then needed (safety net)
+                            _target_battery_soc = Config.STORAGE_MAX_CAPACITY
+                            debug_log_infos.append("Solar target {:.0f}% => 100% • {}".format(self.socToPersent(min_battery_soc), "weekly full charge" if forceFullStorageCharge else "low solar expected tomorrow"))
+                        else:
+                            max_level = min_battery_soc / Config.STORAGE_MAX_CAPACITY
+                            _target_battery_soc = min_battery_soc
 
-        #first = True
-        #chunks = self.chunks(debug_log_infos, 120)
-        #self.logger.info("        : --")
-        #for chunk in chunks:
-        #    if first:
-        #        self.logger.info("Debug   : 🐛 {}".format(" • ".join(chunk)))
-        #        first = False
-        #    else:
-        #        self.logger.info("        : 🐛 {}".format(" • ".join(chunk)))
+                            #print(max_level, _target_battery_soc, min_battery_soc)
 
-        #Registry.getItem("pGF_Garage_Solar_Storage_Requested_Grid_Power").postUpdateIfDifferent(Config.REST_API_NULL_VALUE if requested_grid_charge_power is None else int(requested_grid_charge_power * 1000))
+                            # *** BOOSTER CALCULATION ***
+                            # based on where the expected solar is located between min and max safety level, we increase (boost) the max level
+                            # if expected_total_solar_production == min_safety_expected_total_demand => we increase max_level to 1.0
+                            # if expected_total_solar_production == max_safety_expected_total_demand => we keep max_level as it is
+                            level_booster = 0
+                            if expected_total_solar_production < max_safety_expected_total_demand:
+                                safety_total_diff = max_safety_expected_total_demand - min_safety_expected_total_demand
+                                expected_diff = max_safety_expected_total_demand - expected_total_solar_production
+                                level_diff = 1.0 - max_level
+                                level_booster = expected_diff * level_diff / safety_total_diff
+
+                                _boosted_battery_soc = round(Config.STORAGE_MAX_CAPACITY * level_booster, 1)
+                                debug_log_infos.append("Solar target {:.0f}% => {:.0f}% boosted • low solar expected tomorrow".format(self.socToPersent(_target_battery_soc), self.socToPersent(_target_battery_soc + _boosted_battery_soc)))
+                                _target_battery_soc += _boosted_battery_soc
+
+                            if _target_battery_soc < Config.STORAGE_MAX_CAPACITY * 0.6:
+                                debug_log_infos.append("Solar target not less then 60%")
+                                _target_battery_soc = Config.STORAGE_MAX_CAPACITY * 0.6
+                            elif _target_battery_soc > Config.STORAGE_MAX_CAPACITY * 0.95:
+                                debug_log_infos.append("Solar target upper 95% => 100%")
+                                _target_battery_soc = Config.STORAGE_MAX_CAPACITY
+
+                        requested_max_solar_charge_power, _max_battery_msg, solar_debug_msg = self.calculateStorageMaxSolarChargePower(now, current_battery_soc, _target_battery_soc)
+                        if solar_debug_msg is not None:
+                            debug_log_infos.append("Solar {}".format(solar_debug_msg))
+
+                        max_solar_charge_info = "{}, max {:.0f}%".format(_max_battery_msg, self.socToPersent(_target_battery_soc))
+                    # ********************************************************************
+
+                    remaining_total_solar_production_until_calculation_slot_end = 0 if calculation_slot_is_today_morning else today_total_remaining_solar_production
+                    remaining_chargeable_solar_production_until_calculation_slot_end = 0 if calculation_slot_is_today_morning else today_chargeable_remaining_solar_production
+
+                else:
+                    remaining_total_solar_production_until_calculation_slot_end = remaining_chargeable_solar_production_until_calculation_slot_end = 0
+
+                    # Monthly charge only during night
+                    _maximumSinceOneMonthState = Registry.getItem("pGF_Garage_Solar_Storage_EssSoc").getPersistence("jdbc").maximumSince(sunrise - timedelta(days=31))
+                    forceFullStorageCharge = _maximumSinceOneMonthState.getState().intValue() != 100 or now.date() == _maximumSinceOneMonthState.getTimestamp().date()
+                    if forceFullStorageCharge and expected_chargeable_solar_production < 20:
+                        debug_log_infos.append("Grid target {:.0f}% => 100% • {}".format(self.socToPersent(min_battery_soc), "monthly full charge"))
+                        min_battery_soc = Config.STORAGE_MAX_CAPACITY
+
+                # FORECAST (TOMORROW) SOLAR
+                if not forceFullStorageCharge:
+                    # *** REDUCE GRID TARGET, TAKING CARE OF EXPECTED SOLAR PRODUCTION ***
+                    # >>> INFO: if there is expected chargeable solar, it is priorized to give enough battery space (this prevents grid charge and "MAX SOLAR CHARGE" logic will take over)
+                    #if min_battery_soc + expected_chargeable_solar_production > Config.STORAGE_MAX_CAPACITY:
+                    #    _min_battery_soc = max(Config.STORAGE_MAX_CAPACITY - expected_chargeable_solar_production, emergency_battery_soc)
+                    #    debug_log_infos.append("Grid target {:.0f}% => {:.0f}% • max capacity - expected chargeable solar".format(self.socToPersent(min_battery_soc), self.socToPersent(_min_battery_soc)))
+                    #    min_battery_soc = _min_battery_soc
+                    _min_battery_soc = max(min_battery_soc - expected_chargeable_solar_production, emergency_battery_soc)
+                    debug_log_infos.append("Grid target {:.0f}% => {:.0f}% • target battery soc - expected chargeable solar".format(self.socToPersent(min_battery_soc), self.socToPersent(_min_battery_soc)))
+                    min_battery_soc = _min_battery_soc
+                    # ********************************************************************
+
+                # TRY TO CHARGE TODAY DEMAND, NOT COVERED BY TODAY SOLAR
+                demand_missing = expected_consumption_until_calculation_slot_end - remaining_total_solar_production_until_calculation_slot_end
+                _min_battery_soc = min(max(min_battery_soc + demand_missing, emergency_battery_soc), Config.STORAGE_MAX_CAPACITY)
+                debug_log_infos.append(f"Grid target {self.socToPersent(min_battery_soc):.0f}% => {self.socToPersent(_min_battery_soc):.0f}% • + demand until slot end [{FormatHelper.format(expected_consumption_until_calculation_slot_end, 2)}kWh] - remaining solar [{FormatHelper.format(remaining_total_solar_production_until_calculation_slot_end, 2)}kWh]")
+                min_battery_soc = _min_battery_soc
+
+                # REMAINING (TODAY) SOLAR
+                if _min_battery_soc + remaining_chargeable_solar_production_until_calculation_slot_end > Config.STORAGE_MAX_CAPACITY:
+                    _min_battery_soc = Config.STORAGE_MAX_CAPACITY - remaining_chargeable_solar_production_until_calculation_slot_end
+                    debug_log_infos.append(f"Grid target {self.socToPersent(min_battery_soc):.0f}% => {self.socToPersent(_min_battery_soc):.0f}% • max capacity - remaining chargeable solar [{FormatHelper.format(remaining_chargeable_solar_production_until_calculation_slot_end, 2)}kWh]")
+                    min_battery_soc = _min_battery_soc
+
+                # ********************************************************************
+
+                # *** CALCULATE POSSIBLE CHARGING ************************************
+                if min_battery_soc > current_battery_soc:
+                    requested_grid_charge_power, grid_charge_state_msg, grid_charge_next_state_msg, grid_charge_details_msg = self.charging_helper.calculateRequestedPower(
+                        start_time = now,
+                        end_time = calculation_slot_end,
+                        current_time = now,
+                        current_energy_soc = current_battery_soc,
+                        target_energy_soc = min_battery_soc,
+                        min_charging_power = Config.STORAGE_MIN_CHARGING_POWER,
+                        max_charging_power = Config.STORAGE_MAX_CHARGING_POWER,
+                        charging_callback = self.getStorageChargingPower
+                    )
+                else:
+                    # TODO add forced max charge, if price is 50% of cheapest nightly price and expected solar is low
+                    grid_charge_state_msg = "not needed"
+
+                if grid_charge_details_msg is not None:
+                    self.logger.info("Charging: {}".format(grid_charge_details_msg))
+                    self.logger.info("        : --")
+                # ********************************************************************
+
+            # ************************************
+            # *** CALCULATE DISCHARING ALLOWED ***
+            is_discharging_allowed, max_discharge_info = self.isDischargingAllowed(current_battery_soc, emergency_battery_soc, stock_price, battery_price)
+            # ****************************************
+
+            grid_charge_msg = "{} ({}{})".format("No grid charge" if requested_grid_charge_power is None else "Active with {}kW".format(FormatHelper.format(requested_grid_charge_power, 2)), grid_charge_state_msg, " • {}".format(grid_charge_next_state_msg) if grid_charge_next_state_msg is not None else "")
+            max_discharge_msg = "{} ({})".format("No discharge limit" if is_discharging_allowed else "Discharging refused" , max_discharge_info)
+            max_solar_charge_msg = "{} ({})".format("No solar charge limit" if requested_max_solar_charge_power is None else "Solar charge limit is {}kW".format(FormatHelper.format(requested_max_solar_charge_power, 2)), max_solar_charge_info)
+            self.logger.info("State   : ✨ {} 🔋 {} 🌞 {}".format(grid_charge_msg, max_discharge_msg, max_solar_charge_msg))
+            #self.logger.info("        : ✨ {}".format(" • ".join(debug_log_infos)))
+
+            first = True
+            self.logger.info("        : --")
+            for debug_log_info in debug_log_infos:
+                if first:
+                    self.logger.info("Debug   : 🐛 {}".format(debug_log_info))
+                    first = False
+                else:
+                    self.logger.info("        : 🐛 {}".format(debug_log_info))
+        except Exception as e:
+            self.logger.error("Calculation crashed: {}\n{}".format(e, traceback.format_exc()))
+            requested_grid_charge_power = requested_max_solar_charge_power = is_discharging_allowed = None
+            max_discharge_info = grid_charge_state_msg = max_solar_charge_info = "calculation crashed"
+
+        Registry.getItem("pGF_Garage_Solar_Storage_Requested_Grid_Power").postUpdateIfDifferent(Config.REST_API_NULL_VALUE if requested_grid_charge_power is None else int(requested_grid_charge_power * 1000))
         Registry.getItem("pGF_Garage_Solar_Storage_Requested_Grid_Status").postUpdateIfDifferent("inactive" if requested_grid_charge_power is None else "{}kW".format(FormatHelper.format(requested_grid_charge_power, 2)))
         Registry.getItem("pGF_Garage_Solar_Storage_Requested_Grid_Details").postUpdateIfDifferent(grid_charge_state_msg)
 
@@ -1092,8 +1119,7 @@ class StoragePower:
         self.charging_helper.refresh(self.logger, now)
 
         # *** BATTERY CHARGING
-        if Registry.getItemState("pGF_Garage_Solar_Inverter_Charge_Control") == scope.ON:
-            self.calculateStorageChargeLevel(now)
+        self.calculateStorageChargeLevel(now)
 
         # *** CAR CHARGING
         #if Registry.getItemState("pGF_Outdoor_Car_Charge_Control") == scope.ON and Registry.getItemState("pGF_Outdoor_Car_IsConnected") == scope.ON:
@@ -1123,18 +1149,23 @@ class StorageControl:
         self.lock = threading.Lock()
         self.timer = None
 
+    def _isCurrentTimer(self):
+        return self.timer is threading.current_thread()
+
     def _formatPower(self, power):
         return power if power != Config.REST_API_NULL_VALUE else "off"
 
     def refreshDelayed(self):
         with self.lock:
+            if not self._isCurrentTimer():
+                return
             self.timer = None
             self.refresh(self.active_power, "Refresh")
 
     def refresh(self, active_power = None, info = None):
         now = datetime.now().astimezone()
         if active_power is not None:
-            msg = "{}".format(self.active_power) if active_power == self.active_power else "{} => {}".format( self._formatPower(self.active_power), self._formatPower(active_power))
+            msg = "{}".format(self._formatPower(self.active_power)) if active_power == self.active_power else "{} => {}".format( self._formatPower(self.active_power), self._formatPower(active_power))
             if info is not None:
                 msg = "{} • {}".format(msg, info)
             self.logger.info("Control : 🔋 Active Power: {}".format(msg))
@@ -1149,6 +1180,8 @@ class StorageControl:
 
     def processDelayed(self, requested_power, requested_max_power, is_discharging_allowed):
         with self.lock:
+            if not self._isCurrentTimer():
+                return
             self.timer = None
             self.process(requested_power, requested_max_power, is_discharging_allowed)
 
@@ -1169,11 +1202,11 @@ class StorageControl:
         else:
             active_power = Config.REST_API_NULL_VALUE
 
-        if self.active_power != active_power:
-            if active_power != Config.REST_API_NULL_VALUE and active_power > 10000:
-                #self.logger.warn("Active power should not bigger then 10000W. It is a sign for a wrong solar charge power limitation during the day")
-                active_power = 10000
+        if active_power != Config.REST_API_NULL_VALUE and active_power > 10000:
+            #self.logger.warn("Active power should not bigger then 10000W. It is a sign for a wrong solar charge power limitation during the day")
+            active_power = 10000
 
+        if self.active_power != active_power:
             self.refresh(active_power, "Requested power: {} (max {}) • Discharging allowed: {} • Production: {} • Consumption: {}".format(self._formatPower(requested_power), self._formatPower(requested_max_power), is_discharging_allowed, production_power, consumption_power))
         else:
             self.refresh() # just reactivate refresh thread

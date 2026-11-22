@@ -1,3 +1,6 @@
+from custom.heating.heating import Heating, HeatingLogHelper
+from custom.heating.config import BuildingConfig
+
 class HeatingHelper:
     STATE_MODE_MANUAL = 0
     STATE_MODE_SUSPENDED = 1

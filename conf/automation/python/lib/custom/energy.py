@@ -1,7 +1,7 @@
+import time
 from datetime import datetime, timedelta
 from openhab import Registry
 from shared.toolbox import ToolboxHelper
-
 
 class EnergyHelper:
     last_update = {}
@@ -41,7 +41,7 @@ class EnergyHelper:
         # *** Yearly Values ***
         annual_start = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
         total_on_annual_start = ToolboxHelper.getPersistedState(total_item, annual_start).doubleValue()
-        annual_current = round(total_new - total_on_annual_start, 3)
+        annual_current = round(total_new - total_on_annual_start, ndigits)
 
         # *** Current Year ***
         Registry.getItem(annual_current_item).postUpdate(annual_current)
@@ -51,7 +51,7 @@ class EnergyHelper:
             annual_forecast = annual_current
             annual_last_year = 0
         else:
-            total_one_year_ago = ToolboxHelper.getPersistedState(total_item, now.replace(year=now.year-1) ).doubleValue()
+            total_one_year_ago = ToolboxHelper.getPersistedState(total_item, now - timedelta(days=365) ).doubleValue() # fix leap year by removing ".replace(year=now.year-1)"
             annual_expected = total_on_annual_start - total_one_year_ago
             annual_forecast = round(annual_current + annual_expected, ndigits)
 
@@ -69,7 +69,7 @@ class EnergyHelper:
         Registry.getItem(annual_message_item).postUpdate(msg)
         #logger.info("DEBUG: {} = {}".format(annual_message_item, msg))
 
-        if total_item in EnergyHelper.last_update and EnergyHelper.last_update[total_item].year != now.year:
+        if total_item not in EnergyHelper.last_update or EnergyHelper.last_update[total_item].year != now.year:
             # *** Last Year ***
             Registry.getItem(annual_last_year_item).postUpdateIfDifferent(annual_last_year)
             #logger.info("DEBUG: {} = {}".format(annual_last_year_item, annual_last_year))

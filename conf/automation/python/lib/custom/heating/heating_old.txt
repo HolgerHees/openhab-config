@@ -1,0 +1,273 @@
+            # **** TEMPERATURE BASED CLEANUP ****
+            """
+            total_capacity = room.getFloorCapacity() + room.getWallInnerCapacity() + room.getWallOuterCapacity() + room.getVolumeCapacity()
+            if round(abs(room_state.reference_temperature - room_state.current_temperature), 1) >= 0.2:
+                if room_state.current_temperature > room_state.reference_temperature:
+                    temperature_diff = room_state.current_temperature - room_state.reference_temperature - 0.1  # decrease positive diff
+                else:
+                    temperature_diff = room_state.current_temperature - room_state.reference_temperature + 0.1  # increase negative diff
+
+                _cleanup = temperature_diff * total_capacity * -1
+                flow_cleanup_volume = _cleanup * (room.getVolumeCapacity() / total_capacity)
+                flow_cleanup_wall_inner = _cleanup * (room.getWallInnerCapacity() / total_capacity)
+                flow_cleanup_wall_outer = _cleanup * (room.getWallOuterCapacity() / total_capacity)
+                flow_cleanup_floor = _cleanup * (room.getFloorCapacity() / total_capacity)
+
+                room_state.buffer_floor += flow_cleanup_floor
+                room_state.buffer_inner_wall += flow_cleanup_wall_inner
+                room_state.buffer_outer_wall += flow_cleanup_wall_outer
+                room_state.buffer_volume += flow_cleanup_volume
+
+                room_state.setReferenceTemperature(round(room_state.reference_temperature + temperature_diff, 1))
+
+                has_temperature_cleanup = True
+
+                self.logger.info(f"Cleanup : {room_id} buffer {'increased' if _cleanup > 0 else 'decreased'} by {_cleanup:0.1f} Wh")"""
+
+            """# **** BUFFER BASED CLEANUPS ****
+            if room_state.buffer_volume < 0:
+                buffer_cleanup += room_state.buffer_volume
+                room_state.buffer_volume = 0
+
+            if room_state.buffer_inner_wall < 0:
+                buffer_cleanup += room_state.buffer_inner_wall
+                room_state.buffer_inner_wall = 0
+
+            if room_state.buffer_outer_wall < 0:
+                buffer_cleanup += room_state.buffer_outer_wall
+                room_state.buffer_outer_wall = 0
+
+            if room_state.buffer_floor < 0:
+                buffer_cleanup += room_state.buffer_floor
+                room_state.buffer_floor = 0
+
+            # **** APPLY CLEANUPS IN REVERSE ORDER ****
+            flow_cleanup_volume = 0
+            if buffer_cleanup < 0 and room_state.buffer_volume > 0:
+                flow_cleanup_volume, buffer_cleanup, room_state.buffer_volume = self.applyCleanup(buffer_cleanup, room_state.buffer_volume)
+
+            flow_cleanup_wall_inner = 0
+            flow_cleanup_wall_outer = 0
+            if buffer_cleanup < 0:
+                if room.getWallInnerCapacity() > 0 and room.getWallOuterCapacity() > 0:
+                    _total_lost_per_kelvin = room.getWallInnerInThermalTransferCooeffizient() + room.getWallOuterInThermalTransferCooeffizient()
+                    _wall_inner_cleanup = buffer_cleanup * (room.getWallInnerInThermalTransferCooeffizient() / _total_lost_per_kelvin)
+                    _wall_outer_cleanup = buffer_cleanup * (room.getWallOuterInThermalTransferCooeffizient() / _total_lost_per_kelvin)
+                elif room.getWallInnerCapacity() > 0:
+                    _wall_inner_cleanup = buffer_cleanup
+                    _wall_outer_cleanup = 0
+                elif room.getWallOuterCapacity() > 0:
+                    _wall_inner_cleanup = 0
+                    _wall_outer_cleanup = buffer_cleanup
+                else:
+                    _wall_outer_cleanup = 0
+                    _wall_inner_cleanup = 0
+
+                if _wall_inner_cleanup < 0:
+                    flow_cleanup_wall_inner, _, room_state.buffer_inner_wall = self.applyCleanup(_wall_inner_cleanup, room_state.buffer_inner_wall)
+                    buffer_cleanup -= flow_cleanup_wall_inner
+
+                if _wall_outer_cleanup < 0:
+                    flow_cleanup_wall_outer, _, room_state.buffer_outer_wall = self.applyCleanup(_wall_outer_cleanup, room_state.buffer_outer_wall)
+                    buffer_cleanup -= flow_cleanup_wall_outer
+
+                if buffer_cleanup < 0:
+                    _flow_cleanup_wall_inner, buffer_cleanup, room_state.buffer_inner_wall = self.applyCleanup(buffer_cleanup, room_state.buffer_inner_wall)
+                    flow_cleanup_wall_inner += _flow_cleanup_wall_inner
+
+                if buffer_cleanup < 0:
+                    _flow_cleanup_wall_outer, buffer_cleanup, room_state.buffer_outer_wall = self.applyCleanup(buffer_cleanup, room_state.buffer_outer_wall)
+                    flow_cleanup_wall_outer += _flow_cleanup_wall_outer
+
+            flow_cleanup_floor = 0
+            if buffer_cleanup < 0 and room_state.buffer_floor > 0:
+                flow_cleanup_floor, buffer_cleanup, room_state.buffer_floor = self.applyCleanup(buffer_cleanup, room_state.buffer_floor)"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            """
+            # *** PRE Volume ***
+            flow_per_hour_volume_floor = (volume_temperature_offset - floor_temperature_offset) * floor_inside_lost_per_kelvin * -1 if volume_temperature_offset > floor_temperature_offset else 0
+            flow_per_hour_volume_wall_inner = (volume_temperature_offset - wall_inner_temperature_offset) * wall_inner_lost_per_kelvin * -1 if volume_temperature_offset > wall_inner_temperature_offset else 0
+            flow_per_hour_volume_wall_outer = (volume_temperature_offset - wall_outer_temperature_offset) * wall_outer_inside_lost_per_kelvin * -1 if volume_temperature_offset > wall_outer_temperature_offset else 0
+
+            saldo_per_hour_volume = flow_per_hour_volume_floor + flow_per_hour_volume_wall_inner + flow_per_hour_volume_wall_outer + _data.window_energy + _data.ventilation_energy + _data.leak_energy
+            # ******************
+
+            # ***** Ground & Heating *****
+            flow_per_hour_floor_volume = (floor_temperature_offset - volume_temperature_offset) * floor_inside_lost_per_kelvin * -1 if floor_temperature_offset > volume_temperature_offset else 0
+            flow_per_hour_floor_outside = _data.floor_energy
+
+            saldo_per_hour_floor = flow_per_hour_volume_floor * -1 # is a win for floor
+            saldo_per_hour_floor += flow_per_hour_floor_volume + flow_per_hour_floor_outside
+            if room_state.active_heating_radiation is not None and room_state.active_heating_radiation > 0:
+                saldo_per_hour_floor += room_state.active_heating_radiation
+            room_state.buffer_floor += saldo_per_hour_floor * timespan_in_hours
+            saldo_per_hour_volume += flow_per_hour_floor_volume * -1 # is a win for volume
+            # ******************
+
+            # *** Inner Walls **
+            if wall_inner_capacity > 0:
+                flow_per_hour_wall_inner_volume = (wall_inner_temperature_offset - volume_temperature_offset) * wall_inner_lost_per_kelvin * -1 if wall_inner_temperature_offset > volume_temperature_offset else 0
+                flow_per_hour_wall_inner_ouside = _data.indoor_wall_energy + _data.window_radiation
+
+                saldo_per_hour_inner_wall = flow_per_hour_volume_wall_inner * -1 # is a win for inner wall
+                saldo_per_hour_inner_wall += flow_per_hour_wall_inner_volume + flow_per_hour_wall_inner_ouside
+                room_state.buffer_inner_wall += saldo_per_hour_inner_wall * timespan_in_hours
+                saldo_per_hour_volume += flow_per_hour_wall_inner_volume * -1 # is a win for volume
+            else:
+                flow_per_hour_wall_inner_ouside = _data.window_radiation
+                saldo_per_hour_volume += flow_per_hour_wall_inner_ouside
+            # ******************
+
+            # *** Outer Walls **
+            if wall_outer_capacity > 0:
+                flow_per_hour_wall_outer_volume = (wall_outer_temperature_offset - volume_temperature_offset) * wall_outer_inside_lost_per_kelvin * -1 if wall_outer_temperature_offset > volume_temperature_offset else 0
+                flow_per_hour_wall_outer_ouside = _data.outdoor_wall_energy + _data.outdoor_wall_radiation
+
+                saldo_per_hour_outer_wall = flow_per_hour_volume_wall_outer * -1 # is a win for outer wall
+                saldo_per_hour_outer_wall += flow_per_hour_wall_outer_volume + flow_per_hour_wall_outer_ouside
+                room_state.buffer_outer_wall += saldo_per_hour_outer_wall * timespan_in_hours
+                saldo_per_hour_volume += flow_per_hour_wall_outer_volume * -1 # is a win for volume
+            else:
+                flow_per_hour_wall_outer_ouside = 0
+            # ******************
+
+            # *** Volume *******
+            room_state.buffer_volume += saldo_per_hour_volume * timespan_in_hours
+            # ******************
+
+
+
+            # *** POST Volume **
+            flow_absolute_outside_volume = 0
+            flow_absolute_outside_wall_inner = 0
+            flow_absolute_outside_wall_outer = 0
+            flow_absolute_outside_floor = 0
+
+            #flow_absolute_volume_wall = 0
+            #flow_absolute_volume_wall_inner = 0
+            #flow_absolute_volume_wall_outer = 0
+            #flow_absolute_wall_floor = 0
+
+            #print(room_state.buffer_volume, room_state.buffer_inner_wall, room_state.buffer_outer_wall, room_state.buffer_floor)
+
+            if round(abs(room_state.reference_temperature - room_state.current_temperature), 1) >= 0.2:
+                total_capacity = floor_capacity + wall_inner_capacity + wall_outer_capacity + volume_capacity
+                if room_state.current_temperature > room_state.reference_temperature:
+                    temperature_diff = room_state.current_temperature - room_state.reference_temperature - 0.1  # decrease positive diff
+                else:
+                    temperature_diff = room_state.current_temperature - room_state.reference_temperature + 0.1  # increase negative diff
+
+                flow_absolute_outside_volume = temperature_diff * total_capacity * -1
+
+                if temperature_diff > 0:
+                    room_state.buffer_volume += flow_absolute_outside_volume # is reduced buffer becomes negative, the negative part is distributed accross other buffers via absolute flow
+                    self.logger.info(f"Cleanup : {room_id} buffer decreased by {flow_absolute_outside_volume:0.1f} Wh")
+                elif temperature_diff < 0:
+                    pass
+                #    _flow_absolute_outside_volume = flow_absolute_outside_volume
+                #    flow_absolute_outside_floor = flow_absolute_outside_volume * (floor_capacity / total_capacity)
+                #    flow_absolute_outside_wall_inner = flow_absolute_outside_volume * (wall_inner_capacity / total_capacity)
+                #    flow_absolute_outside_wall_outer = flow_absolute_outside_volume * (wall_outer_capacity / total_capacity)
+                #    flow_absolute_outside_volume = flow_absolute_outside_volume * (volume_capacity / total_capacity)
+
+                #    room_state.buffer_floor += flow_absolute_outside_floor
+                #    room_state.buffer_inner_wall += flow_absolute_outside_wall_inner
+                #    room_state.buffer_outer_wall += flow_absolute_outside_wall_outer
+                #    room_state.buffer_volume += flow_absolute_outside_volume
+                #    self.logger.info(f"Cleanup : {room_id} buffer increased by {_flow_absolute_outside_volume:0.1f} Wh")
+
+                room_state.setReferenceTemperature(round(room_state.reference_temperature + temperature_diff, 1))
+
+            #if room_id == "GF_Garage":
+            #    has_saldo_cleanup = True
+            #    print(f"SALDO CLEANUP 1 Before: {room_state.buffer_volume}, After: {room_state.buffer_volume - (floor_capacity + wall_inner_capacity + wall_outer_capacity + volume_capacity) * 0.1}")
+            #    room_state.buffer_volume -= (floor_capacity + wall_inner_capacity + wall_outer_capacity + volume_capacity) * 0.1
+
+
+            total_leftover = 0
+            if room_state.buffer_volume < 0:
+                total_leftover += room_state.buffer_volume
+                room_state.buffer_volume = 0
+
+            if room_state.buffer_inner_wall < 0:
+                total_leftover += room_state.buffer_inner_wall
+                room_state.buffer_inner_wall = 0
+
+            if room_state.buffer_outer_wall < 0:
+                total_leftover += room_state.buffer_outer_wall
+                room_state.buffer_outer_wall = 0
+
+            if room_state.buffer_floor < 0:
+                total_leftover += room_state.buffer_floor
+                room_state.buffer_floor = 0
+
+            # **** VOLUME ****
+            room_state.buffer_volume += total_leftover
+            if room_state.buffer_volume < 0:
+                total_leftover = room_state.buffer_volume
+                room_state.buffer_volume = 0
+            # ****************
+
+            #print(room_id, total_leftover)
+
+            # **** WALLS ****
+            if total_leftover != 0 and (wall_inner_capacity > 0 or wall_outer_capacity > 0):
+                if wall_inner_capacity > 0 and wall_outer_capacity > 0:
+                    total_lost_per_kelvin = wall_inner_lost_per_kelvin + wall_outer_inside_lost_per_kelvin
+                    flow_absolute_outside_wall_inner = total_leftover * (wall_inner_lost_per_kelvin / total_lost_per_kelvin)
+                    flow_absolute_outside_wall_outer = total_leftover * (wall_outer_inside_lost_per_kelvin / total_lost_per_kelvin)
+                    room_state.buffer_inner_wall += flow_absolute_outside_wall_inner
+                    room_state.buffer_outer_wall += flow_absolute_outside_wall_outer
+                elif wall_inner_capacity > 0:
+                    flow_absolute_outside_wall_inner = total_leftover
+                    room_state.buffer_inner_wall += flow_absolute_outside_wall_inner
+                elif wall_outer_capacity > 0:
+                    flow_absolute_outside_wall_outer = total_leftover
+                    room_state.buffer_inner_wall += flow_absolute_outside_wall_outer
+
+                total_leftover = 0
+                if room_state.buffer_inner_wall < 0:
+                    total_leftover += room_state.buffer_inner_wall
+                    room_state.buffer_inner_wall = 0
+
+                if room_state.buffer_outer_wall < 0:
+                    total_leftover += room_state.buffer_outer_wall
+                    room_state.buffer_outer_wall = 0
+            # ****************
+
+            #print(room_id, total_leftover)
+
+            # **** FLOOR ****
+            if total_leftover != 0:
+                flow_absolute_outside_floor = total_leftover
+                room_state.buffer_floor += flow_absolute_outside_floor
+            if room_state.buffer_floor < 0:
+                room_state.buffer_floor = 0
+            # ****************"""

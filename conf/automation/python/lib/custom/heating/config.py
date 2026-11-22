@@ -1,30 +1,56 @@
-from custom.heating.house import ThermalStorageType, ThermalBridgeType, Wall, Door, Window, Room
+from custom.heating.model.house import ThermalStorageType, ThermalBridgeType, ThermalStorageLayer, ThermalStorageMaterial, ThermalStorageResistance, Wall, Window, Door, RoomDoor, Airspace, Room, Building, Ventilation, Direction
+from custom.heating.model.house import GROUND_RESISTANCE, OUTER_RESISTANCE, INNER_RESISTANCE, CEILING_RESISTANCE, HEATED_FLOOR_RESISTANCE, COLD_FLOOR_RESISTANCE
 
 # uValue => https://www.ubakus.de/u-wert-rechner/?
 # uOffset => Wärmebrückenzuschlag
 
-_ground_floor_tiles       = ThermalStorageType( uValue=0.317, uOffset=0.05, capacityInKiloJoulePerSquareMeter=182.0)
-_ground_floor_parquet     = ThermalStorageType( uValue=0.310, uOffset=0.05, capacityInKiloJoulePerSquareMeter=168.0)
+_parquet                  = ThermalStorageMaterial(name="Parket",                         conductivity=0.13,  density=500,  capacity=1600)
+_tiles                    = ThermalStorageMaterial(name="Fliesen",                        conductivity=1.05,  density=2000, capacity=1000)
+_screed                   = ThermalStorageMaterial(name="Zementestrich",                  conductivity=1.40,  density=2000, capacity=1000)
+_eps035                   = ThermalStorageMaterial(name="EPS 035",                        conductivity=0.035, density=30,   capacity=1500)
+_concrete                 = ThermalStorageMaterial(name="Beton armiert (1%)",             conductivity=2.3,   density=2300, capacity=880)
+_ytong                    = ThermalStorageMaterial(name="Ytong Planblock W PP 2-0,35",    conductivity=0.09,  density=350,  capacity=1000)
+_gypsum_board             = ThermalStorageMaterial(name="Gibskartonplatte",               conductivity=0.25,  density=680,  capacity=960)
+_gypsum_plaster           = ThermalStorageMaterial(name="Knauf Gipsmaschinenputz MP 75",  conductivity=0.39,  density=1100, capacity=1090)
+_cement_plaster           = ThermalStorageMaterial(name="Kalkzementputz",                 conductivity=1.00,  density=1800, capacity=1000)
+_mineral_wool             = ThermalStorageMaterial(name="Mineralwolle 035",               conductivity=0.035, density=20,   capacity=830)
+_particle_board           = ThermalStorageMaterial(name="Spanplatte",                     conductivity=0.14,  density=650,  capacity=1800)
+_roof_tiles               = ThermalStorageMaterial(name="Dachsteine",                     conductivity=0.75,  density=500,  capacity=950)
 
-_ground_ceiling           = ThermalStorageType( uValue=0.610, uOffset=0   , capacityInKiloJoulePerSquareMeter=308.0 )
+_ground_floor_tiles       = ThermalStorageType("Fussboden EG (Fliesen)", layers=[HEATED_FLOOR_RESISTANCE, ThermalStorageLayer(10, _tiles), ThermalStorageLayer(80, _screed), ThermalStorageLayer(100, _eps035), ThermalStorageLayer(250, _concrete), GROUND_RESISTANCE], uoffset=0.05)
+_ground_floor_parquet     = ThermalStorageType("Fussboden EG (Parkett)", layers=[HEATED_FLOOR_RESISTANCE, ThermalStorageLayer(10, _parquet), ThermalStorageLayer(80, _screed), ThermalStorageLayer(100, _eps035), ThermalStorageLayer(250, _concrete), GROUND_RESISTANCE], uoffset=0.05)
+_ground_garage            = ThermalStorageType("Fussboden Garage", layers=[COLD_FLOOR_RESISTANCE, ThermalStorageLayer(250, _concrete), GROUND_RESISTANCE], uoffset=0.05)
+_first_floor              = ThermalStorageType("Fussboden OG (Parket)", layers=[HEATED_FLOOR_RESISTANCE, ThermalStorageLayer(10, _parquet), ThermalStorageLayer(70, _screed), ThermalStorageLayer(50, _eps035), ThermalStorageLayer(180, _concrete), CEILING_RESISTANCE], uoffset=0.0)
+_attic_floor              = ThermalStorageType("Fussboden Dachboden", layers=[COLD_FLOOR_RESISTANCE, ThermalStorageLayer(12, _particle_board), ThermalStorageLayer(180, _mineral_wool), ThermalStorageLayer(12, _gypsum_board), CEILING_RESISTANCE], uoffset=0.05)
 
-_outer_36_wall            = ThermalStorageType( uValue=0.234, uOffset=0.05, capacityInKiloJoulePerSquareMeter=77.0 )
-_outer_24_wall            = ThermalStorageType( uValue=0.348, uOffset=0.05, capacityInKiloJoulePerSquareMeter=53.0 )
+_ground_ceiling           = ThermalStorageType("Decke EG", layers=[CEILING_RESISTANCE, ThermalStorageLayer(180, _concrete), ThermalStorageLayer(50, _eps035), ThermalStorageLayer(70, _screed), ThermalStorageLayer(10, _parquet), HEATED_FLOOR_RESISTANCE], uoffset=0.0)
+_garage_ceiling           = ThermalStorageType("Decke Garage", layers=[CEILING_RESISTANCE, ThermalStorageLayer(12, _gypsum_board), ThermalStorageLayer(180, _mineral_wool), OUTER_RESISTANCE], uoffset=0.05)
+_first_ceiling            = ThermalStorageType("Decke OG", layers=[CEILING_RESISTANCE, ThermalStorageLayer(12, _gypsum_board), ThermalStorageLayer(180, _mineral_wool), ThermalStorageLayer(12, _particle_board), COLD_FLOOR_RESISTANCE], uoffset=0.05)
+_first_sloping_ceiling    = ThermalStorageType("Dach", layers=[CEILING_RESISTANCE, ThermalStorageLayer(12, _gypsum_board), ThermalStorageLayer(180, _mineral_wool), ThermalStorageLayer(103, _roof_tiles), OUTER_RESISTANCE], uoffset=0.05)
 
-_inner_garage_wall        = ThermalStorageType( uValue=0.230, uOffset=0   , capacityInKiloJoulePerSquareMeter=77.0 )
-_inner_11_wall            = ThermalStorageType( uValue=0.883, uOffset=0   , capacityInKiloJoulePerSquareMeter=38.0 )
-_inner_17_wall            = ThermalStorageType( uValue=0.565, uOffset=0   , capacityInKiloJoulePerSquareMeter=52.0 )
+_outer_36_wall            = ThermalStorageType("Aussenwand (36)", layers=[INNER_RESISTANCE, ThermalStorageLayer(15, _gypsum_plaster), ThermalStorageLayer(365, _ytong), ThermalStorageLayer(20, _cement_plaster), OUTER_RESISTANCE], uoffset=0.05)
+_outer_24_wall            = ThermalStorageType("Aussenwand (24)", layers=[INNER_RESISTANCE, ThermalStorageLayer(15, _gypsum_plaster), ThermalStorageLayer(240, _ytong), ThermalStorageLayer(20, _cement_plaster), OUTER_RESISTANCE], uoffset=0.05)
 
-_first_floor              = ThermalStorageType( uValue=0.610, uOffset=0   , capacityInKiloJoulePerSquareMeter=136.0 )
-_first_ceiling            = ThermalStorageType( uValue=0.186, uOffset=0.05, capacityInKiloJoulePerSquareMeter=9.30 )
-_first_sloping_ceiling    = ThermalStorageType( uValue=0.186, uOffset=0.05, capacityInKiloJoulePerSquareMeter=9.30 )
+_inner_garage_wall        = ThermalStorageType("Aussenwand Garage (36)", layers=[INNER_RESISTANCE, ThermalStorageLayer(20, _cement_plaster), ThermalStorageLayer(365, _ytong), ThermalStorageLayer(20, _cement_plaster), INNER_RESISTANCE], uoffset=0.0)
+_inner_11_wall            = ThermalStorageType("Innenwand (11)", layers=[INNER_RESISTANCE, ThermalStorageLayer(15, _gypsum_plaster), ThermalStorageLayer(115, _ytong), ThermalStorageLayer(15, _gypsum_plaster), INNER_RESISTANCE], uoffset=0.0)
+_inner_17_wall            = ThermalStorageType("Innenwand (17)", layers=[INNER_RESISTANCE, ThermalStorageLayer(15, _gypsum_plaster), ThermalStorageLayer(170, _ytong), ThermalStorageLayer(15, _gypsum_plaster), INNER_RESISTANCE], uoffset=0.0)
 
-_attic_floor              = ThermalStorageType( uValue=0.186, uOffset=0   , capacityInKiloJoulePerSquareMeter=1.7 )
+_outer_36_tiles_wall      = ThermalStorageType("Aussenwand (36)", layers=[INNER_RESISTANCE, ThermalStorageLayer(10, _tiles), ThermalStorageLayer(365, _ytong), ThermalStorageLayer(20, _cement_plaster), OUTER_RESISTANCE], uoffset=0.05)
+_inner_36_tiles_wall      = ThermalStorageType("Innenwand (36)", layers=[INNER_RESISTANCE, ThermalStorageLayer(10, _tiles), ThermalStorageLayer(365, _ytong), ThermalStorageLayer(20, _cement_plaster), INNER_RESISTANCE], uoffset=0.0)
+_inner_11_tiles_wall      = ThermalStorageType("Innenwand (11)", layers=[INNER_RESISTANCE, ThermalStorageLayer(10, _tiles), ThermalStorageLayer(115, _ytong), ThermalStorageLayer(15, _gypsum_plaster), INNER_RESISTANCE], uoffset=0.0)
+_inner_17_tiles_wall      = ThermalStorageType("Innenwand (17)", layers=[INNER_RESISTANCE, ThermalStorageLayer(10, _tiles), ThermalStorageLayer(170, _ytong), ThermalStorageLayer(15, _gypsum_plaster), INNER_RESISTANCE], uoffset=0.0)
+
+_inner_36_tiles_reverse_wall = ThermalStorageType("Innenwand (36)", layers=[INNER_RESISTANCE, ThermalStorageLayer(20, _cement_plaster), ThermalStorageLayer(365, _ytong), ThermalStorageLayer(10, _tiles), INNER_RESISTANCE], uoffset=0.0)
+_inner_11_tiles_reverse_wall = ThermalStorageType("Innenwand (11)", layers=[INNER_RESISTANCE, ThermalStorageLayer(15, _gypsum_plaster), ThermalStorageLayer(115, _ytong), ThermalStorageLayer(10, _tiles), INNER_RESISTANCE], uoffset=0.0)
+_inner_17_tiles_reverse_wall = ThermalStorageType("Innenwand (17)", layers=[INNER_RESISTANCE, ThermalStorageLayer(15, _gypsum_plaster), ThermalStorageLayer(170, _ytong), ThermalStorageLayer(10, _tiles), INNER_RESISTANCE], uoffset=0.0)
+
 
 _main_door                = ThermalBridgeType( uValue=1.400, uOffset=0.08 )
 _utilityroom_garage_door  = ThermalBridgeType( uValue=1.700, uOffset=0.08 )
 _outer_window             = ThermalBridgeType( uValue=0.970, uOffset=0.05 )
 
+_indoor_door              = ThermalBridgeType( uValue=3.0, uOffset=0.0 )
+_indoor_airspace          = ThermalBridgeType( uValue=10.0, uOffset=0.0 )
 #_outer_shutter            = ThermalBridgeType( uValue=0.34 , uOffset=0.05 )
 
 _first_sloping_window     = ThermalBridgeType( uValue=1.400, uOffset=0.1 )
@@ -33,282 +59,434 @@ _first_sloping_window     = ThermalBridgeType( uValue=1.400, uOffset=0.1 )
 _garage_window            = ThermalBridgeType( uValue=2.0  , uOffset=0.1 )
 _garage_door              = ThermalBridgeType( uValue=3.49 , uOffset=0.1 )
 
-_first_floor_height = 2.57
-_second_floor_height = 2.45
+_first_floor_height = 2.598
+_second_floor_height = 2.423
 _attic_floor_height = 2.10
 
-BuildingConfig = [
+garage_wall_total_width = 7.509
+garage_part_1_width = 1.466 + (_inner_11_tiles_wall.getSize() / 2)
+garage_part_2_width = 2.367 + _inner_11_wall.getSize()
+garage_part_3_width = 1.415 + (_inner_11_wall.getSize() / 2) + (_inner_17_wall.getSize() / 2)
+garage_part_4_width = garage_wall_total_width - garage_part_1_width - garage_part_2_width - garage_part_3_width
+garage_height_streetside = 2.443
+garage_height_gardenside = 2.248
+garage_height_diff = garage_height_streetside - garage_height_gardenside
+
+garage_area_1_height = garage_height_streetside - ((garage_part_1_width / 2) * garage_height_diff / garage_wall_total_width)
+garage_area_2_height = garage_height_streetside - ((garage_part_1_width + (garage_part_2_width / 2)) * garage_height_diff / garage_wall_total_width)
+garage_area_3_height = garage_height_streetside - ((garage_part_1_width + garage_part_2_width + (garage_part_3_width / 2)) * garage_height_diff / garage_wall_total_width)
+garage_area_4_height = garage_height_streetside - ((garage_part_1_width + garage_part_2_width + garage_part_3_width + (garage_part_4_width / 2)) * garage_height_diff / garage_wall_total_width)
+
+#print(3.286 + _inner_36_tiles_wall.getSizeInner() + _inner_17_tiles_wall.getSizeInner(), _first_floor_height + _ground_floor_tiles.getSizeInner() + _ground_ceiling.getSizeInner())
+
+# *** I ***
+ff_top_offset_1           = 1.015 # missing erker
+ff_pos_top_livingroom_1   = ff_top_offset_1 + _outer_36_wall.getSize()
+ff_pos_bottom_livingroom_1= ff_pos_top_livingroom_1 + 3.232
+ff_pos_top_boxroom        = ff_pos_bottom_livingroom_1 + _inner_17_wall.getSize()
+ff_pos_bottom_boxroom     = ff_pos_top_boxroom + 1.415
+ff_pos_top_utilityroom    = ff_pos_bottom_boxroom + _inner_11_wall.getSize()
+ff_pos_bottom_utilityroom = ff_pos_top_utilityroom + 2.367
+ff_pos_top_guesttoilet    = ff_pos_bottom_utilityroom + _inner_11_tiles_wall.getSize()
+ff_pos_bottom_guesttoilet = ff_pos_top_guesttoilet + 1.466
+
+sf_top_offset_1           = 1.015 # missing erker
+sf_pos_top_dressingroom   = sf_top_offset_1 + _outer_36_wall.getSize()
+sf_pos_bottom_dressingroom= sf_pos_top_dressingroom + 4.487
+sf_pos_top_bathroom       = sf_pos_bottom_dressingroom + _inner_11_tiles_wall.getSize()
+sf_pos_bottom_bathroom    = sf_pos_top_bathroom + 3.769
+# **********
+
+# *** II ***
+ff_top_offset_2           = 0
+ff_pos_top_livingroom_2   = ff_top_offset_2 + _outer_36_wall.getSize()
+ff_pos_bottom_livingroom_2= ff_pos_top_livingroom_2 + 6.317
+ff_pos_top_corridor       = ff_pos_bottom_livingroom_2 + _inner_17_wall.getSize()
+ff_pos_bottom_corridor    = ff_pos_top_corridor + 3.485
+
+sf_top_offset_2           = 0
+sf_pos_top_bedroom        = sf_top_offset_2 + _outer_36_wall.getSize()
+sf_pos_bottom_bedroom     = sf_pos_top_bedroom + 4.244
+sf_pos_top_corridor       = sf_pos_bottom_bedroom + _inner_11_wall.getSize()
+sf_pos_bottom_corridor    = sf_pos_top_corridor + 5.619
+# **********
+
+# *** III ***
+ff_top_offset_3           = 1.015 # missing erker
+ff_pos_top_livingroom_3   = ff_top_offset_3 + _outer_36_wall.getSize()
+ff_pos_bottom_livingroom_3= ff_pos_top_livingroom_3 + 5.303
+ff_pos_top_workroom       = ff_pos_bottom_livingroom_3 + _inner_17_wall.getSize()
+ff_pos_bottom_workroom    = ff_pos_top_workroom + 3.486
+
+sf_top_offset_3           = 1.015 # missing erker
+sf_pos_top_makeuproom     = sf_top_offset_3 + _outer_36_wall.getSize()
+sf_pos_bottom_makeuproom  = sf_pos_top_makeuproom + 4.449
+sf_pos_top_fitnessroom       = sf_pos_bottom_makeuproom + _inner_11_wall.getSize()
+sf_pos_bottom_fitnessroom    = sf_pos_top_fitnessroom + 4.372
+# **********
+
+#print("LIVINGROOM 3: ", ff_pos_bottom_livingroom_3 - ff_pos_top_livingroom_3)
+#print(sf_pos_bottom_makeuproom - ff_pos_top_livingroom_3 + _inner_11_wall.getSize() / 2)
+#print(ff_pos_bottom_livingroom_3 - sf_pos_top_workroom + _inner_11_wall.getSize() / 2)
+
+#----------------------------
+#print("SCHMINKZIMMER 3: ", sf_pos_bottom_makeuproom - sf_pos_top_makeuproom)
+#print(4.449)
+
+#print("FITNES 3: ", sf_pos_bottom_fitnessroom - sf_pos_top_fitnessroom)
+#print(ff_pos_bottom_livingroom_3 - sf_pos_top_fitnessroom + _inner_17_wall.getSize() / 2)
+#print(sf_pos_bottom_fitnessroom - ff_pos_top_workroom + _inner_17_wall.getSize() / 2)
+
+#print(ff_pos_bottom_boxroom - sf_pos_top_bathroom + _inner_11_tiles_wall.getSize() / 2)
+#print(ff_pos_bottom_boxroom - sf_pos_top_bathroom + _inner_11_wall.getSize() / 2)
+
+BuildingConfig = Building(rooms = [
     Room(
-        name='lGF_Garage',
-        ventilation=False,
-        volume=54.0702 * _attic_floor_height / 2.0,
+        name='GF_Garage',
+        ventilation = None,
+        # width * height * ((height garden side + height street side) / 2)
+        volume=3.288 * 7.509 * ((2.248 + 2.443) / 2),
         walls=[
-            Wall(direction='floor', area=27.456025, type=_attic_floor),
-            Wall(direction='ceiling', area=27.456025, type=_first_sloping_ceiling),
-            Wall(direction='west', area=5.319, type=_outer_24_wall),
-            Wall(direction='north', area=4.18, type=_inner_garage_wall, bound="lGF_Livingroom"),
-            Wall(direction='north', area=3.509, type=_inner_garage_wall, bound="lGF_Boxroom"),
-            Wall(direction='north', area=5.5, type=_inner_garage_wall, bound="lGF_Utilityroom"),
-            Wall(direction='north', area=3.85, type=_inner_garage_wall,bound="lGF_Guesttoilet"),
-            Wall(direction='east', area=5.21, type=_outer_24_wall),
-            Wall(direction='south', area=17.039, type=_outer_24_wall)
-        ],
-        transitions=[
-            Window(direction='west', area=0.6, type=_garage_window),
-            Door(direction='west', area=1.880625, type=_garage_door),
-            Door(direction='east', area=1.880625, type=_garage_door)
+            Wall(direction=Direction.FLOOR,   type=_ground_garage,             width=3.288, height=7.509),
+            Wall(direction=Direction.CEILING, type=_garage_ceiling,            width=3.288, height=7.509),
+            Wall(direction=Direction.EAST,    type=_outer_24_wall,             width=3.288, height=2.443, transitions=[
+                Door(type=_garage_door,width=0.982, height=2.139),
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_outer_24_wall,             width=7.509, height=(2.248 + 2.443) / 2),
+            Wall(direction=Direction.WEST,    type=_outer_24_wall,             width=3.288, height=2.248, transitions=[
+                Door(type=_garage_door,width=0.979, height=1.990),
+                Window(type=_garage_window,width=0.892, height=1.000)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_inner_garage_wall,         width=garage_part_4_width, height=garage_area_4_height, bound="GF_Livingroom"),
+            Wall(direction=Direction.NORTH,   type=_inner_garage_wall,         width=garage_part_3_width, height=garage_area_3_height, bound="GF_Boxroom"),
+            Wall(direction=Direction.NORTH,   type=_inner_garage_wall,         width=garage_part_2_width, height=garage_area_2_height, bound="GF_Utilityroom", transitions=[
+                Door(type=_utilityroom_garage_door, width=0.856, height=2.129)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_inner_36_tiles_reverse_wall,         width=garage_part_1_width, height=garage_area_1_height, bound="GF_Guesttoilet")
         ]
     ),
     Room(
-        name='lGF_Guesttoilet',
-        ventilation=True,
-        additionalRadiator=True,
-        heatingVolume=45.0, # these and all following volume flow rates are based on calculations of the hydraulic balancing calculation.
-        volume=4.92445 * _first_floor_height,
+        name='GF_Boxroom',
+        ventilation = Ventilation(extract=20),
+        volume=3.288 * 1.415 * _first_floor_height,
         walls=[
-            Wall(direction='floor', area=6.29125, type=_ground_floor_tiles),
-            Wall(direction='ceiling', area=6.29125, type=_ground_ceiling, bound="lFF_Bathroom"),
-            Wall(direction='west', area=10.31765, type=_inner_11_wall, bound="lGF_Utilityroom"),
-            Wall(direction='north', area=3.4949, type=_inner_17_wall, bound="lGF_Corridor"),
-            Wall(direction='east', area=9.14345, type=_outer_36_wall),
-            Wall(direction='south', area=5.0225, type=_inner_garage_wall, bound="lGF_Garage")
-        ],
-        transitions=[
-            Window(direction='east', area=1.045, type=_outer_window, contactItem='pGF_Guesttoilet_Openingcontact_Window_State', shutterItem='pGF_Guesttoilet_Shutter_Control', shutterArea=0.1292)
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_tiles,        width=3.288, height=1.415),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.288, height=sf_pos_bottom_dressingroom - ff_pos_top_boxroom + _inner_11_tiles_wall.getSize() / 2, skipped_area_offsets=[Direction.EAST], bound="FF_Bedroom"), # Dressingroom
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.288, height=ff_pos_bottom_boxroom - sf_pos_top_bathroom + _inner_11_tiles_wall.getSize() / 2, skipped_area_offsets=[Direction.WEST], bound="FF_Bathroom"),
+            Wall(direction=Direction.EAST,    type=_inner_11_wall,             width=3.288, height=_first_floor_height, bound="GF_Utilityroom"),
+            Wall(direction=Direction.SOUTH,   type=_inner_garage_wall,         width=1.415, height=_first_floor_height, bound="GF_Garage"),
+            Wall(direction=Direction.WEST,    type=_inner_17_wall,             width=3.288, height=_first_floor_height, bound="GF_Livingroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.821, height=2.101, isClosed=True)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=1.415, height=_first_floor_height, bound="GF_Livingroom")
         ]
     ),
     Room(
-        name='lGF_Utilityroom',
-        ventilation=True,
+        name='GF_Utilityroom',
+        ventilation = Ventilation(extract=20),
         # TODO check
         #heatingVolume=27.04,
-        volume=7.816325 * _first_floor_height,
+        volume=3.302 * 2.367 * _first_floor_height,
         walls=[
-            Wall(direction='floor', area=8.9875, type=_ground_floor_tiles),
-            Wall(direction='ceiling', area=8.9875, type=_ground_ceiling, bound="lFF_Bathroom"),
-            Wall(direction='west', area=10.31765, type=_inner_11_wall, bound="lGF_Boxroom"),
-            Wall(direction='north', area=5.39615, type=_inner_17_wall, bound="lGF_Corridor"),
-            Wall(direction='east', area=10.31765, type=_inner_11_wall, bound="lGF_Guesttoilet"),
-            Wall(direction='south', area=5.294375, type=_inner_garage_wall, bound="lGF_Garage")
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_tiles,        width=3.302, height=2.367),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.302, height=2.367, bound="FF_Bathroom"), # Bathroom (Fullsize)
+            Wall(direction=Direction.EAST,    type=_inner_11_tiles_reverse_wall, width=3.302, height=_first_floor_height, bound="GF_Guesttoilet"),
+            Wall(direction=Direction.SOUTH,   type=_inner_garage_wall,         width=2.367, height=_first_floor_height, bound="GF_Garage", transitions=[
+                Door(type=_utilityroom_garage_door, width=0.856, height=2.129)
+            ]),
+            Wall(direction=Direction.WEST,    type=_inner_11_wall,             width=3.302, height=_first_floor_height, bound="GF_Boxroom"),
+
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=ff_pos_top_corridor - _inner_17_wall.getSize() / 2 - ff_pos_top_utilityroom, height=_first_floor_height, bound="GF_Livingroom"),
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=ff_pos_bottom_utilityroom - (ff_pos_top_corridor - _inner_17_wall.getSize() / 2), height=_first_floor_height, bound="GF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.823, height=2.102, isClosed=True)
+            ])
         ],
-        transitions=[
-            Door(direction='south', area=1.880625, type=_utilityroom_garage_door, bound="lGF_Garage")
-        ]
     ),
     Room(
-        name='lGF_Boxroom',
-        ventilation=True,
-        volume=4.72615 * _first_floor_height,
+        name='GF_Guesttoilet',
+        ventilation = Ventilation(extract=38),
+        additionalRadiator=True,
+        heatingVolume=45.0, # these and all following volume flow rates are based on calculations of the hydraulic balancing calculation.
+        volume=3.286 * 1.466 * _first_floor_height,
         walls=[
-            Wall(direction='floor', area=5.734025, type=_ground_floor_tiles),
-            Wall(direction='ceiling', area=5.734025, type=_ground_ceiling, bound="lFF_Bedroom"), # Dressingroom
-            Wall(direction='west', area=8.5388, type=_inner_17_wall, bound="lGF_Livingroom"),
-            Wall(direction='north', area=4.57765, type=_inner_17_wall, bound="lGF_Livingroom"),
-            Wall(direction='east', area=10.31765, type=_inner_11_wall, bound="lGF_Utilityroom"),
-            Wall(direction='south', area=4.57765, type=_inner_garage_wall, bound="lGF_Garage")
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_tiles,        width=3.286, height=1.466),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.286, height=sf_pos_bottom_bathroom - ff_pos_top_guesttoilet + _inner_11_tiles_wall.getSize() / 2, skipped_area_offsets=[Direction.WEST], bound="FF_Bathroom"),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.286, height=ff_pos_bottom_guesttoilet - sf_pos_bottom_bathroom - _outer_36_tiles_wall.getSizeInner(), skipped_area_offsets=[Direction.WEST]), # unter Bad-Drempel und Abseite
+            Wall(direction=Direction.EAST,    type=_outer_36_tiles_wall,     width=3.286, height=_first_floor_height, transitions=[
+                Window(type=_outer_window, width=0.714, height=1.382, contactItem='pGF_Guesttoilet_Openingcontact_Window_State', shutterItem='pGF_Guesttoilet_Shutter_Control', shutterArea=0.1292)
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_inner_36_tiles_wall,     width=1.466, height=_first_floor_height, bound="GF_Garage"),
+            Wall(direction=Direction.WEST,    type=_inner_11_tiles_wall,     width=3.286, height=_first_floor_height, bound="GF_Utilityroom"),
+            Wall(direction=Direction.NORTH,   type=_inner_17_tiles_wall,     width=1.466, height=_first_floor_height, bound="GF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.697, height=2.100)
+            ])
         ]
     ),
     Room(
-        name='lGF_Livingroom',
-        ventilation=True,
+        name='GF_Livingroom',
+        ventilation = Ventilation(extract=30, supply=35),
         heatingVolume=108.0 + 108.0 + 60.0,
-        volume=37.9957 * _first_floor_height + 10.7406 * _first_floor_height,
+        volume= ((3.503 * 3.232) + (3.234 * 6.317) + (3.510 * 5.303)) * _first_floor_height,
         walls=[
             # Kitchen
-            Wall(direction='floor', area=12.999225, type=_ground_floor_parquet),
-            Wall(direction='ceiling', area=12.999225, type=_ground_ceiling, bound="lFF_Bedroom"), # Dressingroom
-            Wall(direction='east', area=8.789925, type=_inner_17_wall, bound="lGF_Boxroom"),
-            Wall(direction='south', area=4.6781, type=_inner_garage_wall, bound="lGF_Garage"),
-            Wall(direction='south', area=5.453, type=_outer_36_wall),
-            Wall(direction='west', area=8.069575, type=_outer_36_wall),
-            #Wall(direction='north', area=4.57765, type=_inner_17_wall),
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_tiles,        width=3.503, height=3.232, skipped_area_offsets=[Direction.NORTH]),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.503, height=3.232, skipped_area_offsets=[Direction.NORTH], bound="FF_Bedroom"), # Dressingroom (Fullsize)
 
             # Livingroom
-            Wall(direction='floor', area=42.4732875, type=_ground_floor_parquet),
-            Wall(direction='ceiling', area=16.3125, type=_ground_ceiling, bound="lFF_Bedroom"),
-            Wall(direction='ceiling', area=17.07625, type=_ground_ceiling, bound="lFF_Makeuproom"),
-            Wall(direction='ceiling', area=9.0845375, type=_ground_ceiling, bound="lFF_Corridor"),
-            Wall(direction='south', area=3.393775, type=_outer_36_wall),
-            Wall(direction='west', area=9.292675, type=_outer_36_wall),
-            Wall(direction='north', area=18.92765, type=_outer_36_wall),
-            Wall(direction='east', area=7.34725, type=_inner_17_wall, bound="lGF_Corridor"),
-            Wall(direction='east', area=10.339175, type=_inner_17_wall, bound="lGF_Workroom"),
-            Wall(direction='south', area=6.177675, type=_inner_17_wall, bound="lGF_Boxroom")
-        ],
-        transitions=[
-            Window(direction='west', area=2.2, type=_outer_window, contactItem='pGF_Kitchen_Openingcontact_Window_State', shutterItem='pGF_Kitchen_Shutter_Control', shutterArea=0.2992, radiationArea=0.645*1.01*2.0, sunProtectionItem="pOther_Automatic_State_Sunprotection_Livingroom"),
-            Window(direction='west', area=5.8232, type=_outer_window, contactItem='pGF_Livingroom_Openingcontact_Window_Terrace_State', shutterItem='pGF_Livingroom_Shutter_Terrace_Control', shutterArea=0.4267, radiationArea=0.625*2.13*3.0),
-            Window(direction='west', area=4.0832, type=_outer_window, contactItem='pGF_Livingroom_Openingcontact_Window_Couch_State', shutterItem='pGF_Livingroom_Shutter_Couch_Control', shutterArea=0.2992, radiationArea=0.625*2.13*2.0)
-        ]
-    ),
-    Room(
-        name='lGF_Workroom',
-        ventilation=True,
-        heatingVolume=90.0,
-        volume=11.53445 * _first_floor_height,
-        walls=[
-            Wall(direction='floor', area=13.5891, type=_ground_floor_parquet),
-            Wall(direction='ceiling', area=13.5891, type=_ground_ceiling, bound="lFF_Fitnessroom"),
-            Wall(direction='west', area=10.31765, type=_inner_17_wall, bound="lGF_Livingroom"),
-            Wall(direction='north', area=10.8486, type=_outer_36_wall),
-            Wall(direction='east', area=7.9847, type=_outer_36_wall),
-            Wall(direction='south', area=9.06975, type=_inner_17_wall, bound="lGF_Corridor")
+            # Boden in denselben Streifen wie die Decke, damit die Randzuschläge abschnittsweise stimmen
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_parquet,      width=3.234 + (_inner_17_wall.getSize() / 2), height=sf_pos_bottom_bedroom - ff_pos_top_livingroom_2 + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.SOUTH, Direction.NORTH, Direction.EAST]),
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_parquet,      width=3.234 + (_inner_17_wall.getSize() / 2), height=ff_pos_bottom_livingroom_2 - sf_pos_top_corridor + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.NORTH, Direction.WEST]),
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_parquet,      width=3.510 - (_inner_17_wall.getSize() / 2), height=5.303, skipped_area_offsets=[Direction.SOUTH]),
+
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.234 + (_inner_17_wall.getSize() / 2), height=sf_pos_bottom_bedroom - ff_pos_top_livingroom_2 + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.SOUTH, Direction.NORTH, Direction.EAST], bound="FF_Bedroom"),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.234 + (_inner_17_wall.getSize() / 2), height=ff_pos_bottom_livingroom_2 - sf_pos_top_corridor + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.NORTH, Direction.WEST], bound="FF_Corridor"),
+
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.510 - (_inner_17_wall.getSize() / 2), height=sf_pos_bottom_makeuproom - ff_pos_top_livingroom_3 + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.NORTH, Direction.EAST], bound="FF_Makeuproom"),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.510 - (_inner_17_wall.getSize() / 2), height=ff_pos_bottom_livingroom_3 - sf_pos_top_fitnessroom + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.NORTH, Direction.WEST], bound="FF_Fitnessroom"),
+
+            # Kitchen
+            Wall(direction=Direction.EAST,    type=_inner_17_wall,             width=3.503 - _inner_17_wall.getSize(), height=_first_floor_height, bound="GF_Boxroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.821, height=2.101, isClosed=True)
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_inner_garage_wall,         width=garage_part_4_width - (_inner_17_wall.getSize() / 2), height=_first_floor_height, bound="GF_Garage"),
+            Wall(direction=Direction.SOUTH,   type=_outer_36_wall,             width=3.232 - garage_part_4_width + (_inner_17_wall.getSize() / 2), height=_first_floor_height),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall,             width=3.503 - _outer_36_wall.getSizeInner(), height=_first_floor_height, skipped_area_offsets=[Direction.NORTH], transitions=[
+                Window(type=_outer_window, width=1.738, height=1.266, contactItem='pGF_Kitchen_Openingcontact_Window_State', shutterItem='pGF_Kitchen_Shutter_Control', shutterArea=0.2992, radiationArea=0.645*1.01*2.0, sunProtectionItem="pOther_Automatic_State_Sunprotection_Livingroom"),
+            ]),
+
+            # Livingroom
+            Wall(direction=Direction.SOUTH,   type=_outer_36_wall,             width=1.015 - _outer_36_wall.getSizeInner(), height=_first_floor_height, skipped_area_offsets=[Direction.EAST]),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall,             width=3.234, height=_first_floor_height, transitions=[
+                Window(type=_outer_window, width=2.488, height=2.377, contactItem='pGF_Livingroom_Openingcontact_Window_Terrace_State', shutterItem='pGF_Livingroom_Shutter_Terrace_Control', shutterArea=0.4267, radiationArea=0.625*2.13*3.0),
+            ]),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall,             width=1.015 - _outer_36_wall.getSizeInner(), height=_first_floor_height, skipped_area_offsets=[Direction.EAST]),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall,             width=3.506 - _outer_36_wall.getSizeInner(), height=_first_floor_height, skipped_area_offsets=[Direction.SOUTH], transitions=[
+                Window(type=_outer_window, width=1.741, height=2.377, contactItem='pGF_Livingroom_Openingcontact_Window_Couch_State', shutterItem='pGF_Livingroom_Shutter_Couch_Control', shutterArea=0.2992, radiationArea=0.625*2.13*2.0)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall,             width=5.303, height=_first_floor_height),
+            Wall(direction=Direction.EAST,    type=_inner_17_wall,             width=3.307 + _inner_17_wall.getSize() / 2, height=_first_floor_height, bound="GF_Workroom"),
+            Wall(direction=Direction.EAST,    type=_inner_17_wall,             width=3.236 + _inner_17_wall.getSize() / 2, height=_first_floor_height, bound="GF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=1.307, height=2.102)
+            ]),
+
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=2.068 - (1.415 + _inner_17_wall.getSize() + _inner_11_wall.getSize() / 2), height=_first_floor_height, bound="GF_Utilityroom"),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=1.415 + _inner_11_wall.getSize() / 2, height=_first_floor_height, bound="GF_Boxroom")
         ],
 
-        transitions=[
-            Window(direction='east', area=2.07625, type=_outer_window, contactItem='pGF_Workroom_Openingcontact_Window_State', shutterItem='pGF_Workroom_Shutter_Control', shutterArea=0.2567)
-        ]
     ),
     Room(
-        name='lGF_Corridor',
-        ventilation=False,
+        name='GF_Workroom',
+        ventilation = Ventilation(supply=24),
+        heatingVolume=90.0,
+        volume=3.307 * 3.486 * _first_floor_height,
+        walls=[
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_parquet,      width=3.307, height=3.486),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.307, height=3.486, bound="FF_Fitnessroom"), # Workroom (Fullsize)
+            Wall(direction=Direction.EAST,    type=_outer_36_wall,             width=3.307, height=_first_floor_height, transitions=[
+                Window(type=_outer_window, width=1.488, height=1.383, contactItem='pGF_Workroom_Openingcontact_Window_State', shutterItem='pGF_Workroom_Shutter_Control', shutterArea=0.2567)
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=3.486, height=_first_floor_height, bound="GF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.822, height=2.100)
+            ]),
+            Wall(direction=Direction.WEST,    type=_inner_17_wall,             width=3.307, height=_first_floor_height, bound="GF_Livingroom"),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall,             width=3.486, height=_first_floor_height)
+        ],
+    ),
+    Room(
+        name='GF_Corridor',
+        ventilation=None,
         heatingVolume=54.0,
-        volume=11.3076 * _first_floor_height,
+        volume=(3.236 * 3.485 * _first_floor_height) + (3.236 * 2.961 * _first_floor.getSize() / 2), # add '_first_floor.getSize() / 2' for missing ceiling to height
         walls=[
-            Wall(direction='floor', area=12.9843, type=_ground_floor_tiles),
-            Wall(direction='ceiling', area=2.0524125, type=_ground_ceiling, bound="lFF_Corridor"),
-            Wall(direction='west', area=7.0746, type=_inner_17_wall, bound="lGF_Livingroom"),
-            Wall(direction='north', area=9.06975, type=_inner_17_wall, bound="lGF_Workroom"),
-            # east wall is shared between lower and upper floor
-            Wall(direction='east', area=(5.19525+3.435)/2.0, type=_outer_36_wall),
-            Wall(direction='south', area=3.4949, type=_inner_17_wall, bound="lGF_Guesttoilet"),
-            Wall(direction='south', area=4.04725, type=_inner_17_wall, bound="lGF_Utilityroom")
+            Wall(direction=Direction.FLOOR,   type=_ground_floor_tiles,        width=3.236, height=3.485),
+            Wall(direction=Direction.CEILING, type=_ground_ceiling,            width=3.236, height=3.485, bound="FF_Corridor", transitions=[ # Corridor (Fullsize)
+                Airspace(type=_indoor_airspace, width=3.236, height=2.961)
+            ]),
+            Wall(direction=Direction.EAST,    type=_outer_36_wall,             width=3.236, height=_first_floor_height + _first_floor.getSize() / 2, transitions=[ # add '_first_floor.getSize() / 2' for missing ceiling to height
+                Door(type=_main_door, width=1.992, height=2.369, contactItem='pGF_Corridor_Openingcontact_Door_State')
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_tiles_reverse_wall, width=ff_pos_bottom_corridor - (ff_pos_top_guesttoilet - _inner_11_tiles_wall.getSize() / 2), height=_first_floor_height, bound="GF_Guesttoilet", transitions=[
+                RoomDoor(type=_indoor_door, width=0.697, height=2.100)
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=(ff_pos_top_guesttoilet - _inner_11_tiles_wall.getSize() / 2) - ff_pos_top_corridor, height=_first_floor_height, bound="GF_Utilityroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.823, height=2.102, isClosed=True)
+            ]),
+            Wall(direction=Direction.WEST,    type=_inner_17_wall,             width=3.236, height=_first_floor_height, bound="GF_Livingroom", transitions=[
+                RoomDoor(type=_indoor_door, width=1.307, height=2.102)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=3.485, height=_first_floor_height, bound="GF_Workroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.822, height=2.100)
+            ])
         ],
-        transitions=[
-            # count the main door only 50%, because other 50% is counted on upper floor
-            Door(direction='east', area=4.6632/2.0, type=_main_door, contactItem='pGF_Corridor_Openingcontact_Door_State'),
-            # count 50% of the sloping window from upper floor
-            Window(direction='east', area=0.7676/2.0, type=_first_sloping_window)
-        ]
+
     ),
     Room(
-        name='lFF_Corridor',
-        ventilation=False,
+        name='FF_Corridor',
+        ventilation=None,
         heatingVolume=42.0,
-        volume=18.1926 * _second_floor_height - 4.3968,
+        volume=(3.237 * 5.619 * _second_floor_height) + (3.237 * 2.961 * _first_floor.getSize() / 2) - (3.237 * 1.532 * 1.533 / 2),
         walls=[
-            Wall(direction='floor', area=4.61578125, type=_first_floor, bound="lGF_Livingroom"),
-            Wall(direction='floor', area=4.61578125, type=_first_floor, bound="lGF_Corridor"),
-            Wall(direction='ceiling', area=14.1436125, type=_first_ceiling, bound="lFF_Attic"),
-            Wall(direction='west', area=7.77045, type=_inner_11_wall, bound="lFF_Bedroom"),
-            Wall(direction='north', area=8.51865, type=_inner_17_wall, bound="lFF_Fitnessroom"),
-            Wall(direction='north', area=1.69615, type=_inner_17_wall, bound="lFF_Makeuproom"),
-            # east wall is shared between lower and upper floor
-            Wall(direction='east', area=(5.19525+3.435)/2.0, type=_outer_36_wall),
-            Wall(direction='east', area=8.026, type=_first_sloping_ceiling),
-            Wall(direction='south', area=8.51865, type=_inner_17_wall, bound="lFF_Bathroom"),
-            Wall(direction='south', area=1.69615, type=_inner_17_wall, bound="lFF_Bedroom"), # Dressingroom
-        ],
-        transitions=[
-            # count 50% of the main door from lower floor
-            Door(direction='east', area=4.6632/2.0, type=_main_door, contactItem='pGF_Corridor_Openingcontact_Door_State'),
-            # count the sloping window only 50%, because other 50% is counted on lower floor
-            Window(direction='east', area=0.7676/2.0, type=_first_sloping_window)
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.237, height=sf_pos_bottom_corridor - ff_pos_top_corridor + _inner_17_wall.getSize() / 2, skipped_area_offsets=[Direction.WEST], bound="GF_Corridor", transitions=[
+                Airspace(type=_indoor_airspace, width=3.237, height=2.961)
+            ]),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.237, height=ff_pos_bottom_livingroom_2 - sf_pos_top_corridor + _inner_17_wall.getSize() / 2, skipped_area_offsets=[Direction.EAST],  bound="GF_Livingroom"),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=3.237, height=2.167, skipped_area_offsets=[Direction.WEST],  transitions=[
+                Window(type=_first_sloping_window, width=0.78, height=1.40)
+            ]),
+            Wall(direction=Direction.CEILING, type=_first_ceiling,             width=3.244, height=5.619 - 1.532, skipped_area_offsets=[Direction.EAST], bound="FF_Attic"),
+
+            Wall(direction=Direction.EAST,    type=_outer_36_wall,             width=3.244, height=(_second_floor_height + _first_floor.getSize() / 2) - 1.532),
+
+            # Stück hinter dem Bad-Drempel (Abseite)
+            Wall(direction=Direction.SOUTH,   type=_inner_17_tiles_reverse_wall, width=sf_pos_bottom_corridor - sf_pos_bottom_bathroom - _outer_36_tiles_wall.getSizeInner(), height=_second_floor_height, area_offset=1.532 * 1.533 / -2 + 0.940 * 0.940 / 2),
+
+            # Wand zum Bad
+            Wall(direction=Direction.SOUTH,   type=_inner_17_tiles_reverse_wall, width=sf_pos_bottom_bathroom + _outer_36_tiles_wall.getSizeInner() - (sf_pos_bottom_dressingroom + _inner_11_tiles_wall.getSize() / 2), height=_second_floor_height, area_offset=0.940 * 0.940 / -2, bound="FF_Bathroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.820, height=2.107)
+            ]),
+
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=(sf_pos_bottom_dressingroom + _inner_11_tiles_wall.getSize() / 2) - sf_pos_top_corridor, height=_second_floor_height, bound="FF_Bedroom"), # Dressingroom
+
+            Wall(direction=Direction.WEST,    type=_inner_11_wall,             width=3.237, height=_second_floor_height, bound="FF_Bedroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.825, height=2.105)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=(sf_pos_bottom_makeuproom + _inner_11_wall.getSize() / 2) - sf_pos_top_corridor, height=_second_floor_height, bound="FF_Makeuproom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.821, height=2.106)
+            ]),
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=sf_pos_bottom_corridor - (sf_pos_bottom_makeuproom + _inner_11_wall.getSize() / 2), height=_second_floor_height, area_offset=1.532 * 1.533 / -2, bound="FF_Fitnessroom", transitions=[
+                RoomDoor(type=_indoor_door, width=0.821, height=2.109, isClosed=True)
+            ])
         ]
     ),
     Room(
-        name='lFF_Fitnessroom',
-        ventilation=True,
+        name='FF_Fitnessroom',
+        ventilation = Ventilation(supply=20),
         heatingVolume=45.0,
-        volume=13.036325 * _second_floor_height - 4.6016,
+        volume=(3.291 * 4.372 * _second_floor_height) - (3.291 * 1.532 * 1.533 / 2),
         walls=[
-            Wall(direction='floor', area=4.0, type=_first_floor, bound="lGF_Livingroom"),
-            Wall(direction='floor', area=12.626875, type=_first_floor, bound="lGF_Workroom"),
-            Wall(direction='ceiling', area=10.3266375, type=_first_ceiling, bound="lFF_Attic"),
-            Wall(direction='west', area=9.9941, type=_inner_11_wall, bound="lFF_Makeuproom"),
-            Wall(direction='north', area=8.1533, type=_outer_36_wall),
-            Wall(direction='east', area=3.595, type=_outer_36_wall),
-            Wall(direction='east', area=9.2032, type=_first_sloping_ceiling),
-            Wall(direction='south', area=8.51865, type=_inner_17_wall, bound="lFF_Corridor")
-        ],
-        transitions=[
-            Window(direction='north', area=1.8875, type=_outer_window, contactItem='pFF_Fitnessroom_Openingcontact_Window_State', shutterItem='pFF_Fitnessroom_Shutter_Control', shutterArea=0.2567)
+            Wall(direction=Direction.FLOOR,   type=_first_floor, width=3.291, height=sf_pos_bottom_fitnessroom - ff_pos_top_workroom + _inner_17_wall.getSize() / 2, skipped_area_offsets=[Direction.WEST], bound="GF_Workroom"),
+            Wall(direction=Direction.FLOOR,   type=_first_floor, width=3.291, height=ff_pos_bottom_livingroom_3 - sf_pos_top_fitnessroom + _inner_17_wall.getSize() / 2, skipped_area_offsets=[Direction.EAST], bound="GF_Livingroom"),
+
+            Wall(direction=Direction.CEILING, type=_first_ceiling, width=3.291, height=2.839, skipped_area_offsets=[Direction.EAST], bound="FF_Attic"),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling, width=3.291, height=2.167, skipped_area_offsets=[Direction.WEST]),
+
+
+            Wall(direction=Direction.EAST,    type=_outer_36_wall, width=3.291, height=0.900),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall, width=4.372, height=_second_floor_height, area_offset=1.532 * 1.533 / -2, bound="FF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.821, height=2.109, isClosed=True)
+            ]),
+            Wall(direction=Direction.WEST,    type=_inner_11_wall, width=3.291, height=_second_floor_height, bound="FF_Makeuproom"),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall, width=4.372, height=_second_floor_height, area_offset=1.532 * 1.533 / -2, transitions=[
+                Window(type=_outer_window, width=1.490, height=1.253, contactItem='pFF_Fitnessroom_Openingcontact_Window_State', shutterItem='pFF_Fitnessroom_Shutter_Control', shutterArea=0.2567)
+            ]),
         ]
     ),
     Room(
-        name='lFF_Makeuproom',
-        ventilation=True,
+        name='FF_Makeuproom',
+        ventilation = Ventilation(supply=20),
         heatingVolume=45.0,
-        volume=14.99575 * _second_floor_height - 4.6016,
+        volume=(3.294 * 4.449 * _second_floor_height) - (3.294 * 1.532 * 1.533 / 2),
         walls=[
-            Wall(direction='floor', area=17.07625, type=_first_floor, bound="lGF_Livingroom"),
-            Wall(direction='ceiling', area=10.7760125, type=_first_ceiling, bound="lFF_Attic"),
-            Wall(direction='west', area=3.595, type=_outer_36_wall),
-            Wall(direction='west', area=9.2032, type=_first_sloping_ceiling),
-            Wall(direction='north', area=8.5008, type=_outer_36_wall),
-            Wall(direction='east', area=9.9941, type=_inner_11_wall, bound="lFF_Fitnessroom"),
-            Wall(direction='south', area=7.17, type=_inner_17_wall, bound="lFF_Bedroom"),
-            Wall(direction='south', area=1.69615, type=_inner_17_wall, bound="lFF_Corridor")
-        ],
-        transitions=[
-            Window(direction='north', area=1.8875, type=_outer_window, contactItem='pFF_Makeuproom_Openingcontact_Window_State', shutterItem='pFF_Makeuproom_Shutter_Control', shutterArea=0.2567)
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.294, height=4.449, bound="GF_Livingroom"),
+            Wall(direction=Direction.CEILING, type=_first_ceiling,             width=3.294, height=2.917, skipped_area_offsets=[Direction.WEST], bound="FF_Attic"),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=3.294, height=2.167, skipped_area_offsets=[Direction.EAST]),
+            Wall(direction=Direction.EAST,    type=_inner_11_wall,             width=3.294, height=_second_floor_height, bound="FF_Fitnessroom"),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=sf_pos_bottom_makeuproom - (sf_pos_top_corridor - _inner_11_wall.getSize() / 2), height=_second_floor_height, bound="FF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.821, height=2.106)
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=(sf_pos_top_corridor - _inner_11_wall.getSize() / 2) - sf_pos_top_makeuproom, height=_second_floor_height, area_offset=1.532 * 1.533 / -2, skipped_area_offsets=[Direction.WEST], bound="FF_Bedroom"),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall,             width=3.294, height=0.900),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall,             width=4.449, height=_second_floor_height, area_offset=1.532 * 1.533 / -2, transitions=[
+                Window(type=_outer_window, width=1.490, height=2.106, contactItem='pFF_Makeuproom_Openingcontact_Window_State', shutterItem='pFF_Makeuproom_Shutter_Control', shutterArea=0.2567)
+            ]),
         ]
     ),
     Room(
-        name='lFF_Bedroom',
-        ventilation=True,
+        name='FF_Bedroom',
+        ventilation = Ventilation(supply=40),
         heatingVolume=42.0 + 42.0,
-        volume=(14.3929 * _second_floor_height) + (14.88435 * _second_floor_height - 4.6016),
+        volume=(3.239 * 4.244 * _second_floor_height) + (3.272 * 4.487 * _second_floor_height) - (3.272 * 1.532 * 1.533 / 2) + (0.225 * 3.177 * _second_floor_height) - (0.225 * 1.532 * 1.533 / 2),
         walls=[
             # Bedroom
-            Wall(direction='floor', area=16.3125, type=_first_floor, bound="lGF_Livingroom"),
-            Wall(direction='ceiling', area=16.3125, type=_first_ceiling, bound="lFF_Attic"),
-            Wall(direction='west', area=5.9851, type=_outer_36_wall),
-            Wall(direction='north', area=12.51, type=_inner_17_wall, bound="lFF_Makeuproom"),
-            Wall(direction='east', area=8.03455, type=_inner_11_wall, bound="lFF_Corridor"),
-            Wall(direction='south', area=3.28735, type=_outer_36_wall),
-            Wall(direction='south', area=0.5, type=_first_sloping_ceiling),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.239, height=4.244, skipped_area_offsets=[Direction.SOUTH], bound="GF_Livingroom"),
+            Wall(direction=Direction.CEILING, type=_first_ceiling,             width=3.239, height=4.244, skipped_area_offsets=[Direction.SOUTH], bound="FF_Attic"),
+            Wall(direction=Direction.EAST,    type=_inner_11_wall,             width=3.239, height=_second_floor_height, bound="FF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.825, height=2.105)
+            ]),
+            Wall(direction=Direction.SOUTH,   type=_first_sloping_ceiling, width=1.518, height=1.526, area_offset=1.518 * 1.526 / -2 - 1.518 * _first_floor.getSizeInner(), skipped_area_offsets=[Direction.EAST]), # Dreieck über der Ankleide-Schräge
+            Wall(direction=Direction.SOUTH,   type=_outer_36_wall, width=1.004, height=_second_floor_height),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall, width=3.239, height=_second_floor_height, transitions=[
+                Window(type=_outer_window, width=2.489, height=1.254, contactItem='pFF_Bedroom_Openingcontact_Window_State', shutterItem='pFF_Bedroom_Shutter_Control', shutterArea=0.4267, radiationArea=0.615*1.00*3.0, sunProtectionItem="pOther_Automatic_State_Sunprotection_Bedroom"),
+            ]),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall, width=1.004, height=_second_floor_height, area_offset=1.518 * 1.526 / 2), # is the oposite part of the next area_offset
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall, width=4.244-1.004, height=_second_floor_height, area_offset=1.518 * 1.526 / -2, bound="FF_Makeuproom"),
 
             # Dressingroom
-            Wall(direction='floor', area=16.660625, type=_first_floor, bound="lGF_Livingroom"),
-            Wall(direction='ceiling', area=10.40850625, type=_first_ceiling, bound="lFF_Attic"),
-            Wall(direction='west', area=3.5075, type=_outer_36_wall),
-            Wall(direction='west', area=8.9792, type=_first_sloping_ceiling),
-            Wall(direction='north', area=3.63485, type=_inner_17_wall, bound="lFF_Corridor"),
-            Wall(direction='east', area=9.9941, type=_inner_11_wall, bound="lFF_Bathroom"),
-            Wall(direction='south', area=9.0333, type=_outer_36_wall)
-        ],
-        transitions=[
-            Window(direction='west', area=3.1375, type=_outer_window, contactItem='pFF_Bedroom_Openingcontact_Window_State', shutterItem='pFF_Bedroom_Shutter_Control', shutterArea=0.4267, radiationArea=0.615*1.00*3.0, sunProtectionItem="pOther_Automatic_State_Sunprotection_Bedroom"),
-            Window(direction='south', area=1.41875, type=_outer_window, contactItem='pFF_Dressingroom_Openingcontact_Window_State', shutterItem='pFF_Dressingroom_Shutter_Control', shutterArea=0.19295, radiationArea=0.86*1.00, sunProtectionItem="pOther_Automatic_State_Sunprotection_Dressingroom")
+            #Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.272, height=4.487 ,bound="GF_Livingroom"),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.272, height=ff_pos_bottom_livingroom_1 - sf_pos_top_dressingroom + _inner_17_wall.getSize() / 2, skipped_area_offsets=[Direction.EAST, Direction.NORTH], bound="GF_Livingroom"),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=0.225, height=3.177, skipped_area_offsets=[Direction.SOUTH, Direction.NORTH], bound="GF_Livingroom"),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.272, height=sf_pos_bottom_dressingroom - ff_pos_top_boxroom + _inner_17_wall.getSize() / 2, skipped_area_offsets=[Direction.WEST], bound="GF_Boxroom"),
+
+            Wall(direction=Direction.CEILING, type=_first_ceiling,             width=3.272, height=2.971, skipped_area_offsets=[Direction.NORTH], bound="FF_Attic"),
+            Wall(direction=Direction.CEILING, type=_first_ceiling,             width=0.225, height=1.651, skipped_area_offsets=[Direction.SOUTH, Direction.NORTH], bound="FF_Attic"),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=3.497, height=2.167),
+            Wall(direction=Direction.EAST,    type=_inner_11_tiles_reverse_wall, width=3.272, height=_second_floor_height, bound="FF_Bathroom"),
+            Wall(direction=Direction.SOUTH,   type=_outer_36_wall,             width=4.487, height=_second_floor_height, area_offset=1.518 * 1.526 / -2, transitions=[
+                Window(type=_outer_window, width=1.109, height=1.255, contactItem='pFF_Dressingroom_Openingcontact_Window_State', shutterItem='pFF_Dressingroom_Shutter_Control', shutterArea=0.19295, radiationArea=0.86*1.00, sunProtectionItem="pOther_Automatic_State_Sunprotection_Dressingroom")
+            ]),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall,             width=3.497, height=0.900),
+
+            Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=sf_pos_bottom_dressingroom - (sf_pos_top_corridor - _inner_11_wall.getSize() / 2), height=_second_floor_height, skipped_area_offsets=[Direction.WEST], bound="FF_Corridor")
         ]
     ),
     Room(
-        name='lFF_Bathroom',
-        ventilation=True,
+        name='FF_Bathroom',
+        ventilation = Ventilation(extract=36),
         additionalRadiator=True,
         heatingVolume=42.0,
-        volume=12.51273 * _second_floor_height - 2.5884,
+        volume=(3.274 * 3.769 * _second_floor_height) - (3.274 * 0.940 * 0.940 / 2),
         walls=[
-            Wall(direction='floor', area=5.482375, type=_first_floor, bound="lGF_Guesttoilet"),
-            Wall(direction='floor', area=8.9875, type=_first_floor, bound="lGF_Utilityroom"),
-            Wall(direction='ceiling', area=10.3266375, type=_first_ceiling, bound="lFF_Attic"),
-            Wall(direction='west', area=9.9941, type=_inner_11_wall, bound="lFF_Bedroom"), # Dressingroom
-            Wall(direction='north', area=7.4633, type=_inner_17_wall, bound="lFF_Corridor"),
-            Wall(direction='east', area=5.033, type=_outer_36_wall),
-            Wall(direction='east', area=5.1768, type=_first_sloping_ceiling),
-            Wall(direction='south', area=7.63045, type=_outer_36_wall)
-        ],
-        transitions=[
-            Window(direction='south', area=1.41875, type=_outer_window, contactItem='pFF_Bathroom_Openingcontact_Window_State', shutterItem='pFF_Bathroom_Shutter_Control', shutterArea=0.19295, radiationArea=0.86*1.00, sunProtectionItem="pOther_Automatic_State_Sunprotection_Bathroom")
+            #                                                                                             Ankleide - (Küche + (17erWand HWR / 2)) = Rest welcher für den Boxroom verwendet wird
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.274, height=ff_pos_bottom_boxroom - sf_pos_top_bathroom + _inner_11_wall.getSize() / 2, skipped_area_offsets=[Direction.EAST], bound="GF_Boxroom"),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.274, height=ff_pos_bottom_utilityroom - ff_pos_top_utilityroom + _inner_11_wall.getSize() / 2 + _inner_11_tiles_wall.getSize() / 2, skipped_area_offsets=[Direction.EAST, Direction.WEST], bound="GF_Utilityroom"),
+            Wall(direction=Direction.FLOOR,   type=_first_floor,               width=3.274, height=sf_pos_bottom_bathroom - ff_pos_top_guesttoilet + _inner_11_tiles_wall.getSize() / 2, skipped_area_offsets=[Direction.WEST], bound="GF_Guesttoilet"),
+
+            Wall(direction=Direction.CEILING, type=_first_ceiling,             width=3.274, height=2.845, skipped_area_offsets=[Direction.EAST], bound="FF_Attic"),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=3.274, height=1.335, skipped_area_offsets=[Direction.WEST]),
+            Wall(direction=Direction.EAST,    type=_outer_36_tiles_wall,       width=3.274, height=1.483),
+            Wall(direction=Direction.SOUTH,   type=_outer_36_tiles_wall,       width=3.769, height=_second_floor_height, area_offset=0.940 * 0.940 / -2, transitions=[
+                Window(type=_outer_window, width=1.089, height=1.259, contactItem='pFF_Bathroom_Openingcontact_Window_State', shutterItem='pFF_Bathroom_Shutter_Control', shutterArea=0.19295, radiationArea=0.86*1.00, sunProtectionItem="pOther_Automatic_State_Sunprotection_Bathroom")
+            ]),
+            Wall(direction=Direction.WEST,    type=_inner_11_tiles_wall,       width=3.274, height=_second_floor_height, bound="FF_Bedroom"), # Dressingroom
+            Wall(direction=Direction.NORTH,   type=_inner_17_tiles_wall,       width=3.769, height=_second_floor_height, area_offset=0.940 * 0.940 / -2, bound="FF_Corridor", transitions=[
+                RoomDoor(type=_indoor_door, width=0.820, height=2.107)
+            ])
         ]
     ),
     Room(
-        name='lFF_Attic',
-        ventilation=True,
-        volume=54.0702 * _attic_floor_height / 2.0,
+        name='FF_Attic',
+        ventilation = Ventilation(supply=22, extract=20),
+        volume=((3.244 * (5.619 - 1.532)) +  (3.291 * 2.839) + (3.294 * 2.917) + (3.239 * 4.244) + (3.272 * 2.971) + (0.225 * 1.651) + (3.274 * 2.845)) * _attic_floor_height / 2.0,
         walls=[
-            # To simplify things: calculate it only for the bedroom, rather than individually for each of the rooms below it. The 'area' value corresponds to the combined floor area of ​​all the rooms underneath.
-            Wall(direction='floor', area=59.871875, type=_attic_floor, bound="lFF_Bedroom" ),
-            Wall(direction='west', area=9.9941, type=_outer_36_wall),
-            Wall(direction='west', area=49.9872093014803, type=_first_sloping_ceiling),
-            Wall(direction='north', area=5.91675, type=_outer_36_wall),
-            Wall(direction='east', area=49.9872093014803, type=_first_sloping_ceiling),
-            Wall(direction='south', area=5.01995, type=_outer_36_wall)
-        ],
-        transitions=[
-            Window(direction='east', area=0.7676, type=_first_sloping_window),
-            Window(direction='south', area=0.7676, type=_outer_window, contactItem='pFF_Attic_Openingcontact_Window_State', shutterItem='pFF_Attic_Shutter_Control', shutterArea=0.19295, radiationArea=0.72*1.00, sunProtectionItem="pOther_Automatic_State_Sunprotection_Attic")
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=3.244, height=5.619 - 1.532, skipped_area_offsets=[Direction.EAST], bound="FF_Corridor"),
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=3.291, height=2.839, skipped_area_offsets=[Direction.EAST], bound="FF_Fitnessroom"),
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=3.294, height=2.917 + _inner_11_wall.getSizeInner(), skipped_area_offsets=[Direction.WEST], bound="FF_Makeuproom"),
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=3.239, height=4.244 + _inner_11_wall.getSizeInner(), skipped_area_offsets=[Direction.SOUTH], bound="FF_Bedroom"),
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=3.272, height=2.971 + _inner_11_tiles_wall.getSizeInner(), skipped_area_offsets=[Direction.NORTH], bound="FF_Bedroom"),
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=0.225, height=1.651 + _inner_11_tiles_wall.getSizeInner(), skipped_area_offsets=[Direction.SOUTH, Direction.NORTH], bound="FF_Bedroom"),
+            Wall(direction=Direction.FLOOR,   type=_attic_floor,               width=3.274, height=2.845, skipped_area_offsets=[Direction.EAST], bound="FF_Bathroom"),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=10.27, height=3.369),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=10.27, height=3.369, transitions=[
+                Window(type=_first_sloping_window, width=0.7676, height=1.000)
+            ]),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=2.00, height=3.369),
+            Wall(direction=Direction.CEILING, type=_first_sloping_ceiling,     width=2.00, height=3.369),
+            #Wall(direction=Direction.FLOOR, area=59.871875, type=_attic_floor, bound="FF_Bedroom" ),
+            Wall(direction=Direction.WEST,    type=_outer_36_wall,             width=3.020, height=_attic_floor_height, area_offset=3.020 * _attic_floor_height / -2),
+            Wall(direction=Direction.NORTH,   type=_outer_36_wall,             width=5.270, height=_attic_floor_height, area_offset=5.270 * _attic_floor_height / -2),
+            Wall(direction=Direction.SOUTH,   type=_outer_36_wall,             width=5.270, height=_attic_floor_height, area_offset=5.270 * _attic_floor_height / -2, transitions=[
+                Window(type=_outer_window, width=0.7676, height=1.000, contactItem='pFF_Attic_Openingcontact_Window_State', shutterItem='pFF_Attic_Shutter_Control', shutterArea=0.19295, radiationArea=0.72*1.00, sunProtectionItem="pOther_Automatic_State_Sunprotection_Attic")
+            ])
         ]
     )
-]
+])

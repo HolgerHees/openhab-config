@@ -17,6 +17,7 @@ from configuration import customConfigs
 
 from scope import actions
 
+
 astroAction = actions.get("astro","astro:sun:local")
 
 solar_map = {
@@ -24,6 +25,7 @@ solar_map = {
     SunRadiation.DIRECTION_SOUTH: { "power": 5.44, "azimut": 180.0, "elevation": 25.0, "coefficient": 0.38 }, # 12 x 0.41 & 4 x 0.29
     SunRadiation.DIRECTION_WEST: { "power": 4.45, "azimut": 270.0, "elevation": 45.0, "coefficient": 0.29 }
 }
+
 
 
 # https://www-solisinverters-com.translate.goog/global/documentation/Influence_of_Azimuth_and_Tilt_on_Yield_of_PV_System_11281117.html?_x_tr_sl=en&_x_tr_tl=de&_x_tr_hl=de&_x_tr_pto=rq
@@ -127,7 +129,7 @@ class ExpectedSolar:
         direct_max_power = solar_map[direction]["power"] * direct_radiation / 984       # is the ration between max radiation (984W/m²) and today direct radiation => https://www.sonnenverlauf.de/#/52.3547,13.6254,14/2026.06.21/12:59/1/3
         direct_max_power = direct_max_power * duration / 3600                           # convert direct_max_power (hour based) to direct_max_power (duration based)
 
-        elevation_factor, azimut = SunRadiation.getElevationFactor(mid_time, direction)
+        elevation_factor, azimut = SunRadiation.getElevationFactor(mid_time.timestamp(), direction)
 
         elevation_reduction_factor = self.getIntersectionValue(elevation_reduction_map, solar_map[direction]["elevation"])
         azimut_reduction_factor = self.getIntersectionValue(azimut_diff_reduction_map, abs(solar_map[direction]["azimut"] - azimut))
@@ -348,3 +350,4 @@ class StockPrices:
 
     def execute(self, module, input):
         self.fetch(self.logger)
+

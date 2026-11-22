@@ -3,12 +3,8 @@ Group  eGF_Corridor_Heating                         "Heizung"              <self
 Switch pGF_Corridor_Heating_Circuit                 "Kreis"                <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"] { channel="knx:device:bridge:heating_ff:floorCircuit" }
 Switch pGF_Corridor_Heating_Demand                  "Bedarf [%d]"          <selfsettings> (eGF_Corridor_Heating) ["Point"]
 Number pGF_Corridor_Heating_Charged                 "Geladen"              <selfsettings> (eGF_Corridor_Heating) ["Point"]
-//Number pGF_Corridor_Heating_Charged_Ground_Outer    "Geladen"              <selfsettings> (eGF_Corridor_Heating) ["Point"]
-//Number pGF_Corridor_Heating_Charged_Ground_Inner    "Geladen"              <selfsettings> (eGF_Corridor_Heating) ["Point"]
-//Number pGF_Corridor_Heating_Charged_Volume          "Geladen"              <selfsettings> (eGF_Corridor_Heating) ["Point"]
-//Number pGF_Corridor_Heating_Charged_Wall_Inner      "Geladen"              <selfsettings> (eGF_Corridor_Heating) ["Point"]
-//Number pGF_Corridor_Heating_Charged_Wall_Outer      "Geladen"              <selfsettings> (eGF_Corridor_Heating) ["Point"]
-Number:Temperature pGF_Corridor_Heating_Temperature_Target      "Ziel [%.1f °C]"         <selfsettings> (eGF_Corridor_Heating) ["Temperature"]
+Number pGF_Corridor_Heating_Unexplained_Power       "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Corridor_Heating_Injected_Power          "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** GF GUESTTOILET ****
 Group  eGF_Guesttoilet_Heating                      "Heizung"              <selfinfo>     (lGF_Guesttoilet) ["RadiatorControl"]
@@ -16,28 +12,32 @@ Switch pGF_Guesttoilet_Heating_Circuit              "Kreis"                <self
 Switch pGF_Guesttoilet_Heating_HK                   "HK"                   <selfsettings> (eGF_Guesttoilet_Heating,gPersistance_Chart,gPersistance_History) { channel="knx:device:bridge:heating_ff:guestWCHK" }
 Switch pGF_Guesttoilet_Heating_Demand               "Bedarf"               <selfsettings> (eGF_Guesttoilet_Heating) ["Point"]
 Number pGF_Guesttoilet_Heating_Charged              "Geladen"              <selfsettings> (eGF_Guesttoilet_Heating) ["Point"]
-Number:Temperature pGF_Guesttoilet_Heating_Temperature_Target   "Ziel [%.1f °C]"         <selfsettings> (eGF_Guesttoilet_Heating) ["Temperature"]
+Number pGF_Guesttoilet_Heating_Unexplained_Power    "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Guesttoilet_Heating_Injected_Power       "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** GF LIVINGROOM ****
 Group  eGF_Livingroom_Heating                       "Heizung"              <selfinfo>     (lGF_Livingroom) ["RadiatorControl"]
 Switch pGF_Livingroom_Heating_Circuit               "Kreis"                <selfsettings> (eGF_Livingroom_Heating,gPersistance_Chart,gPersistance_History) ["Point"] { channel="knx:device:bridge:heating_ff:livingroomCircuit" }
 Switch pGF_Livingroom_Heating_Demand                "Bedarf [%d]"          <selfsettings> (eGF_Livingroom_Heating) ["Point"]
 Number pGF_Livingroom_Heating_Charged               "Geladen"              <selfsettings> (eGF_Livingroom_Heating) ["Point"]
-Number:Temperature pGF_Livingroom_Heating_Temperature_Target    "Ziel [%.1f °C]"         <selfsettings> (eGF_Livingroom_Heating) ["Temperature"]
+Number pGF_Livingroom_Heating_Unexplained_Power     "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Livingroom_Heating_Injected_Power        "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** GF WORKROOM ****
 Group  eGF_Workroom_Heating                         "Heizung"              <selfinfo>     (lGF_Workroom) ["RadiatorControl"]
 Switch pGF_Workroom_Heating_Circuit                 "Gästezimmer Kreis"    <selfsettings> (eGF_Workroom_Heating,gPersistance_Chart,gPersistance_History) ["Point"] { channel="knx:device:bridge:heating_ff:workroomCircuit" }
 Switch pGF_Workroom_Heating_Demand                  "Bedarf [%d]"          <selfsettings> (eGF_Workroom_Heating) ["Point"]
 Number pGF_Workroom_Heating_Charged                 "Gästezimmer Geladen"  <selfsettings> (eGF_Workroom_Heating) ["Point"]
-Number:Temperature pGF_Workroom_Heating_Temperature_Target      "Ziel [%.1f °C]"         <selfsettings> (eGF_Workroom_Heating) ["Temperature"]
+Number pGF_Workroom_Heating_Unexplained_Power       "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Workroom_Heating_Injected_Power          "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** FF CORRIDOR ****
 Group  eFF_Corridor_Heating                         "Heizung"              <selfinfo>     (lFF_Corridor) ["RadiatorControl"]
 Switch pFF_Corridor_Heating_Circuit                 "Kreis"                <selfsettings> (eFF_Corridor_Heating,gPersistance_Chart,gPersistance_History) { channel="knx:device:bridge:heating_sf:floorCircuit" }
 Switch pFF_Corridor_Heating_Demand                  "Bedarf [%d]"          <selfsettings> (eFF_Corridor_Heating) ["Point"]
 Number pFF_Corridor_Heating_Charged                 "Geladen"              <selfsettings> (eFF_Corridor_Heating) ["Point"]
-Number:Temperature pFF_Corridor_Heating_Temperature_Target      "Ziel [%.1f °C]"         <selfsettings> (eFF_Corridor_Heating) ["Temperature"]
+Number pFF_Corridor_Heating_Unexplained_Power       "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Corridor_Heating_Injected_Power          "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** FF BATHROOM ****
 Group  eFF_Bathroom_Heating                         "Heizung"              <selfinfo>     (lFF_Bathroom) ["RadiatorControl"]
@@ -45,30 +45,41 @@ Switch pFF_Bathroom_Heating_Circuit                 "Kreis"                <self
 Switch pFF_Bathroom_Heating_HK                      "HK"                   <selfsettings> (eFF_Bathroom_Heating,gPersistance_Chart,gPersistance_History) { channel="knx:device:bridge:heating_sf:bathroomHK" }
 Switch pFF_Bathroom_Heating_Demand                  "Bedarf [%d]"          <selfsettings> (eFF_Bathroom_Heating) ["Point"]
 Number pFF_Bathroom_Heating_Charged                 "Geladen"              <selfsettings> (eFF_Bathroom_Heating) ["Point"]
-Number:Temperature pFF_Bathroom_Heating_Temperature_Target      "Ziel [%.1f °C]"         <selfsettings> (eFF_Bathroom_Heating) ["Temperature"]
+Number pFF_Bathroom_Heating_Unexplained_Power       "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Bathroom_Heating_Injected_Power          "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** FF BEDROOM ****
 Group  eFF_Bedroom_Heating                          "Heizung"              <selfinfo>     (lFF_Bedroom) ["RadiatorControl"]
 Switch pFF_Bedroom_Heating_Circuit                  "Kreis"                <selfsettings> (eFF_Bedroom_Heating,gPersistance_Chart,gPersistance_History) { channel="knx:device:bridge:heating_sf:bedroomCircuit" }
 Switch pFF_Bedroom_Heating_Demand                   "Bedarf [%d]"          <selfsettings> (eFF_Bedroom_Heating) ["Point"]
 Number pFF_Bedroom_Heating_Charged                  "Geladen"              <selfsettings> (eFF_Bedroom_Heating) ["Point"]
-Number:Temperature pFF_Bedroom_Heating_Temperature_Target       "Ziel [%.1f °C]"         <selfsettings> (eFF_Bedroom_Heating) ["Temperature"]
+Number pFF_Bedroom_Heating_Unexplained_Power        "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Bedroom_Heating_Injected_Power           "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** FF CHILD 1 ****
 Group  eFF_Fitnessroom_Heating                      "Heizung"              <selfinfo>     (lFF_Fitnessroom) ["RadiatorControl"]
 Switch pFF_Fitnessroom_Heating_Circuit              "Kreis"                <selfsettings> (eFF_Fitnessroom_Heating,gPersistance_Chart,gPersistance_History) { channel="knx:device:bridge:heating_sf:child1Circuit" }
 Switch pFF_Fitnessroom_Heating_Demand               "Bedarf [%d]"          <selfsettings> (eFF_Fitnessroom_Heating) ["Point"]
 Number pFF_Fitnessroom_Heating_Charged              "Geladen"              <selfsettings> (eFF_Fitnessroom_Heating) ["Point"]
-Number:Temperature pFF_Fitnessroom_Heating_Temperature_Target   "Ziel [%.1f °C]"         <selfsettings> (eFF_Fitnessroom_Heating) ["Temperature"]
+Number pFF_Fitnessroom_Heating_Unexplained_Power    "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Fitnessroom_Heating_Injected_Power       "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // **** FF CHILD 2 ****
 Group  eFF_Makeuproom_Heating                       "Heizung"              <selfinfo>     (lFF_Makeuproom) ["RadiatorControl"]
 Switch pFF_Makeuproom_Heating_Circuit               "Kreis"                <selfsettings> (eFF_Makeuproom_Heating,gPersistance_Chart,gPersistance_History) { channel="knx:device:bridge:heating_sf:child2Circuit" }
 Switch pFF_Makeuproom_Heating_Demand                "Bedarf [%d]"          <selfsettings> (eFF_Makeuproom_Heating) ["Point"]
 Number pFF_Makeuproom_Heating_Charged               "Geladen"              <selfsettings> (eFF_Makeuproom_Heating) ["Point"]
-Number:Temperature pFF_Makeuproom_Heating_Temperature_Target    "Ziel [%.1f °C]"         <selfsettings> (eFF_Makeuproom_Heating) ["Temperature"]
+Number pFF_Makeuproom_Heating_Unexplained_Power     "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Makeuproom_Heating_Injected_Power        "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
-
+Number pGF_Garage_Heating_Unexplained_Power         "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Garage_Heating_Injected_Power            "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Utilityroom_Heating_Unexplained_Power    "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Utilityroom_Heating_Injected_Power       "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Boxroom_Heating_Unexplained_Power        "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pGF_Boxroom_Heating_Injected_Power           "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Attic_Heating_Unexplained_Power          "Unexplained Power"    <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
+Number pFF_Attic_Heating_Injected_Power             "Injected Power"       <selfsettings> (eGF_Corridor_Heating,gPersistance_Chart,gPersistance_History) ["Point"]
 
 // HEATING CALCULATION
 String              pGF_Utilityroom_Heatpump_Data   "JSON Data"            <selfinfo> (eGF_Utilityroom_Heatpump) ["Point"]
@@ -101,7 +112,7 @@ Switch              pGF_Utilityroom_Heatpump_WW_Reduced "WW Abgesenkt [%s]"     
 Switch              pGF_Utilityroom_Heatpump_HK_Reduced "HK Abgesenkt [%s]"      <selfautomode> (eGF_Utilityroom_Heatpump) ["Point"] { channel="knx:device:bridge:heatpump:wpDE2Input" }
 Switch              pGF_Utilityroom_Heatpump_HK_Blocked "HK Blocked [%s]"      <selfautomode> (eGF_Utilityroom_Heatpump) ["Point"] { channel="knx:device:bridge:heatpump:wpH1Input" }
 Switch              pGF_Utilityroom_Heatpump_HK_Heating_Blocked "HK Heating Blocked [%s]"      <selfautomode> (eGF_Utilityroom_Heatpump) ["Point"] { channel="knx:device:bridge:heatpump:wpH2Input" }
-Switch              pGF_Utilityroom_Heatpump_HK_Night_Mode "Nach Modus [%s]"      <selfautomode> (eGF_Utilityroom_Heatpump) ["Point"]
+Number              pGF_Utilityroom_Heatpump_HK_Night_Mode "Nach Modus [%s]"      <selfautomode> (eGF_Utilityroom_Heatpump) ["Point"]
 
 Number:Temperature  pGF_Utilityroom_Heatpump_HK2_Temperature_Pipe_Out       "Vorlauf Heizkreis [%.1f °C]"  <selftemperature>    (eGF_Utilityroom_Heatpump,gPersistance_Chart,gPersistance_History) ["Temperature"] { channel="knx:device:bridge:sensors_ff:heatingPipeOut" }
 Number:Temperature  pGF_Utilityroom_Heatpump_HK2_Temperature_Pipe_In        "Rücklauf Heizkreis [%.1f °C]" <selftemperature>    (eGF_Utilityroom_Heatpump,gPersistance_Chart,gPersistance_History) ["Temperature"] { channel="knx:device:bridge:sensors_ff:heatingPipeIn" }

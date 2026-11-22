@@ -170,10 +170,11 @@ class RatioCalculation:
         production = current_production + current_discharge
         consumption = current_demand + current_charge
 
-        ratio = production * 100 / consumption
-        if ratio > 100:
-            ratio = 100
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Ratio").postUpdate(ratio)
+        if consumption  != 0:
+            ratio = production * 100 / consumption
+            if ratio > 100:
+                ratio = 100
+            Registry.getItem("pGF_Utilityroom_Electricity_State_Ratio").postUpdate(ratio)
 
 @rule(
     runtime_measurement = False,

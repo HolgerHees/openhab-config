@@ -58,7 +58,7 @@ class MainAlexa:
         self.logger.info("Process: '{}', Location: '{}'".format(message, client_id if location_name is None else location_name))
 
         if "gute nacht" in message.lower():
-            message = "Schalte Scene 4 ein und antworte mit einem zufälligem synonym für 'Schlaf schön'"
+            message = "Schalte Scene 4 ein und antworte mit einem zufälligem synonym für 'Schlaf schön'. Erwähne dabei Scene 4 nicht."
         elif location_name is not None:
             location_item = Registry.getItem(location_name)
             message = "{}. Falls in der Frage kein Ort angegeben wurde, er im Context aber Sinn ergeben würde, dann nehme an der Ort ist {}".format(message, location_item.getLabel())

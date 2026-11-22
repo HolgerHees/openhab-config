@@ -24,3 +24,14 @@ from datetime import datetime, timedelta
 
 #dumped_states = persistance.changedBetween(forecast_start, forecast_end)
 
+measured = 20.10
+predicted = 19.945
+
+OBSERVER_DEADBAND = 0.05 # Temperatursensor Genauigkeit 0.1C°
+
+lower = measured - OBSERVER_DEADBAND
+upper = measured + OBSERVER_DEADBAND - 0.001
+diff = min(max(predicted, lower), upper) - predicted
+
+#diff = error - max(-OBSERVER_DEADBAND, min(OBSERVER_DEADBAND - 0.001, error))  # 0 within the dead band, otherwise the excess
+print(diff, predicted + diff)

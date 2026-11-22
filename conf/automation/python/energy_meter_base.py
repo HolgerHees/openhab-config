@@ -5,9 +5,8 @@ from custom.energy import EnergyHelper
 
 
 # offset values for electricity meter demand and supply (total values at the time when new electricity meter was changed)
-start_electricity_meter_demand_offset = 22223.717
-start_electricity_meter_supply_offset = 0.0
-
+start_electricity_meter_demand_offset = 51542.714 # 10.11.2026 => 22223.717
+start_electricity_meter_supply_offset = 16295.483 # 10.11.2026 => 0.0
 
 @rule(
     triggers = [
@@ -48,3 +47,4 @@ class Supply:
           annual_last_year_item = "pGF_Utilityroom_Electricity_State_Annual_Supply_Last",
           annual_message_item   = "pGF_Utilityroom_Electricity_State_Annual_Supply_Msg"
         )
+

@@ -98,7 +98,7 @@ class VoiceAssistent(threading.Thread):
 
         self.sink.process(URLAudioStream("http://192.168.0.50:10115/static/voice/response.flac"))
 
-voice_assistant = VoiceAssistent()
+#voice_assistant = VoiceAssistent()
 #voice_assistant.start()
 
 

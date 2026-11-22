@@ -75,13 +75,13 @@ class HeatpumpState:
         if wp_power > 0:
             if wp_status == 20:
                 ww_status = scope.ON
-            elif wp_status == 19:
+            elif wp_status in [19,35,43]:
                 hw_status = scope.ON
 
         # 4 Handbetrieb
         # 5 Schornsteinfeger
         # 15 Taktsperre
-        # 19 Frostschutz
+        # 18 Frostschutz
         # 19 Heizen
         # 35 Absenk
         # 43 Ölrückführung
@@ -141,7 +141,8 @@ class HeatpumpEnergyState:
             Registry.getItem("pGF_Utilityroom_Heatpump_WW_State_Info").postUpdateIfDifferent("OFF")
 
         if hw_active:
-            volumenstrom = 0.8 # heizkreis gemessen max 0.723
+            wp_status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige").intValue()
+            volumenstrom = 2.4 if wp_status == 43 else 0.8 # heizkreis gemessen max 0.723
             msg = "ON, → {} °C, ← {} °C".format(in_temperature, out_temperature)
             Registry.getItem("pGF_Utilityroom_Heatpump_HW_State_Info").postUpdateIfDifferent(msg)
         else:

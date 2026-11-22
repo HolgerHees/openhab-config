@@ -2,6 +2,7 @@
 Group  eGF_Utilityroom_Electricity_Meter                            "Stromzähler" <selfinfo> (lGF_Utilityroom) ["Sensor"]
 Number:Energy pGF_Utilityroom_Electricity_Meter_Demand				"Zählerstand Bezug [%.1f KWh]"		    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Messurement"] { channel="mqtt:topic:mosquitto:watt_waechter:demand" }
 Number:Energy pGF_Utilityroom_Electricity_Meter_Supply				"Zählerstand Lieferung [%.1f KWh]"	    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Messurement"] { channel="mqtt:topic:mosquitto:watt_waechter:supply" }
+Number:Energy pGF_Utilityroom_Electricity_Meter_Power				  "Zähler Leistung [%.1f W]"	    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Messurement"] { channel="mqtt:topic:mosquitto:watt_waechter:power" }
 
 // **** ELECTRICITY METER HEATPUMP ****
 Group  eGF_Utilityroom_Electricity_Heatpump_Meter                               "Stromzähler"        <selfinfo> (lGF_Utilityroom) ["Sensor"]

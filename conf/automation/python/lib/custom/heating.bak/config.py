@@ -1,19 +1,19 @@
-from custom.heating.house import ThermalStorageType, ThermalBridgeType, Wall, Door, Window, Room
+from custom.heating.house import ThermalStorageType, ThermalBridgeType, Wall, Door, Window, Room, Ventilation
 
 # uValue => https://www.ubakus.de/u-wert-rechner/?
 # uOffset => Wärmebrückenzuschlag
 
-_ground_floor_tiles       = ThermalStorageType( uValue=0.317, uOffset=0.05, uValueInner=3.064, uValueOuter=0.323, capacityInKiloJoulePerSquareMeter=182.0)
-_ground_floor_parquet     = ThermalStorageType( uValue=0.310, uOffset=0.05, uValueInner=2.529, uValueOuter=0.323, capacityInKiloJoulePerSquareMeter=168.0)
+_ground_floor_tiles       = ThermalStorageType( uValue=0.317, uOffset=0.05, capacityInKiloJoulePerSquareMeter=182.0)
+_ground_floor_parquet     = ThermalStorageType( uValue=0.310, uOffset=0.05, capacityInKiloJoulePerSquareMeter=168.0)
 
 _ground_ceiling           = ThermalStorageType( uValue=0.610, uOffset=0   , capacityInKiloJoulePerSquareMeter=308.0 )
 
-_outer_36_wall            = ThermalStorageType( uValue=0.233, uOffset=0.05, capacityInKiloJoulePerSquareMeter=83.0 )
-_outer_24_wall            = ThermalStorageType( uValue=0.345, uOffset=0.05, capacityInKiloJoulePerSquareMeter=59.0 )
+_outer_36_wall            = ThermalStorageType( uValue=0.234, uOffset=0.05, capacityInKiloJoulePerSquareMeter=77.0 )
+_outer_24_wall            = ThermalStorageType( uValue=0.348, uOffset=0.05, capacityInKiloJoulePerSquareMeter=53.0 )
 
 _inner_garage_wall        = ThermalStorageType( uValue=0.230, uOffset=0   , capacityInKiloJoulePerSquareMeter=77.0 )
-_inner_11_wall            = ThermalStorageType( uValue=0.864, uOffset=0   , capacityInKiloJoulePerSquareMeter=43.0 )
-_inner_17_wall            = ThermalStorageType( uValue=0.558, uOffset=0   , capacityInKiloJoulePerSquareMeter=57.0 )
+_inner_11_wall            = ThermalStorageType( uValue=0.883, uOffset=0   , capacityInKiloJoulePerSquareMeter=38.0 )
+_inner_17_wall            = ThermalStorageType( uValue=0.565, uOffset=0   , capacityInKiloJoulePerSquareMeter=52.0 )
 
 _first_floor              = ThermalStorageType( uValue=0.610, uOffset=0   , capacityInKiloJoulePerSquareMeter=136.0 )
 _first_ceiling            = ThermalStorageType( uValue=0.186, uOffset=0.05, capacityInKiloJoulePerSquareMeter=9.30 )
@@ -40,7 +40,7 @@ _attic_floor_height = 2.10
 BuildingConfig = [
     Room(
         name='lGF_Garage',
-        ventilation=False,
+        ventilation = None,
         volume=54.0702 * _attic_floor_height / 2.0,
         walls=[
             Wall(direction='floor', area=27.456025, type=_attic_floor),
@@ -61,7 +61,7 @@ BuildingConfig = [
     ),
     Room(
         name='lGF_Guesttoilet',
-        ventilation=True,
+        ventilation = Ventilation(extract=38, bound="lGF_Corridor"),
         additionalRadiator=True,
         heatingVolume=45.0, # these and all following volume flow rates are based on calculations of the hydraulic balancing calculation.
         volume=4.92445 * _first_floor_height,
@@ -79,7 +79,7 @@ BuildingConfig = [
     ),
     Room(
         name='lGF_Utilityroom',
-        ventilation=True,
+        ventilation = Ventilation(extract=20, bound="lGF_Corridor"),
         # TODO check
         #heatingVolume=27.04,
         volume=7.816325 * _first_floor_height,
@@ -97,7 +97,7 @@ BuildingConfig = [
     ),
     Room(
         name='lGF_Boxroom',
-        ventilation=True,
+        ventilation = Ventilation(extract=20, bound="lGF_Livingroom"),
         volume=4.72615 * _first_floor_height,
         walls=[
             Wall(direction='floor', area=5.734025, type=_ground_floor_tiles),
@@ -110,7 +110,7 @@ BuildingConfig = [
     ),
     Room(
         name='lGF_Livingroom',
-        ventilation=True,
+        ventilation = Ventilation(supply=30),
         heatingVolume=108.0 + 108.0 + 60.0,
         volume=37.9957 * _first_floor_height + 10.7406 * _first_floor_height,
         walls=[
@@ -143,7 +143,7 @@ BuildingConfig = [
     ),
     Room(
         name='lGF_Workroom',
-        ventilation=True,
+        ventilation = Ventilation(supply=24, bound="lGF_Corridor"),
         heatingVolume=90.0,
         volume=11.53445 * _first_floor_height,
         walls=[
@@ -161,7 +161,7 @@ BuildingConfig = [
     ),
     Room(
         name='lGF_Corridor',
-        ventilation=False,
+        ventilation=None,
         heatingVolume=54.0,
         volume=11.3076 * _first_floor_height,
         walls=[
@@ -183,7 +183,7 @@ BuildingConfig = [
     ),
     Room(
         name='lFF_Corridor',
-        ventilation=False,
+        ventilation=None,
         heatingVolume=42.0,
         volume=18.1926 * _second_floor_height - 4.3968,
         walls=[
@@ -208,7 +208,7 @@ BuildingConfig = [
     ),
     Room(
         name='lFF_Fitnessroom',
-        ventilation=True,
+        ventilation = Ventilation(supply=20, bound="lFF_Corridor"),
         heatingVolume=45.0,
         volume=13.036325 * _second_floor_height - 4.6016,
         walls=[
@@ -227,7 +227,7 @@ BuildingConfig = [
     ),
     Room(
         name='lFF_Makeuproom',
-        ventilation=True,
+        ventilation = Ventilation(supply=20, bound="lFF_Corridor"),
         heatingVolume=45.0,
         volume=14.99575 * _second_floor_height - 4.6016,
         walls=[
@@ -246,7 +246,7 @@ BuildingConfig = [
     ),
     Room(
         name='lFF_Bedroom',
-        ventilation=True,
+        ventilation = Ventilation(supply=40, bound="lFF_Corridor"),
         heatingVolume=42.0 + 42.0,
         volume=(14.3929 * _second_floor_height) + (14.88435 * _second_floor_height - 4.6016),
         walls=[
@@ -275,7 +275,7 @@ BuildingConfig = [
     ),
     Room(
         name='lFF_Bathroom',
-        ventilation=True,
+        ventilation = Ventilation(extract=36, bound="lFF_Corridor"),
         additionalRadiator=True,
         heatingVolume=42.0,
         volume=12.51273 * _second_floor_height - 2.5884,
@@ -295,7 +295,7 @@ BuildingConfig = [
     ),
     Room(
         name='lFF_Attic',
-        ventilation=True,
+        ventilation = Ventilation(supply=20),
         volume=54.0702 * _attic_floor_height / 2.0,
         walls=[
             # To simplify things: calculate it only for the bedroom, rather than individually for each of the rooms below it. The 'area' value corresponds to the combined floor area of ​​all the rooms underneath.
