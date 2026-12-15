@@ -1,3 +1,7 @@
+from datetime import datetime
+import json
+import math
+
 from openhab import rule, Registry, logger
 from openhab.triggers import ItemStateChangeTrigger, GenericCronTrigger, SystemStartlevelTrigger
 
@@ -6,10 +10,6 @@ from shared.notification import NotificationHelper
 from custom.presence import PresenceHelper
 
 from custom.frigate import FrigateHelper
-
-from datetime import datetime
-import json
-import math
 
 
 @rule(

@@ -68,3 +68,4 @@ class MainAlexa:
         self.logger.info("Answer: '{}'".format(response))
 
         Registry.getItem("VoiceMessage").postUpdate(response)
+

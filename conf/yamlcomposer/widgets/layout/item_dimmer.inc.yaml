@@ -33,7 +33,7 @@ slots:
         <<: !if
           if: is_hue
           then:
-            onclick: document.getElementById('colorPopup_${item}').click()
+            custom-onclick: document.getElementById('colorPopup_${item}').click()
             style:
               cursor: pointer
         class:
@@ -86,7 +86,7 @@ slots:
       then:
         component: div
         config:
-          onclick: document.getElementById('colorPopup_${item}').click()
+          custom-onclick: document.getElementById('colorPopup_${item}').click()
           style:
             display: flex
             position: relative

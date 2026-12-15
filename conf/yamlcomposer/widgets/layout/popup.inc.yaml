@@ -6,7 +6,7 @@ slots:
   default:
     - component: oh-link
       config:
-        onclick: "prepareAppOpener()"
+        custom-onclick: "prepareAppOpener()"
         action: popup
         actionModal: widget:${widget}
         class:

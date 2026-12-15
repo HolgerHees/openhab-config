@@ -68,7 +68,7 @@ slots:
                 - "=items['pFF_Attic_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 351px
               id: room_attic
-              onclick: document.getElementById('room_attic_analyzer').click()
+              custom-onclick: document.getElementById('room_attic_analyzer').click()
               width: 689px
               x: 279px
               y: 228px

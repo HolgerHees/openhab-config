@@ -1,16 +1,16 @@
 version: 1
 
 things:
-  tuya:project:bridge:
-    label: Luftbefeuchter Bridge
-    config:
-      username: ${ENV.CUSTOM_TUYA_USERNAME}
-      password: !literal ${ENV:CUSTOM_TUYA_PASSWORD}
-      accessId: ${ENV.CUSTOM_TUYA_ACCESS_ID}
-      accessSecret: !literal ${ENV:CUSTOM_TUYA_ACCESS_SECRET}
-      countryCode: 49
-      schema: smartLife
-      dataCenter: https://openapi.tuyaeu.com
+  #tuya:project:bridge:
+  #  label: Luftbefeuchter Bridge
+  #  config:
+  #    username: ${ENV.CUSTOM_TUYA_USERNAME}
+  #    password: !literal ${ENV:CUSTOM_TUYA_PASSWORD}
+  #    accessId: ${ENV.CUSTOM_TUYA_ACCESS_ID}
+  #    accessSecret: !literal ${ENV:CUSTOM_TUYA_ACCESS_SECRET}
+  #    countryCode: 49
+  #    schema: smartLife
+  #    dataCenter: https://openapi.tuyaeu.com
 
   tuya:tuyaDevice:humidifier_eg:
     label: Luftbefeuchter EG

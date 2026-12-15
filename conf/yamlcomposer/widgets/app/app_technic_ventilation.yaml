@@ -53,5 +53,4 @@ vars:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "TPMA Temperatur", item: "pGF_Utilityroom_Ventilation_Clime_TPMA_Temperature", icon: "oh:selftemperature"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Ziel Temperatur", item: "pGF_Utilityroom_Ventilation_Clime_Target_Temperature", icon: "oh:selftemperature"}}
           - !include { file: ../layout/item_selection.inc.yaml, vars: {title: "Ziel Offset", item: "pGF_Utilityroom_Ventilation_Clime_Target_Offset", icon: "oh:selftemperature", mappings: "3=3,2=2,1=1,0=0,-1=-1,-2=-2,-3=-3"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Klimagerät", item: "pGF_Utilityroom_Ventilation_Clime_Power", icon: "oh:selftemperature", display: "@@'pGF_Utilityroom_Ventilation_Auto_Mode'=='ON'"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Klimagerät", item: "pGF_Utilityroom_Ventilation_Clime_Power", icon: "oh:selftemperature", display: "@@'pGF_Utilityroom_Ventilation_Auto_Mode'=='OFF'"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Klimagerät", item: "pGF_Utilityroom_Ventilation_Clime_Power", icon: "oh:selftemperature"}}

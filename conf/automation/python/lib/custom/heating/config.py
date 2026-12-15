@@ -1,4 +1,4 @@
-from custom.heating.model.house import ThermalStorageType, ThermalBridgeType, ThermalStorageLayer, ThermalStorageMaterial, ThermalStorageResistance, Wall, Window, Door, RoomDoor, Airspace, Room, Building, Ventilation, Direction
+from custom.heating.model.house import ThermalStorageType, ThermalBridgeType, ThermalStorageLayer, ThermalStorageMaterial, ThermalStorageResistance, Wall, Window, Door, RoomDoor, Airspace, Room, Building, Ventilation, Direction, Device
 from custom.heating.model.house import GROUND_RESISTANCE, OUTER_RESISTANCE, INNER_RESISTANCE, CEILING_RESISTANCE, HEATED_FLOOR_RESISTANCE, COLD_FLOOR_RESISTANCE
 
 # uValue => https://www.ubakus.de/u-wert-rechner/?
@@ -140,6 +140,47 @@ sf_pos_bottom_fitnessroom    = sf_pos_top_fitnessroom + 4.372
 #print(ff_pos_bottom_boxroom - sf_pos_top_bathroom + _inner_11_tiles_wall.getSize() / 2)
 #print(ff_pos_bottom_boxroom - sf_pos_top_bathroom + _inner_11_wall.getSize() / 2)
 
+#p_pv  = abs(self._readFloat("pPV_Power"))              # Item-Namen anpassen
+#p_bat = abs(self._readFloat("pBattery_Power"))
+#hp_on = Registry.getItemState("pGF_Utilityroom_Heatpump_Compressor_State") == scope.ON
+
+#gain  = 25.0                                   # Kühlschrank
+#gain += 20.0
+#gain += 0.03 * p_pv_to_house
+#gain += 0.02 * p_bat_charge                    # PV → Akku (MPPT + DC/DC + Zellen)
+#gain += 0.035 * p_bat_discharge                # Akku → Haus (Zellen + DC/DC + DC/AC)
+#gain += 15.0                                   # BMS-Standby
+#gain += 70.0 if hp_on else 0.0                 # Sole-WP netto
+
+def deviceHeatingHeatpump(room, room_state, building_state, registry):
+    # Electricity consumption from the device itself. Not from the compressor. Is 1:1 directly converted to heating energy
+    power = registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Main_ActivePower").intValue()
+    #if item_states['pGF_Utilityroom_Heatpump_WP_Leistungsanforderung'] > 0:
+    #    power += 50.0
+    #    if item_states['pGF_Utilityroom_Heatpump_WP_Vorlauftemperatur'] > 40:
+    #      power += 30.0
+    return power
+
+def deviceHeatingInverter(room, room_state, building_state, registry):
+    pv_production = registry.getItemState('pGF_Garage_Solar_Inverter_ProductionActivePower').intValue() # DC Power
+    storage_charge_power = registry.getItemState('pGF_Garage_Solar_Storage_ChargerPower').intValue()
+    storage_discharge_power = registry.getItemState('pGF_Garage_Solar_Storage_DischargerPower').intValue()
+    #sell_to_grid_power = registry.getItemState('pGF_Garage_Solar_Inverter_SellToGridPower').intValue()
+
+    p_pv_to_ac = max(pv_production - storage_charge_power, 0)                 # PV → Haus + Netz (DC/AC)
+    p_pv_to_bat_charge = max(pv_production - p_pv_to_ac, 0)                   # PV → Akku (DC/DC)
+    p_bat_discharge = storage_discharge_power                                 # Akku → Haus + Netz (DC/AC)
+    grid_to_bat_charge = max(storage_charge_power - p_pv_to_bat_charge, 0)    # Netz → Akku (AC/DC)
+
+    power = 20.0                          # Wechselrichter Grundlast
+    power += 15.0                         # BMS-Standby
+    power += p_pv_to_ac * 0.03
+    power += p_pv_to_bat_charge * 0.02
+    power += grid_to_bat_charge * 0.035
+    power += p_bat_discharge * 0.035
+
+    return power
+
 BuildingConfig = Building(rooms = [
     Room(
         name='GF_Garage',
@@ -163,6 +204,11 @@ BuildingConfig = Building(rooms = [
                 Door(type=_utilityroom_garage_door, width=0.856, height=2.129)
             ]),
             Wall(direction=Direction.NORTH,   type=_inner_36_tiles_reverse_wall,         width=garage_part_1_width, height=garage_area_1_height, bound="GF_Guesttoilet")
+        ],
+        devices = [
+            Device(name="Kühlschrank", default=20),
+            Device(name="Wärmepumpe", default=35, callback=deviceHeatingHeatpump),
+            Device(name="Wechselrichter", default=60, callback=deviceHeatingInverter)
         ]
     ),
     Room(
@@ -179,6 +225,9 @@ BuildingConfig = Building(rooms = [
                 RoomDoor(type=_indoor_door, width=0.821, height=2.101, isClosed=True)
             ]),
             Wall(direction=Direction.NORTH,   type=_inner_17_wall,             width=1.415, height=_first_floor_height, bound="GF_Livingroom")
+        ],
+        devices = [
+            Device(name="Gefrierschrank", default=20)
         ]
     ),
     Room(
@@ -201,6 +250,9 @@ BuildingConfig = Building(rooms = [
                 RoomDoor(type=_indoor_door, width=0.823, height=2.102, isClosed=True)
             ])
         ],
+        devices = [
+            Device(name="Wärmespeicher", default=60), # depending on inner and outer storage temperature
+        ]
     ),
     Room(
         name='GF_Guesttoilet',
@@ -224,6 +276,7 @@ BuildingConfig = Building(rooms = [
     ),
     Room(
         name='GF_Livingroom',
+        sensorSensitivity = 0.02,
         ventilation = Ventilation(extract=30, supply=35),
         heatingVolume=108.0 + 108.0 + 60.0,
         volume= ((3.503 * 3.232) + (3.234 * 6.317) + (3.510 * 5.303)) * _first_floor_height,
@@ -272,7 +325,9 @@ BuildingConfig = Building(rooms = [
             Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=2.068 - (1.415 + _inner_17_wall.getSize() + _inner_11_wall.getSize() / 2), height=_first_floor_height, bound="GF_Utilityroom"),
             Wall(direction=Direction.SOUTH,   type=_inner_17_wall,             width=1.415 + _inner_11_wall.getSize() / 2, height=_first_floor_height, bound="GF_Boxroom")
         ],
-
+        devices = [
+            Device(name="Kühlschrank", default=20),
+        ]
     ),
     Room(
         name='GF_Workroom',

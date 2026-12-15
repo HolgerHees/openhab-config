@@ -56,3 +56,4 @@ class StateMessageAuto:
         msg = "{},{},{}".format( ",".join(active1), ",".join(active2), ",".join(active3) )
 
         Registry.getItem("pOther_State_Message_Auto").postUpdateIfDifferent(msg)
+

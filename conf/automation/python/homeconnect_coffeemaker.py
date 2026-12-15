@@ -74,3 +74,4 @@ class CleaningNotification:
 class CalcNotification:
     def execute(self, module, input):
         NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Kaffeemaschine", "Entkalkung nötig", recipients = UserHelper.getPresentUser() )
+

@@ -42,3 +42,4 @@ class Consumption:
         start_of_the_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
         old_daily_item_value = ToolboxHelper.getPersistedState(real_item, start_of_the_day ).doubleValue()
         Registry.getItem("{}Daily_Consumption".format(real_item_name[:-17])).postUpdate(real_item_value - old_daily_item_value)
+

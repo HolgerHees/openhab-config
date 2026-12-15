@@ -56,3 +56,4 @@ class Outdoor:
                     Registry.getItem("pOutdoor_Streeside_Socket_Powered").sendCommand(scope.ON)
             elif input["event"].getItemState().intValue() == PresenceHelper.STATE_SLEEPING:
                 Registry.getItem("pOutdoor_Streeside_Socket_Powered").sendCommand(scope.OFF)
+

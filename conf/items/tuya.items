@@ -6,7 +6,7 @@ Switch pGF_Livingroom_Humidifier_Auto_Mode                      "Modus"         
 
 Switch pGF_Livingroom_Humidifier_Power                          "Ein/Aus"                                       <selfswitch>    (eGF_Livingroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_eg:power" }
 
-Number:Dimensionless pGF_Livingroom_Humidifier_Humidity_Value   "Luftfeuchtigkeit [%d%%]"                       <humidity>      (eGF_Livingroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_eg:humidity_current"[profile="system:offset",offset="0.0"] } // , unit="%" }
+Number:Dimensionless pGF_Livingroom_Humidifier_Humidity_Value   "Luftfeuchtigkeit [%d%%]"                       <humidity>      (eGF_Livingroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_eg:humidity_current"[profile="system:offset",offset="0.0 %"], unit="%" }
 
 Number pGF_Livingroom_Humidifier_Fault                          "Fehler [MAP(tuya_humidifier_fault.map):%d]"   <selferror>      (eGF_Livingroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_eg:fault" }
 Switch pGF_Livingroom_Humidifier_Filter_Reset                   "Filter Reset"                                  <selfinfo>      (eGF_Livingroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_eg:filter_reset" }
@@ -29,7 +29,7 @@ Switch pFF_Bedroom_Humidifier_Auto_Mode                      "Modus"            
 
 Switch pFF_Bedroom_Humidifier_Power                          "Ein/Aus"                                       <selfswitch>    (eFF_Bedroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_og:power" }
 
-Number:Dimensionless pFF_Bedroom_Humidifier_Humidity_Value   "Luftfeuchtigkeit [%d%%]"                       <humidity>      (eFF_Bedroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_og:humidity_current"[profile="system:offset",offset="0.0"] } // , unit="%" }
+Number:Dimensionless pFF_Bedroom_Humidifier_Humidity_Value   "Luftfeuchtigkeit [%d%%]"                       <humidity>      (eFF_Bedroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_og:humidity_current"[profile="system:offset",offset="0.0 %"], unit="%" }
 
 Number pFF_Bedroom_Humidifier_Fault                          "Fehler [MAP(tuya_humidifier_fault.map):%d]"   <selferror>      (eFF_Bedroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_og:fault" }
 Switch pFF_Bedroom_Humidifier_Filter_Reset                   "Filter Reset"                                  <selfinfo>      (eFF_Bedroom_Humidifier) { channel="tuya:tuyaDevice:humidifier_og:filter_reset" }

@@ -8,7 +8,9 @@ from datetime import datetime, timedelta
 
 from openhab import rule, Registry, logger
 from openhab.actions import HTTP
-from openhab.triggers import GenericCronTrigger, ItemStateChangeTrigger
+from openhab.triggers import GenericCronTrigger, ItemStateChangeTrigger, SystemStartlevelTrigger
+
+from shared.toolbox import ToolboxHelper
 
 from custom.format import FormatHelper
 from custom.weather import WeatherHelper
@@ -23,14 +25,6 @@ import scope
 from scope import cache
 
 
-@rule(
-    triggers = [
-        #GenericCronTrigger("*/5 * * * * ?"),
-        ItemStateChangeTrigger("pGF_Garage_Solar_Storage_Capacity"),
-        ItemStateChangeTrigger("pGF_Garage_Solar_Storage_EssEmergencyReserve")
-    ]
-#    , profile_code=True
-)
 class Config:
     #KWKG-Umlage: 0,446 ct/kWh
     #Offshore-Netzumlage: 0,941 ct/kWh
@@ -157,10 +151,73 @@ class Config:
         }
         Config.STORAGE_MAX_CHARGING_UNTIL_PERCENT = list(Config.STORAGE_PERCENT_TO_CHARING_POWER_MAP.keys())[0]
 
+@rule(
+    triggers = [
+        SystemStartlevelTrigger("80"),
+        #GenericCronTrigger("*/5 * * * * ?"),
+        ItemStateChangeTrigger("pGF_Garage_Solar_Storage_Capacity"),
+        ItemStateChangeTrigger("pGF_Garage_Solar_Storage_EssEmergencyReserve")
+    ]
+#    , profile_code=True
+)
+class ConfigRefresher:
     def execute(self, module, input):
-        self.refresh()
+        print("REFRESH")
+        Config.refresh()
 
-Config.refresh()
+@rule(
+    triggers = [
+        GenericCronTrigger("0 */15 * * * ?"),
+    ]
+#    , profile_code=True
+)
+class StorageCost:
+    def __init__(self):
+        end = datetime.now().astimezone()
+        start = end.replace(day=16, month=11, hour=0, minute=0, second=0, microsecond=0)
+        self.calculate(start,  end)
+
+    def calculate(self, start, end):
+        total_cost = total_cost_ref = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persistedState(start).getState().doubleValue()
+        slot_start = start
+        slot_end = slot_start + timedelta(minutes=15)
+        while slot_end < end:
+            _customer_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(slot_start)
+            if _customer_price is not None:
+                _slot_price = _customer_price.getState().doubleValue()
+            else:
+                _slot_price = Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persistedState(slot_start).getState().doubleValue() + 0.15
+
+            _slot_begin_demand = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand").getPersistence("jdbc").persistedState(slot_start).getState().doubleValue()
+            _slot_end_demand = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand").getPersistence("jdbc").persistedState(slot_end).getState().doubleValue()
+            _slot_demand = (_slot_end_demand - _slot_begin_demand)
+
+            total_cost += _slot_price * _slot_demand
+
+            Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persist(slot_end, total_cost)
+
+            slot_start = slot_end
+            slot_end = slot_start + timedelta(minutes=15)
+
+        start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+        today_morning_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Demand_Cost", start_of_the_day).doubleValue()
+
+        Registry.getItem("pGF_Utilityroom_Electricity_State_Daily_Demand_Cost").postUpdate(total_cost - today_morning_cost)
+
+    def execute(self, module, input):
+        end = datetime.now().astimezone()
+        cost_history_entry = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persistedState(end)
+
+        #_last_cost = cost_history_entry.getState().doubleValue()
+        _last_date = cost_history_entry.getTimestamp()
+
+        self.calculate(_last_date, end)
+
+#start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+#today_morning_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Demand_Cost", start_of_the_day).doubleValue()
+#total_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Demand_Cost", datetime.now().astimezone()).doubleValue()
+
+#Registry.getItem("pGF_Utilityroom_Electricity_State_Daily_Demand_Cost").postUpdate(total_cost - today_morning_cost)
 
 @rule(
     triggers = [
@@ -286,6 +343,7 @@ class StorageInfo:
             # calculate new grid price
             if new_grid_energy_soc > current_grid_energy_soc:
                 grid_charge = new_grid_energy_soc - current_grid_energy_soc
+
                 ratio = grid_charge  / new_grid_energy_soc
                 current_stock_price = Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").averageSince(previous_change).doubleValue()
                 self.logger.info("STOCK PRICE: JDBC: {} DIRECT: {}".format(current_stock_price, Registry.getItemState("pGF_Utilityroom_Electricity_Stock_Price").doubleValue()))
@@ -299,9 +357,12 @@ class StorageInfo:
     def execute(self, module, input):
         self.calculate(input['event'].getItemState().doubleValue())
 
+#start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+#Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persist(start_of_the_day, 0)
+#Registry.getItem("pGF_Utilityroom_Electricity_State_Daily_Demand_Cost").getPersistence("jdbc").persist(start_of_the_day, 0)
+
 #Registry.getItem("pGF_Utilityroom_Electricity_Storage_Grid_Soc").postUpdate(Config.STORAGE_EMERGENCY_ENERGY_SOC)
 #Registry.getItem("pGF_Utilityroom_Electricity_Storage_Solar_Soc").postUpdate(Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").doubleValue() - Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Grid_Soc").doubleValue())
-#Registry.getItem("pGF_Utilityroom_Electricity_Storage_Price").postUpdate(0.08)
 
 @rule(
     triggers = [
@@ -874,6 +935,7 @@ class StoragePower:
                 # It is allowed to fall below the emergency energy level in the morning of a sunny day. This can occur after several days of poor sunshine.
                 # 1. only if we have enough expected solar soon
                 # 2. only if the battery is already very empty
+
                 if current_battery_soc <= emergency_battery_soc and today_total_remaining_solar_production > expected_total_demand * Config.SOLAR_MAX_SAFETY_TRESHOLD:
                     debug_log_infos.append("Reduced emergency allowed")
                     emergency_battery_soc = Config.STORAGE_EMERGENCY_ENERGY_SOC / 2

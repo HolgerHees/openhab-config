@@ -123,6 +123,7 @@ things:
         type: number
         label: Solar power
         config:
+          commandTopic: hhees/weather/station/solarRadiationInWatt
       lightLevelInLux:
         type: number
         label: Light level

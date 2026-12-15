@@ -208,4 +208,3 @@ class TerraceAutoSunprotection:
                     Registry.getItem("pOutdoor_Terrace_Shading_Left_Control").sendCommandIfDifferent(scope.DOWN)
                     Registry.getItem("pOutdoor_Terrace_Shading_Right_Control").sendCommandIfDifferent(scope.DOWN)
 #sendCommand("pOther_Automatic_State_Sunprotection_Terrace", 0)
-

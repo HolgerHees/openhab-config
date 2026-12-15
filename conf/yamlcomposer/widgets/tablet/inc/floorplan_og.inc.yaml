@@ -248,7 +248,7 @@ slots:
                 - "=items['pFF_Dressingroom_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 297px
               id: room_og_dressing
-              onclick: document.getElementById('room_og_dressing_analyzer').click()
+              custom-onclick: document.getElementById('room_og_dressing_analyzer').click()
               width: 216px
               x: 280px
               y: 100px
@@ -269,7 +269,7 @@ slots:
                 - "=items['gFF_Bedroom_Lights'].state === 'ON' ? 'lightActive' : ''"
               d: M517 32 L732 32 L732 312 L496 312 L496 100 L512 100 Z
               id: room_og_bedroom
-              onclick: document.getElementById('room_og_bedroom_analyzer').click()
+              custom-onclick: document.getElementById('room_og_bedroom_analyzer').click()
           - component: rect
             config:
               class:
@@ -287,7 +287,7 @@ slots:
                 - "=items['pFF_Makeuproom_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 298px
               id: room_og_makeuproom
-              onclick: document.getElementById('room_og_makeuproom_analyzer').click()
+              custom-onclick: document.getElementById('room_og_makeuproom_analyzer').click()
               width: 217px
               x: 752px
               y: 100px
@@ -308,7 +308,7 @@ slots:
                 - "=items['pFF_Fitnessroom_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 289px
               id: room_og_sportroom
-              onclick: document.getElementById('room_og_sportuproom_analyzer').click()
+              custom-onclick: document.getElementById('room_og_sportuproom_analyzer').click()
               width: 217px
               x: 752px
               y: 416px
@@ -329,7 +329,7 @@ slots:
                 - "=items['eFF_Bathroom_Lights'].state === 'ON' ? 'lightActive' : ''"
               height: 249px
               id: room_og_bath
-              onclick: document.getElementById('room_og_bathroom_analyzer').click()
+              custom-onclick: document.getElementById('room_og_bathroom_analyzer').click()
               width: 218px
               x: 279px
               y: 416px
@@ -350,7 +350,7 @@ slots:
                 - "=items['pFF_Corridor_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 175px
               id: room_og_floor
-              onclick: document.getElementById('room_og_floor_analyzer').click()
+              custom-onclick: document.getElementById('room_og_floor_analyzer').click()
               width: 211px
               x: 518px
               y: 330px

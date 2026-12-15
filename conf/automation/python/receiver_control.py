@@ -12,3 +12,4 @@ import scope
 class Main:
     def execute(self, module, input):
         Registry.getItem("pGF_Livingroom_Socket_Bassbox_Powered").sendCommand(scope.ON if input["newState"] == scope.OPEN else scope.OFF)
+

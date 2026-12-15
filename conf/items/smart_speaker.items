@@ -1,6 +1,12 @@
-Group  eOther_SmartSpeaker_Devices                    "Home Speaker Geräte"   <selfinfo>        (lOther)                ["Equipment"]
+Group  eOther_SmartSpeaker_Devices                    "Home Speaker Geräte"   <selfinfo>        (lOther)
 
-Group  eGF_Workroom_SmartSpeaker                      "Arbeitszimmer"         <selfinfo>        (eOther_SmartSpeaker_Devices)  ["Equipment"]
+
+
+
+
+
+
+Group  eGF_Workroom_SmartSpeaker                      "Arbeitszimmer"         <selfinfo>        (eOther_SmartSpeaker_Devices,lGF_Workroom)  ["Equipment"]
 
 Number:Illuminance pGF_Workroom_SmartSpeaker_Ambient_Light  "Helligkeit"      <selfsun>         (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:ambient_light"}
 Number:Temperature pGF_Workroom_SmartSpeaker_Temperature    "Temperatur"      <selftemperature> (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:temperature"}
@@ -16,7 +22,26 @@ Switch pGF_Workroom_SmartSpeaker_WakeSound            "Wake sound"            <s
 Switch pGF_Workroom_SmartSpeaker_Presence_Tuner_WebUI "Radar Tuning WebUI"    <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:radar_tuner_webui"}
 String pGF_Workroom_SmartSpeaker_WakeWord_Sensitivity "Wake word sensitivity" <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:wake_word_sensitivity"}
 Player pGF_Workroom_SmartSpeaker_MediaPlayer          "MediaPlayer"           <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:none"}
-Color pGF_Workroom_SmartSpeaker_LED_Ring              "LED Ring"              <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:led_ring"}
+Color  pGF_Workroom_SmartSpeaker_LED_Ring             "LED Ring"              <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:led_ring"}
+
+String pGF_Workroom_SmartSpeaker_State                "Status [%s]"           <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]      {channel="esphome:device:home-speaker-1:voiceAssistant"}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 Switch pGF_Workroom_SmartSpeaker_Activated            "Anwesenheit"           <selfinfo>        (eGF_Workroom_SmartSpeaker)    ["Point"]

@@ -19,3 +19,4 @@ class Message:
         for item in items:
             if item.getState() != scope.NULL and len(item.getState().toString()) > 0:
                 self.logger.info("STATE: {} - {}".format(item.getLabel(), item.getState()))
+

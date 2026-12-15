@@ -97,7 +97,7 @@ class StateMessages:
             if mower_state != scope.NULL and ( mower_state.intValue() == 7 or mower_state.intValue() == 8 or mower_state.intValue() == 98 ):
                 is_deep_sleep = False
                 if mower_state.intValue() == 98:
-                    previous_state = ToolboxHelper.getPreviousPersistedState("pOutdoor_Mower_Status")
+                    previous_state = Registry.getItem("pOutdoor_Mower_Status").getLastState()
                     if previous_state != scope.NULL and previous_state.intValue() == 17:
                         is_deep_sleep = True
                 if not is_deep_sleep:
@@ -107,4 +107,3 @@ class StateMessages:
             active.append("Alles ok")
 
         Registry.getItem("pOutdoor_Mower_State_Message").postUpdateIfDifferent(", ".join(active))
-

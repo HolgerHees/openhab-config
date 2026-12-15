@@ -48,3 +48,4 @@ class ToolshedControl:
         elif value <= 5.3:
             Registry.getItem("pMobile_Socket_6_Powered").sendCommandIfDifferent(scope.ON)
         #self.logger.info("{} {} {}".format(temperature_floor, temperature_livingroom, value))
+

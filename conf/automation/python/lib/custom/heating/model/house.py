@@ -7,6 +7,13 @@ _DENSITY_AIR = 1.2041
 _C_AIR = 1.005
 UVALUE_AIR = _DENSITY_AIR * _C_AIR  / 3.6 # converting kj into watt
 
+# http://www.luftdicht.de/Paul-Luftvolumenstrom_durch_Undichtheiten.pdf
+LEAKING_N50 = 1.0
+LEAKING_E = 0.07
+LEAKING_F = 15.0
+LEAKING_FACTOR = LEAKING_N50 * LEAKING_E
+LEAKING_DIVISOR = ( 1 + ( LEAKING_F / LEAKING_E ) * ( ( ( 0.1 * 0.4 ) / LEAKING_N50 ) * ( ( 0.1 * 0.4 ) / LEAKING_N50 ) ) )
+
 STORAGE_PERIOD_H = 24.0
 STORAGE_MIN_EFFECTIVENESS = 1 / math.sqrt(2)
 
@@ -52,6 +59,12 @@ class Ventilation():
 
     def getExtractVolume(self):
         return self.extract
+
+class Device():
+    def __init__(self, name=None, default=None, callback=None):
+        self.name = name
+        self.default = default
+        self.callback = callback
 
 class ThermalStorageMaterial:
     # conductivity in W/(mK)
@@ -153,6 +166,9 @@ class ThermalStorageType(ThermalBridgeType):
                     rValueOuter += layer.getThermalResistance(max_intern_resistance_size * -1)
             else:
                 rValueOuter += layer.getThermalResistance()
+
+        if rValueInner == 0: raise ValueError("Invalid rValueInner value")
+
         self.uvalue_inner = 1/rValueInner
         self.uvalue_outer = 1/rValueOuter
 
@@ -186,7 +202,7 @@ class ThermalStorageType(ThermalBridgeType):
 class Wall():
     # floor and ceiling => width is south => north, height is east => west
     # wall => length is left => right, width is bottom => up
-    def __init__(self, type, direction=None, width=None, height=None, transitions=None, bound=None, area_offset=0, skipped_area_offsets=None):
+    def __init__(self, type, direction, width, height, bound=None, area_offset=0, skipped_area_offsets=None, transitions=None):
         self.direction = direction
         self.width = width
         self.height = height
@@ -248,8 +264,8 @@ class Wall():
         return False
 
 class Door(Wall):
-    def __init__(self, type, width=None, height=None, bound= None, contactItem=None):
-        super(Door,self).__init__(type=type, direction=None, width=width, height=height, bound=bound)
+    def __init__(self, type, width, height, contactItem=None):
+        super(Door,self).__init__(type=type, direction=None, width=width, height=height)
         self.contactItem = contactItem
         
     def getContactItem(self):
@@ -262,7 +278,7 @@ class Door(Wall):
         return False
 
 class RoomDoor(Door):
-    def __init__(self, type, width=None, height=None, bound= None, contactItem=None, isClosed=False):
+    def __init__(self, type, width, height, contactItem=None, isClosed=False):
         super(RoomDoor,self).__init__(type=type, width=width, height=height, contactItem=contactItem)
         self.is_closed = isClosed
 
@@ -274,8 +290,8 @@ class Airspace(Door):
         return True
 
 class Window(Door):
-    def __init__(self, type, width=None, height=None, bound=None, contactItem=None, shutterItem=None, shutterArea=None, radiationArea=None, sunProtectionItem=None):
-        super().__init__(type=type, width=width, height=height, bound=bound, contactItem=contactItem)
+    def __init__(self, type, width, height, contactItem=None, shutterItem=None, shutterArea=None, radiationArea=None, sunProtectionItem=None):
+        super().__init__(type=type, width=width, height=height, contactItem=contactItem)
         self.shutterItem = shutterItem
         #self.shutterArea = shutterArea # Not used?
         self.radiationArea = radiationArea
@@ -294,12 +310,14 @@ class Window(Door):
         return True
 
 class Room():
-    def __init__(self, name, ventilation=None, additionalRadiator=False, heatingVolume=None, volume=None, walls=None):
+    def __init__(self, name, sensorSensitivity=0.1, ventilation=None, additionalRadiator=False, heatingVolume=None, volume=None, devices=None, walls=None):
         self.name = name
+        self.sensorSensitivity = sensorSensitivity
         self.ventilation = ventilation
         self.additionalRadiator = additionalRadiator
         self.heatingVolume = heatingVolume
         self.volume = volume
+        self.devices = devices if devices is not None else []
         self.walls = walls if walls is not None else []
         self.transitions = []
 
@@ -393,14 +411,8 @@ class Room():
         total_outer_wall_south_area = 0
         total_outer_wall_west_area = 0
         total_outer_wall_north_area = 0
-        wall_total = ceiling_total= 0
         for wall in self.walls:
             self.transitions += wall.transitions
-
-            if wall.direction == Direction.FLOOR:
-                wall_total += wall.getArea()
-            elif wall.direction == Direction.CEILING:
-                ceiling_total += wall.getArea()
 
             if wall.direction == Direction.FLOOR:
                 self.floor_in_thermal_transfer_coefficient += wall.getUValueInner() * wall.getArea()
@@ -456,15 +468,17 @@ class Room():
         self.total_radiation_north_area = total_radiation_north_area
 
         closeable_transitions = []
-        ventilation_bounds = []
+        ventilation_bounds = {}
         for transition in self.transitions:
             if transition.isRoomDoor() or transition.isAirspace():
-                ventilation_bounds.append(transition.bound)
+                ventilation_bounds[transition.bound] = [transition.bound, f"{self.name}-{transition.bound}", f"{transition.bound}-{self.name}"]
             if transition.getContactItem() is None:
                 continue
             closeable_transitions.append(transition)
         self.closeable_transitions = closeable_transitions
-        self.ventilation_bounds = ventilation_bounds
+        self.ventilation_bounds = list(ventilation_bounds.values())
+
+        self.leaking_flow_rate = (( self.volume * LEAKING_FACTOR ) / LEAKING_DIVISOR) * UVALUE_AIR
 
         opening_airspace_transitions = []
         opening_room_door_transitions = []
@@ -489,6 +503,20 @@ class Room():
         # Kapazitäten sind statisch: Prüfung auf > 0 einmalig
         self.has_wall_inner_capacity = self.wall_inner_capacity > 0
         self.has_wall_outer_capacity = self.wall_outer_capacity > 0
+
+        total_device_consumption = 0
+        current_device_consumption = 0
+        current_device_consumption_callbacks = []
+        for device in self.devices:
+            if device.callback is not None:
+                current_device_consumption_callbacks.append(device.callback)
+            elif device.default is not None:
+                current_device_consumption += device.default
+            total_device_consumption += device.default
+
+        self.total_device_consumption = total_device_consumption
+        self.current_device_consumption = current_device_consumption
+        self.current_device_consumption_callbacks = current_device_consumption_callbacks
 
     def getName(self):
         return self.name
@@ -588,6 +616,9 @@ class Building:
         # calculate heat transfer rates
         for value in inner_wall_slots.values():
             room1, wall1, wall1_area, room2, wall2, wall2_area, _ = value
+
+            if room2 is None: raise ValueError(f"Missing counter wall for {room1.name} -> {wall1.bound}")
+
             R = 1/max(wall1.getUValue(), wall2.getUValue()) - 1/wall1.getUValueInner() - 1/wall2.getUValueInner()
             coreUValue = 1/R
             value[-1] = coreUValue * max(wall1_area, wall2_area)
@@ -615,18 +646,18 @@ class Building:
         while changed:
             changed = False
             for room_id in list(pending):
-                bounds = set(self.rooms[room_id].ventilation_bounds)
-                unknown = [b for b in bounds if f"{room_id}-{b}" not in flow_map]
+                bounds = self.rooms[room_id].ventilation_bounds
+                unknown = [[b, k, rk] for b, k, rk in bounds if k not in flow_map]
                 if len(unknown) > 1:
                     continue
                 pending.remove(room_id)
                 changed = True
                 if unknown:
-                    b = unknown[0]
+                    b, k, rk = unknown[0]
                     # Zu-/Abluft-Überschuss minus bereits bekannte Abströmungen
-                    outflow = volume_map[room_id] - sum(flow_map[f"{room_id}-{x}"] for x in bounds if x != b)
-                    flow_map[f"{room_id}-{b}"] = outflow
-                    flow_map[f"{b}-{room_id}"] = -outflow
+                    outflow = volume_map[room_id] - sum(flow_map[_k] for _b, _k, _ in bounds if _b != b)
+                    flow_map[k] = outflow
+                    flow_map[rk] = -outflow
         if pending:
             raise ValueError(f"Ventilation: overflow paths not uniquely solvable for {pending}")
         self.flow_map = flow_map

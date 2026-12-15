@@ -54,8 +54,8 @@ pages:
         #                       src: /static/shared/widgets/test.js
         #                   - component: oh-button
         #                     config:
-        #                       #onclick: "document.body.classList.add('popupInitialOpener'); window.setTimeout(function(){ document.body.classList.remove('popupInitialOpener'); }, 600);" #
-        #                       #onclick: "app._vnode.el.f7.views.main.router.navigate({url: 'widget:app', route: {popup:{component: CustomPopup}}}, {props: {uid: 'widget:app', el: event.target, modalConfig: {} } } );"
+        #                       #custom-onclick: "document.body.classList.add('popupInitialOpener'); window.setTimeout(function(){ document.body.classList.remove('popupInitialOpener'); }, 600);" #
+        #                       #custom-onclick: "app._vnode.el.f7.views.main.router.navigate({url: 'widget:app', route: {popup:{component: CustomPopup}}}, {props: {uid: 'widget:app', el: event.target, modalConfig: {} } } );"
         #                       action: popup
         #                       actionModal: widget:app
         #                       style:

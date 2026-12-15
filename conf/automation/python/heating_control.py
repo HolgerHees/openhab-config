@@ -124,9 +124,6 @@ class WarmWaterControl:
                 Registry.getItem("pGF_Utilityroom_Heatpump_WW_Reduced").sendCommandIfDifferent(scope.OFF)
 
 
-
-
-
 @rule(
     triggers = [
         GenericCronTrigger("15 * * * * ?"),
@@ -327,7 +324,7 @@ class MainControl:
         building_state = heating.getBuildingState()
         cr = heating.outdoor_data[Slot.CURRENT]
         cr4 = heating.outdoor_data[Slot.IN_4_HOURS]
-        cr8 = heating.outdoor_data[Slot.IN_8_HOURS]
+        #cr8 = heating.outdoor_data[Slot.IN_8_HOURS]
 
         cloud_cover = cr.getCloudCover()
 
@@ -342,7 +339,6 @@ class MainControl:
 
         current_outdoor_temperature = cr.getTemperature()
         current_outdoor_temperature4 = cr4.getTemperature()
-        current_outdoor_temperature8 = cr8.getTemperature()
 
         fallback_target_temperature = building_state.getRoomState("GF_Livingroom").getTargetTemperature()
 
@@ -387,10 +383,6 @@ class MainControl:
             for transition in room.transitions:
                 if not transition.isWindow() or transition.getRadiationArea() is None or transition.getSunProtectionItem() is None:
                     continue
-
-                #if current_outdoor_temperature < target_room_temperature and current_outdoor_temperature4 < target_room_temperature and current_outdoor_temperature8 < target_room_temperature:
-                #    Registry.getItem(transition.getSunProtectionItem()).postUpdateIfDifferent(scope.OFF )
-                #    continue
 
                 current_room_temperature = room_state.getCurrentTemperature()
 

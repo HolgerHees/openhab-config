@@ -4,6 +4,7 @@ from openhab import rule, Registry
 from openhab.actions import HTTP
 from openhab.triggers import ChannelEventTrigger, ItemStateUpdateTrigger
 
+
 @rule(
     runtime_measurement = False,
     triggers = [
@@ -38,4 +39,3 @@ class WeatherForecastListener:
             date = datetime.fromtimestamp(int(timestamp))
             Registry.getItem(self.mapping[field]).getPersistence("jdbc").persist(date, value)
             self.count += 1
-

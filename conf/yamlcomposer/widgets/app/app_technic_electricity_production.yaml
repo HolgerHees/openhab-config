@@ -47,13 +47,6 @@ vars:
     - !include
       file: ../layout/box.inc.yaml
       vars:
-        title: Zähler
-        slots:
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Zählerstand", item: "pGF_Utilityroom_Electricity_Meter_Supply", icon: "oh:selfenergy_meter"}}
-
-    - !include
-      file: ../layout/box.inc.yaml
-      vars:
         title: Auswertung
         slots:
           - !include { file: ../layout/web_time.inc.yaml}

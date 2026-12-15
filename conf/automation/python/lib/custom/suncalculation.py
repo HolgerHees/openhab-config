@@ -224,11 +224,11 @@ class SunRadiation():
             # x^2 * -1 + 1
             # x^4 * -1 + 1
             
-            _start = 0.0 + SunRadiation.AZIMUT_GARDEN_DEVIATION
-            _end = 120.0 + SunRadiation.AZIMUT_GARDEN_DEVIATION
+            _start = 20.0 + SunRadiation.AZIMUT_GARDEN_DEVIATION
+            _end = 160.0 + SunRadiation.AZIMUT_GARDEN_DEVIATION
             if azimut >= _start and azimut <= _end:
-                # 0° (0) => -1 (0)
-                # 120° (140) => 1 (2)
+                # 20° (0) => -1 (0)
+                # 160° (140) => 1 (2)
                 eastX = ( ( azimut - _start ) * 2.0 / ( _end - _start ) ) - 1.0
                 east_multiplier = ( math.pow( eastX, 10.0 ) * -1.0 ) + 1.0
 

@@ -44,3 +44,4 @@ class Main:
             self.logger.error("Unknown flag {}".format(flags))
 
         Registry.getItem("pOther_State_Message_Notifications").postUpdateIfDifferent(",".join(active))
+

@@ -65,3 +65,4 @@ class RinseEmptyNotification:
 class MachineCareNotification:
     def execute(self, module, input):
         NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspühler", "Reiningungsprogramm nötig" )
+

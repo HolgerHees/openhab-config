@@ -55,3 +55,4 @@ class Main:
             Registry.getItem("pOther_Automatic_State_Outdoorlights").postUpdateIfDifferent(scope.ON)
         else:
             Registry.getItem("pOther_Automatic_State_Outdoorlights").postUpdateIfDifferent(scope.OFF)
+

@@ -26,3 +26,4 @@ class Main:
             state = scope.ON if hour >= 8 and hour <= 19 else scope.OFF # 08:00 - 19:59 (12 Stunden)
 
         Registry.getItem("pMobile_Socket_7_Powered").sendCommandIfDifferent(state)
+

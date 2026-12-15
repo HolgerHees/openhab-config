@@ -20,6 +20,7 @@ vars:
         title: Zähler
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Zählerstand", item: "pGF_Utilityroom_Electricity_Meter_Demand", icon: "oh:selfenergy_meter"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Kosten (Heute)", item: "pGF_Utilityroom_Electricity_State_Daily_Demand_Cost", icon: "oh:selfenergy_meter"}}
 
     - !include
       file: ../layout/box.inc.yaml

@@ -35,7 +35,7 @@ config:
   <<: !if
     if: target.page or target.popup or target.widget
     then:
-      onclick: "event.target.closest('li').querySelector('a').click()"
+      custom-onclick: "event.target.closest('li').querySelector('a').click()"
 slots:
   default:
     - component: oh-link
@@ -49,7 +49,7 @@ slots:
         <<: !if
           if: target.widget
           then:
-            onclick: "prepareAppSlide()"
+            custom-onclick: "prepareAppSlide()"
             action: popup
             actionModal: ${target.widget}
             #actionPageTransition: "f7-push"

@@ -12,3 +12,4 @@ class LightLevel:
         #https://www.extrica.com/article/21667
         radiation = Registry.getItemState("pOutdoor_Astro_Total_Radiation").doubleValue()
         Registry.getItem("pOutdoor_Astro_Light_Level").postUpdateIfDifferent( radiation * 118.0 )
+

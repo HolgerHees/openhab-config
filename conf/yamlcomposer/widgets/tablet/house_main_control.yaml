@@ -191,7 +191,7 @@ widgets:
                           - !include { file: ../layout/popup.inc.yaml, vars: {name: "rollershutterState", widget: "app_rollershutter"}}
                           - component: oh-link
                             config:
-                              onclick: "document.querySelector('.rollershutterStateOpener').click()"
+                              custom-onclick: "document.querySelector('.rollershutterStateOpener').click()"
                               style:
                                 height: 65px
                                 padding-bottom: 10px

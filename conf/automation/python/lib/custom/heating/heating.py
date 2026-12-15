@@ -8,9 +8,9 @@ from java.time import ZoneId as Java_ZoneId
 from openhab import Registry
 from custom.suncalculation import SunRadiation
 from custom.heating.model.state import BuildingState, RoomState, OutdoorData
-from custom.heating.model.house import ThermalBridgeType, Direction, Slot, HEATED_FLOOR_RESISTANCE, UVALUE_AIR
+from custom.heating.model.house import ThermalBridgeType, Direction, Slot, UVALUE_AIR
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 import scope
 
@@ -35,18 +35,8 @@ class Heating:
     HEATING_CURVE_START_TEMPERATURE = 25
     HEATING_CURVE_SLOPE = 0.3
 
-    # http://www.luftdicht.de/Paul-Luftvolumenstrom_durch_Undichtheiten.pdf
-    LEAKING_N50 = 1.0
-    LEAKING_E = 0.07
-    LEAKING_F = 15.0
-    LEAKING_FACTOR = LEAKING_N50 * LEAKING_E
-    LEAKING_DIVISOR = ( 1 + ( LEAKING_F / LEAKING_E ) * ( ( ( 0.1 * 0.4 ) / LEAKING_N50 ) * ( ( 0.1 * 0.4 ) / LEAKING_N50 ) ) )
+    OPEN_WINDOW_U_VALUE = ThermalBridgeType( uValue=10.0, uOffset=0.1 ).getUValue()
 
-    TRANSITION_OPEN_WINDOW = ThermalBridgeType( uValue=10.0, uOffset=0.1 )
-
-    _OBSERVER_DEADBAND = 0.05 # Temperatursensor Genauigkeit 0.1C°
-    OBSERVER_UPPER_DEADBAND = _OBSERVER_DEADBAND - 0.001
-    OBSERVER_LOWER_DEADBAND = -_OBSERVER_DEADBAND
     OBSERVER_TARGET_OVERLOAD = 0.2
     OBSERVER_TAU_H = 1.0 # Glättung über ca. 1 Stunde
 
@@ -59,6 +49,7 @@ class Heating:
     ZERO_DURATION = timedelta(hours=0)
     NIGHT_MODE_HEATUP_LIMIT = timedelta(hours=3)
     NIGHT_MODE_COOLDOWN_LIMIT = timedelta(hours=2)
+    HEATING_DEMAND_MAX_LAG = timedelta(hours=3)   # max. Trägheit der Fußbodenheizung
 
     def __init__(self,
                  building,
@@ -96,8 +87,7 @@ class Heating:
         self.heating_unexplained_power_item_name_placeholder = heating_unexplained_power_item_name_placeholder
         self.heating_injected_power_item_name_placeholder = heating_injected_power_item_name_placeholder
 
-        self.now = None
-
+        self.now = datetime.now().astimezone()
         self.java_now = Java_ZonedDateTime.now()
         self.java_tz = Java_ZoneId.systemDefault()
 
@@ -108,15 +98,14 @@ class Heating:
 
         self._open_window_contacts = {}
 
-        now = datetime.now().astimezone()
         # Load or initialize state structure
         json_data = Registry.getItemState(self.data_item_name)
         if json_data == scope.NULL or json_data == scope.UNDEF:
             room_states = {}
             for room_id, room in self.building.rooms.items():
-                current_temperature = round(Registry.getItem(self.temperature_sensor_item_name_placeholder.format(room_id)).getPersistence("jdbc").averageBetween(self.java_now.minusSeconds(120), self.java_now).doubleValue(), 1)
+                current_temperature = self._getAverageTemperature(self.temperature_sensor_item_name_placeholder.format(room_id))
                 room_states[room_id] = RoomState(current_temperature, 0, 0, 0, 0)
-            self.building_state = BuildingState(now - timedelta(seconds=30), room_states)
+            self.building_state = BuildingState(self.now - timedelta(seconds=30), room_states)
         else:
             #print(json_data)
             self.building_state = BuildingState.load(str(json_data))
@@ -156,6 +145,15 @@ class Heating:
                 return temperature0 + (temperature1 - temperature0) * f, cloud0 + (cloud1 - cloud0) * f
         return points[-1][1], points[-1][2]
 
+    def _getObserverDeadband(self, room):
+        _OBSERVER_DEADBAND = round(room.sensorSensitivity / 2, 2) # 0.05 # Temperatursensor Genauigkeit 0.1C°
+        OBSERVER_UPPER_DEADBAND = _OBSERVER_DEADBAND - 0.001
+        OBSERVER_LOWER_DEADBAND = -_OBSERVER_DEADBAND
+        return -_OBSERVER_DEADBAND, _OBSERVER_DEADBAND - 0.001
+
+    def _getAverageTemperature(self, item_name, seconds=120):
+        return round(Registry.getItem(item_name).getPersistence("jdbc").averageBetween(self.java_now.minusSeconds(seconds), self.java_now).doubleValue(), 2)
+
     def refreshForecastInterval(self):
         now_ts = int(datetime.now().timestamp())
 
@@ -168,10 +166,10 @@ class Heating:
             ts = start_ts + hour * 3600
             at = Java_ZonedDateTime.ofInstant(Java_Instant.ofEpochSecond(ts), self.java_tz)
             temperature_state = temperature_forecast.persistedState(at)
-            cloud_state = cloud_forecast.persistedState(at)
-            if temperature_state is None or cloud_state is None:
+            cloud_state_in_octa = cloud_forecast.persistedState(at)
+            if temperature_state is None or cloud_state_in_octa is None:
                 continue
-            points.append((ts, temperature_state.getState().doubleValue(), cloud_state.getState().doubleValue()))
+            points.append((ts, temperature_state.getState().doubleValue(), cloud_state_in_octa.getState().doubleValue()))
 
         if len(points) >= 2:
             self.outdoor_forecast_points = points
@@ -184,7 +182,7 @@ class Heating:
             self.outdoor_forecast_grid = outdoor_forecast_grid
 
     def _refreshOutdoorData(self, current_temperature_garden_item_name, current_sun_radiation):
-        temperature = round(Registry.getItem(current_temperature_garden_item_name).getPersistence("jdbc").averageBetween(self.java_now.minusSeconds(120), self.java_now).doubleValue(), 1)
+        temperature = self._getAverageTemperature(current_temperature_garden_item_name)
         cloud_cover = Registry.getItemState(self.forecast_cloud_cover_item_name).doubleValue()
 
         now_ts = int(self.now.timestamp())
@@ -220,17 +218,20 @@ class Heating:
         self._refreshOutdoorData(current_temperature_garden_item_name, current_sun_radiation)
 
         open_window_start_time = self.now - timedelta(minutes=self.OPEN_WINDOW_START_DURATION)
-        max_ending_threshold = timedelta(minutes=self.OPEN_WINDOW_CLOSE_DURATION).total_seconds()
+        max_ending_threshold = self.OPEN_WINDOW_CLOSE_DURATION * 60
 
         # Update room_state structure with current data
         total_enabled_heating_volume = 0.0
         for room_id, room, room_state in self.getRoomStates():
-            current_temperature = round(Registry.getItem(self.temperature_sensor_item_name_placeholder.format(room_id)).getPersistence("jdbc").averageBetween(self.java_now.minusSeconds(120), self.java_now).doubleValue(), 1)
+            contact_states = {t.contactItem: Registry.getItemState(t.contactItem) == scope.OPEN for t in room.closeable_transitions}
+            room_state.refreshTransitionContactStateMap(contact_states, any(contact_states.values()))
+
+            current_temperature = self._getAverageTemperature(self.temperature_sensor_item_name_placeholder.format(room_id), 300)
             unexplained_power = Registry.getItemState(self.heating_unexplained_power_item_name_placeholder.format(room_id)).doubleValue()
             injected_power = Registry.getItemState(self.heating_injected_power_item_name_placeholder.format(room_id)).doubleValue()
 
             if room.heatingVolume is not None:
-                target_temperature = round(Registry.getItemState(self.temperature_target_item_name_placeholder.format(room_id)).doubleValue(), 1)
+                target_temperature = round(Registry.getItemState(self.temperature_target_item_name_placeholder.format(room_id)).doubleValue(), 2)
                 heating_circuit_enabled = Registry.getItemState(self.heating_circuit_item_name_placeholder.format(room_id)) == scope.ON
 
                 if heating_circuit_enabled:
@@ -243,32 +244,17 @@ class Heating:
 
             room_state.refreshHeatingValues(current_temperature, unexplained_power, injected_power, target_temperature, heating_circuit_enabled)
 
-            room_state.refreshOpenTransitionsMap(self._calculateOpenTransitionsMap(room, open_window_start_time, max_ending_threshold))
+            room_state.refreshOpenTransitionsMap(self._calculateOpenTransitionsMap(room, room_state, open_window_start_time, max_ending_threshold))
 
-            active_radiation_east_area = active_radiation_south_area = active_radiation_west_area = active_radiation_north_area = 0
+            active_areas = {Direction.EAST: 0, Direction.SOUTH: 0, Direction.WEST: 0, Direction.NORTH: 0}
             for transition in room.transitions:
-                if not transition.isWindow():
+                if not transition.isWindow() or transition.radiationArea is None or transition.direction not in active_areas:
                     continue
-
-                radiation_area = transition.getRadiationArea()
-                if radiation_area is None:
-                    continue
-
-                _shutterOpen = transition.getShutterItem() is None or Registry.getItemState(transition.getShutterItem()).intValue() == 0
-                if not _shutterOpen:
-                    continue
-
-                direction = transition.getDirection()
-                if direction == Direction.EAST:
-                    active_radiation_east_area += radiation_area
-                elif direction == Direction.SOUTH:
-                    active_radiation_south_area += radiation_area
-                elif direction == Direction.WEST:
-                    active_radiation_west_area += radiation_area
-                elif direction == Direction.NORTH:
-                    active_radiation_north_area += radiation_area
-
-            room_state.refreshActiveRadiationAreas(active_radiation_east_area, active_radiation_south_area, active_radiation_west_area, active_radiation_north_area)
+                shutter_item = transition.shutterItem
+                if shutter_item is not None and Registry.getItemState(shutter_item).intValue() != 0:
+                    continue  # Rollladen (teilweise) geschlossen
+                active_areas[transition.direction] += transition.radiationArea
+            room_state.refreshActiveRadiationAreas(active_areas[Direction.EAST], active_areas[Direction.SOUTH], active_areas[Direction.WEST], active_areas[Direction.NORTH])
 
         self.building_state.setEnabledHeatingVolume(total_enabled_heating_volume)
         self.building_state.setGroundTemperature(self.GROUND_TEMPERATURES_PER_MONTH[self.now.month])
@@ -283,17 +269,17 @@ class Heating:
 
         self.building_state.setVentilationVolume(ventilation_volume, ventilation_temperature_incoming)
 
-    def _calculateOpenTransitionsMap(self, room, open_window_start_time, max_ending_threshold):
+    def _calculateOpenTransitionsMap(self, room, room_state, open_window_start_time, max_ending_threshold):
         open_transitions_map = {}
 
         # check for open windows (long and short)
         for transition in room.closeable_transitions:
-            contact_item_name = transition.getContactItem()
+            contact_item_name = transition.contactItem
             open_duration_in_seconds = None
             closed_duration_in_seconds = None
 
             # *** check open state
-            if Registry.getItemState(contact_item_name) == scope.OPEN:
+            if room_state.transition_contact_state_map[contact_item_name]:
                 # *** register open window if it is open long enough
                 if contact_item_name not in self._open_window_contacts:
                     open_since = Registry.getItem(contact_item_name).getLastStateChange()
@@ -322,32 +308,27 @@ class Heating:
 
     def calculateLeakAndVentilationEnergy(self, outdoor_temperature, room, room_state, building_state):
         ventilation_energy = 0.0
-        if self.building_state.ventilation_volume > 0:
-            scale = self.building_state.ventilation_volume / self.building.total_ventilation_volume  # Zu-/Abluft nur 3 m³/h Differenz
+        if building_state.ventilation_volume > 0:
+            scale = building_state.ventilation_volume / self.building.total_ventilation_volume  # Zu-/Abluft nur 3 m³/h Differenz
             room_temperature = room_state.current_temperature
 
             # Außenluft (nach WRG) -> Raum
             if room.ventilation is not None:
                 supplyVolume = room.ventilation.supply
                 if supplyVolume is not None:
-                    diff = self.building_state.ventilation_temperature_incoming - room_temperature
+                    diff = building_state.ventilation_temperature_incoming - room_temperature
                     ventilation_energy += supplyVolume * scale * UVALUE_AIR * diff
 
             # Überströmluft aus Nachbarräumen -> Raum
-            for bound in set(room.ventilation_bounds):
-                inflow = -self.building.flow_map[f"{room.name}-{bound}"]
+            for bound, flow_map_key, _ in room.ventilation_bounds:
+                inflow = -self.building.flow_map[flow_map_key]
                 if inflow > 0:  # nur zuströmende Luft verändert die Raumenergie
                     diff = building_state.room_states[bound].current_temperature - room_temperature
                     ventilation_energy += inflow * scale * UVALUE_AIR * diff
 
             # Abluft und abströmende Luft verlassen den Raum mit Raumtemperatur -> kein Beitrag
 
-        if room.has_outer_walls:
-            _leaking_temperature_diff = outdoor_temperature - room_state.current_temperature
-            _leaking_volume = ( room.volume * self.LEAKING_FACTOR ) / self.LEAKING_DIVISOR
-            leaking_energy = _leaking_volume * UVALUE_AIR * _leaking_temperature_diff
-        else:
-            leaking_energy = 0
+        leaking_energy = room.leaking_flow_rate * (outdoor_temperature - room_state.current_temperature) if room.has_outer_walls else 0.0
 
         room_state.setLeakAndVentilationEnergyData(leaking_energy, ventilation_energy)
 
@@ -367,10 +348,12 @@ class Heating:
             return 0.0
         return exchange_coefficient * math.sqrt(abs(diff)) * diff
 
-    def calculateWindowEnergy(self, outdoor_temperature, sun_east_radiation, sun_south_radiation, sun_west_radiation, room, room_state, building_state, is_forecast):
-        window_radiation = SunRadiation.getWindowSunPowerPerHour(room.total_radiation_east_area if is_forecast else room_state.active_radiation_east_area, sun_east_radiation)
-        window_radiation += SunRadiation.getWindowSunPowerPerHour(room.total_radiation_south_area if is_forecast else room_state.active_radiation_south_area, sun_south_radiation)
-        window_radiation += SunRadiation.getWindowSunPowerPerHour(room.total_radiation_west_area if is_forecast else room_state.active_radiation_west_area, sun_west_radiation)
+    def calculateWindowEnergy(self, outdoor_data, room, room_state, building_state, is_forecast):
+        if is_forecast:
+            east, south, west = room.total_radiation_east_area, room.total_radiation_south_area, room.total_radiation_west_area
+        else:
+            east, south, west = room_state.active_radiation_east_area, room_state.active_radiation_south_area, room_state.active_radiation_west_area
+        window_radiation = SunRadiation.getWindowSunPowerPerHour(east, outdoor_data.sun_east_radiation) + SunRadiation.getWindowSunPowerPerHour(south, outdoor_data.sun_south_radiation) + SunRadiation.getWindowSunPowerPerHour(west, outdoor_data.sun_west_radiation)
 
         room_temperature = room_state.current_temperature
 
@@ -382,60 +365,67 @@ class Heating:
             window_energy += self._getOpeningRoomDoorEnergy(exchange_coefficient, room_temperature, building_state.room_states[bound].current_temperature)
 
         for transition, bound in room.room_door_transitions:
-            outdoor_temperature_ref = building_state.room_states[bound].current_temperature
-            window_energy += transition.heat_transfer_rate * (outdoor_temperature_ref - room_temperature)
+            window_energy += transition.heat_transfer_rate * (building_state.room_states[bound].current_temperature - room_temperature)
 
         for transition, bound in room.other_transitions:
-            outdoor_temperature_ref = outdoor_temperature if bound is None else building_state.room_states[bound].current_temperature
-            if not is_forecast and transition.getContactItem() in self._open_window_contacts:
-                window_energy += self.TRANSITION_OPEN_WINDOW.getUValue() * transition.getArea() * (outdoor_temperature_ref - room_temperature)
+            bound_temperature = outdoor_data.temperature if bound is None else building_state.room_states[bound].current_temperature
+            if not is_forecast and transition.contactItem is not None and room_state.transition_contact_state_map[transition.contactItem]:
+                window_energy += self.OPEN_WINDOW_U_VALUE * transition.area * (bound_temperature - room_temperature)
             else:
                 # TODO maybe increase uValue if rollershutter is closed
-                window_energy += transition.heat_transfer_rate * (outdoor_temperature_ref - room_temperature)
+                window_energy += transition.heat_transfer_rate * (bound_temperature - room_temperature)
 
         room_state.setWindowEnergyData(window_energy, window_radiation)
 
-    def calculateOuterWallEnergy(self, outdoor_temperature, sun_east_radiation, sun_south_radiation, sun_west_radiation, room, room_state):
+    def calculateOuterWallEnergy(self, outdoor_data, room, room_state):
         floor_energy = room.total_outer_floor_transfer_rate * (self.building_state.ground_temperature - room_state.floor_temperature)
-        outdoor_wall_energy = room.total_outer_wall_transfer_rate * (outdoor_temperature - room_state.wall_outer_temperature)
+        outdoor_wall_energy = room.total_outer_wall_transfer_rate * (outdoor_data.temperature - room_state.wall_outer_temperature)
 
-        wall_radiation = SunRadiation.getWallSunPowerPerHour(room.total_outer_wall_east_area, sun_east_radiation)
-        wall_radiation += SunRadiation.getWallSunPowerPerHour(room.total_outer_wall_south_area, sun_south_radiation)
-        wall_radiation += SunRadiation.getWallSunPowerPerHour(room.total_outer_wall_west_area, sun_west_radiation)
+        wall_radiation = SunRadiation.getWallSunPowerPerHour(room.total_outer_wall_east_area, outdoor_data.sun_east_radiation)
+        wall_radiation += SunRadiation.getWallSunPowerPerHour(room.total_outer_wall_south_area, outdoor_data.sun_south_radiation)
+        wall_radiation += SunRadiation.getWallSunPowerPerHour(room.total_outer_wall_west_area, outdoor_data.sun_west_radiation)
 
         room_state.setOuterEnergyData(floor_energy, outdoor_wall_energy, wall_radiation)
 
+    def calculateDeviceEnergy(self, room, room_state, building_state, is_forecast):
+        if is_forecast:
+            device_energy = room.total_device_consumption
+        else:
+            # * Devices (PV, Heatpump, cooling etc) > Volume
+            device_energy = room.current_device_consumption # electricity consumption is converted 1:1 into heat
+            for callback in room.current_device_consumption_callbacks:
+                device_energy += callback(room, room_state, building_state, Registry)
+        room_state.setDeviceEnergyData(device_energy)
+
     def refreshInnerFlows(self, building_state):
-        inner_flows = {}
+        room_states = building_state.room_states
+        inner_flows = {}  # room_id -> [floor_flow, wall_flow]
         for room1_id, is_floor1, room2_id, is_floor2, heat_transfer_rate in self.building.inner_wall_slots:
-            current_temperature1 = building_state.room_states[room1_id].floor_temperature if is_floor1 else building_state.room_states[room1_id].wall_inner_temperature
-            current_temperature2 = building_state.room_states[room2_id].floor_temperature if is_floor2 else building_state.room_states[room2_id].wall_inner_temperature
+            state1, state2 = room_states[room1_id], room_states[room2_id]
+            temperature1 = state1.floor_temperature if is_floor1 else state1.wall_inner_temperature
+            temperature2 = state2.floor_temperature if is_floor2 else state2.wall_inner_temperature
+            flow = heat_transfer_rate * (temperature2 - temperature1)
 
-            flow = heat_transfer_rate * (current_temperature2 - current_temperature1)
+            if room1_id not in inner_flows:
+                inner_flows[room1_id] = [0.0, 0.0]
+            inner_flows[room1_id][0 if is_floor1 else 1] += flow
 
-            for room_id, index, f in ((room1_id, 0 if is_floor1 else 1, flow), (room2_id, 0 if is_floor2 else 1, -flow)):
-                if room_id not in inner_flows:
-                    inner_flows[room_id] = [room_id, 0, 0]
-                inner_flows[room_id][index + 1] += f
+            if room2_id not in inner_flows:
+                inner_flows[room2_id] = [0.0, 0.0]
+            inner_flows[room2_id][0 if is_floor2 else 1] -= flow
 
-        for room_id, floor_flow, wall_flow in inner_flows.values():
-            building_state.room_states[room_id].setInnerFloorAndWallEnergyData(floor_flow, wall_flow)
+        for room_id, (floor_flow, wall_flow) in inner_flows.items():
+            room_states[room_id].setInnerFloorAndWallEnergyData(floor_flow, wall_flow)
 
     def refreshFixedInnerFlow(self, room_id, room_state, building_state):
-        """Innenwände des Raums: (eigene Wand, Wärmeübertragung, feste Wandtemperatur des Nachbarn)."""
-        data = []
-        for is_floor, heat_transfer_rate, neighbor_room_id, neighbor_is_floor in self.building.inner_wall_slot_map[room_id]:
-            neighbor_temperature = building_state.room_states[neighbor_room_id].floor_temperature if neighbor_is_floor else building_state.room_states[neighbor_room_id].wall_inner_temperature
-            data.append((is_floor, heat_transfer_rate, neighbor_temperature))
-
-        #print(room_id, "---")
-        flows = [0.0, 0.0]
-        temperatures = {True: room_state.floor_temperature, False: room_state.wall_inner_temperature}
-        for is_floor, heat_transfer_rate, neighbor_temperature in data:
-            #print(room_id, is_floor)
-            flow = heat_transfer_rate * (neighbor_temperature - temperatures[is_floor])
-            flows[0 if is_floor else 1] += flow
-        room_state.setInnerFloorAndWallEnergyData(flows[0], flows[1])
+        """Innenflüsse eines Raums gegen feste Nachbartemperaturen aus building_state."""
+        flows = [0.0, 0.0]  # [floor, wall]
+        for is_floor, heat_transfer_rate, neighbor_id, neighbor_is_floor in self.building.inner_wall_slot_map[room_id]:
+            neighbor = building_state.room_states[neighbor_id]
+            neighbor_temperature = neighbor.floor_temperature if neighbor_is_floor else neighbor.wall_inner_temperature
+            own_temperature = room_state.floor_temperature if is_floor else room_state.wall_inner_temperature
+            flows[0 if is_floor else 1] += heat_transfer_rate * (neighbor_temperature - own_temperature)
+        room_state.setInnerFloorAndWallEnergyData(*flows)
 
     # *********** ACTIVE HEATING ************
     def _calculateHeatingRadiation(self, heating_volume_factor, room_heating_volume, circulation_diff):
@@ -474,11 +464,13 @@ class Heating:
         return [possible_heating_circulation_diff, active_heating_volume_factor, active_heating_circulation_diff, active_heating_debug_msg]
 
     def processRoomState(self, outdoor_data, heating_data, room, room_state, building_state, is_forecast):
-        self.calculateWindowEnergy(outdoor_data.temperature, outdoor_data.sun_east_radiation, outdoor_data.sun_south_radiation, outdoor_data.sun_west_radiation, room, room_state, building_state, is_forecast)
+        self.calculateWindowEnergy(outdoor_data, room, room_state, building_state, is_forecast)
 
-        self.calculateOuterWallEnergy(outdoor_data.temperature, outdoor_data.sun_east_radiation, outdoor_data.sun_south_radiation, outdoor_data.sun_west_radiation, room, room_state)
+        self.calculateOuterWallEnergy(outdoor_data, room, room_state)
 
         self.calculateLeakAndVentilationEnergy(outdoor_data.temperature, room, room_state, building_state)
+
+        self.calculateDeviceEnergy(room, room_state, building_state, is_forecast)
 
         heating_volume = room.heatingVolume
         if heating_volume is not None:
@@ -487,8 +479,6 @@ class Heating:
 
                 if room_state.heating_circuit_enabled:
                     active_heating_volume, active_heating_radiation = self._calculateHeatingRadiation(active_heating_volume_factor, heating_volume, active_heating_circulation_diff)
-                    #total_active_heating_volume += active_heating_volume
-                    #total_active_heating_radiation += active_heating_radiation
                 else:
                     active_heating_volume = active_heating_radiation = 0.0
 
@@ -504,7 +494,6 @@ class Heating:
 
         heating_data = self._calculateHeatingData(outdoor_data.temperature)
 
-        #total_possible_heating_volume = total_possible_heating_radiation = 0
         total_active_heating_volume = 0
         for _, room, room_state in self.getRoomStates():
             self.processRoomState(outdoor_data, heating_data, room, room_state, self.building_state, False)
@@ -515,14 +504,14 @@ class Heating:
         if heating_data[3] is not None:
             self.building_state.addDebugLog("Heating", f"{heating_data[3]} • Volume {int(round(total_active_heating_volume,0))} m³ • Factor {heating_data[1]}")
 
-        #self.building_state.setActiveHeatingData(total_active_heating_volume, total_active_heating_radiation)
-        #self.building_state.setPossibleHeatingData(total_possible_heating_volume, total_possible_heating_radiation)
-
         self.refreshInnerFlows(self.building_state)
 
     def processBufferStep(self, timespan_in_hours, room, room_state, heating_radiation):
         # * Window, Ventilation, Leak > Volume
         room_state.buffer_volume += (room_state.window_energy + room_state.ventilation_energy + room_state.leak_energy) * timespan_in_hours
+
+        # * Devices (PV, Heatpump, cooling etc) > Volume
+        room_state.buffer_volume += room_state.device_energy * timespan_in_hours # electricity consumption is converted 1:1 into heat
 
         if heating_radiation is not None:
             # * Heating > Floor
@@ -535,15 +524,15 @@ class Heating:
         room_state.buffer_floor += room_state.inner_floor_energy * timespan_in_hours
 
         # * Floor <> Volume
-        _flow = (room_state.volume_offset - room_state.floor_offset) * room.floor_in_thermal_transfer_coefficient * timespan_in_hours #floor_inside_lost_per_kelvin
+        _flow = (room_state.volume_offset - room_state.floor_offset) * room.floor_in_thermal_transfer_coefficient * timespan_in_hours
         room_state.buffer_floor += _flow
-        room_state.buffer_volume += _flow * -1
+        room_state.buffer_volume -= _flow
 
         if room.has_wall_inner_capacity:
             # * Wall Inner <> Volume
-            _flow = (room_state.volume_offset - room_state.wall_inner_offset) * room.wall_inner_in_thermal_transfer_coefficient * timespan_in_hours #wall_inner_lost_per_kelvin
+            _flow = (room_state.volume_offset - room_state.wall_inner_offset) * room.wall_inner_in_thermal_transfer_coefficient * timespan_in_hours
             room_state.buffer_inner_wall += _flow
-            room_state.buffer_volume += _flow * -1
+            room_state.buffer_volume -= _flow
 
             # * Wall Inner > Other Room
             room_state.buffer_inner_wall += (room_state.inner_wall_energy + room_state.window_radiation) * timespan_in_hours
@@ -553,9 +542,9 @@ class Heating:
 
         if room.has_wall_outer_capacity:
             # * Wall Outer <> Volume
-            _flow = (room_state.volume_offset - room_state.wall_outer_offset) * room.wall_outer_in_thermal_transfer_coefficient * timespan_in_hours #wall_outer_inside_lost_per_kelvin
+            _flow = (room_state.volume_offset - room_state.wall_outer_offset) * room.wall_outer_in_thermal_transfer_coefficient * timespan_in_hours
             room_state.buffer_outer_wall += _flow
-            room_state.buffer_volume += _flow * -1
+            room_state.buffer_volume -= _flow
 
             # * Wall Outer > Outside
             room_state.buffer_outer_wall += (room_state.outer_wall_energy + room_state.outer_wall_radiation) * timespan_in_hours
@@ -565,9 +554,8 @@ class Heating:
     def processBuffer(self):
         timespan_in_hours = max(min((self.now - self.building_state.last_runtime).total_seconds(), 180), 0) / 60 / 60 # max 3 minutes
 
-        buffer_heating_needed = {}
         for _, room, room_state in self.getRoomStates():
-            is_debug = False #room_id == "FF_Corridor"
+            is_debug = False #room.name == "FF_Corridor"
 
             #if room_id == "GF_Livingroom":
             #    room_state.buffer_floor = 0
@@ -580,7 +568,7 @@ class Heating:
             org_buffer_inner_wall = room_state.buffer_inner_wall
             org_buffer_outer_wall = room_state.buffer_outer_wall
 
-            self.processBufferStep(timespan_in_hours, room, room_state, (room_state.active_heating_radiation if room_state.active_heating_radiation is not None and room_state.active_heating_radiation > 0 else 0))
+            self.processBufferStep(timespan_in_hours, room, room_state, max(room_state.active_heating_radiation or 0, 0))
 
             """if is_debug:
                 print(f"        : Floor    Capacity {int(round(room.getFloorCapacity(), 0)):>4} W • Offset {room_state.floor_offset:>4.1f} °C • Saldo {_flow_floor_heating + _flow_floor_outside + _flow_floor_volume:0.1f} W")
@@ -607,10 +595,7 @@ class Heating:
                 print(f"        :          {'=>' if _flow_floor_volume > 0 else '<='} Floor: {_flow_floor_volume * -1:>6.1f} W • {'=>' if _flow_wall_inner_volume > 0 else '<='} Wall (I): {_flow_wall_inner_volume * -1:>5.1f} W • {'=>' if _flow_wall_outer_volume > 0 else '<='} Wall (E): {_flow_wall_outer_volume * -1:>5.1f} W • Window: {room_state.window_energy} • Ventilation: {room_state.ventilation_energy} • Leak: {room_state.leak_energy} ")"""
 
             # *** OBSERVER CLEANUP ***
-            _cleanup_volume = 0
-            _cleanup_floor = 0
-            _cleanup_wall_inner = 0
-            _cleanup_wall_outer = 0
+            _cleanup_volume = _cleanup_floor = _cleanup_wall_inner = _cleanup_wall_outer = 0
 
             if timespan_in_hours > 0:
                 saldo_volume = (room_state.buffer_volume - org_buffer_volume) / timespan_in_hours
@@ -621,17 +606,19 @@ class Heating:
             else:
                 room_state.setFlowSaldo(0, 0, 0, 0)
 
-            open_duration_in_seconds, _ = room_state.open_transitions
+            OBSERVER_LOWER_DEADBAND, OBSERVER_UPPER_DEADBAND = self._getObserverDeadband(room)
+            #print(room.name, OBSERVER_LOWER_DEADBAND, OBSERVER_UPPER_DEADBAND)
 
             predicted = room_state.reference_temperature + room_state.volume_offset
-            upper = room_state.sensor_temperature + self.OBSERVER_UPPER_DEADBAND
-            lower = room_state.sensor_temperature + self.OBSERVER_LOWER_DEADBAND
+            upper = room_state.sensor_temperature + OBSERVER_UPPER_DEADBAND
+            lower = room_state.sensor_temperature + OBSERVER_LOWER_DEADBAND
             diff = min(max(predicted, lower), upper) - predicted
             if diff != 0: # eleminates jumping inside a sensor accuracy slot
                 _cleanup_volume = diff * room.volume_capacity
                 room_state.buffer_volume += _cleanup_volume
 
-                if open_duration_in_seconds == 0:
+                open_duration_in_seconds, _ = room_state.open_transitions
+                if not room_state.has_open_transition_contact and open_duration_in_seconds == 0:
                     _cleanup_floor = diff * room.floor_capacity * 0.2
                     room_state.buffer_floor += _cleanup_floor
 
@@ -640,8 +627,6 @@ class Heating:
 
                     _cleanup_wall_outer = diff * room.wall_outer_capacity * 0.2
                     room_state.buffer_outer_wall += _cleanup_wall_outer
-                else:
-                    _cleanup_floor = _cleanup_wall_inner = _cleanup_wall_outer = 0
 
                 if is_debug:
                     self.building_state.addDebugLog("Cleanup", f"Volume: {_cleanup_volume:0.1f} W • Floor: {_cleanup_floor:0.1f} W • Wall (I): {_cleanup_wall_inner:0.1f} W • Wall (E) {_cleanup_wall_outer:0.1f} W", room)
@@ -666,6 +651,13 @@ class Heating:
             # ***********************
 
             if is_debug:
+                #print((room_state.window_energy + room_state.ventilation_energy + room_state.leak_energy) * timespan_in_hours)
+                #print(room_state.device_energy * timespan_in_hours)
+
+                #print(room_state.outer_floor_energy * timespan_in_hours)
+                #print(room_state.inner_floor_energy * timespan_in_hours)
+                #print((room_state.volume_offset - room_state.floor_offset) * room.floor_in_thermal_transfer_coefficient * timespan_in_hours, room_state.volume_offset, room_state.floor_offset)
+
                 heating_msg = "H" if room_state.active_heating_radiation is not None else " "
                 cleanup_msg = "C" if injected else " "
 
@@ -680,6 +672,10 @@ class Heating:
 
     # *********** PREDICTION ************
     def _simulateBuilding(self, heating_data):
+        """Simuliert ab jetzt aktives Heizen und passives Abkühlen.
+        Rückgabe je Raum: [heatup_duration, heatup_lag, cooldown_duration, passive_peak,
+                           upper_heating_target_temp, lower_heating_target_temp, cooling_target_temp]"""
+
         heated_building_state = self.building_state.clone()
         passive_building_state = self.building_state.clone()
 
@@ -688,13 +684,15 @@ class Heating:
 
         start = time.time()
 
-        _data = {}  # room_id -> [_duration, _lag, _cooldown, _peak]
-        _tmp = {}  # room_id -> [_peak_missing, _is_heating, _last_temp, _upper_heating_target_temp, _lower_heating_target_temp, _cooling_target_temp]
+        _data = {}  # room_id -> siehe Docstring
+        _tmp = {}   # room_id -> [peak_missing, is_heating, last_heated_temp]
         for room_id, room, room_state in heated_room_states:
             if room_state.isHeatingSupported():
-                upper_heating_target_temp = room_state.target_temperature + self.OBSERVER_TARGET_OVERLOAD + self.OBSERVER_UPPER_DEADBAND
-                lower_heating_target_temp = room_state.target_temperature + (self.OBSERVER_TARGET_OVERLOAD / 2) + self.OBSERVER_LOWER_DEADBAND
-                cooling_target_temp = room_state.target_temperature + self.OBSERVER_LOWER_DEADBAND
+                OBSERVER_LOWER_DEADBAND, OBSERVER_UPPER_DEADBAND = self._getObserverDeadband(room)
+
+                upper_heating_target_temp = room_state.target_temperature + self.OBSERVER_TARGET_OVERLOAD + OBSERVER_UPPER_DEADBAND
+                lower_heating_target_temp = room_state.target_temperature + (self.OBSERVER_TARGET_OVERLOAD / 2) + OBSERVER_LOWER_DEADBAND
+                cooling_target_temp = room_state.target_temperature + OBSERVER_LOWER_DEADBAND
             else:
                 upper_heating_target_temp = lower_heating_target_temp = cooling_target_temp = None
 
@@ -737,13 +735,10 @@ class Heating:
                         _data[room_id][2] = timedelta(hours=t)
 
                     _max_peak_temperature = _upper_heating_target_temp if _is_heating else _lower_heating_target_temp
-                    _has_demand = _upper_heating_target_temp - heated_temp > 0 and _peak < _max_peak_temperature # and not _peak_missing
-
-                    if _is_heating != _has_demand:
-                        _tmp[room_id][1] = _has_demand
+                    _has_demand = heated_temp < _upper_heating_target_temp and _peak < _max_peak_temperature # and not _peak_missing
+                    _tmp[room_id][1] = _has_demand
                 else:
                     _has_demand = False
-                    _duration = None
 
                 # *** SIMULATE HEATING
 
@@ -758,7 +753,7 @@ class Heating:
                     if _peak_missing:
                         if passive_temp > _peak:
                             _data[room_id][3] = passive_temp
-                        elif passive_temp < _peak + self.OBSERVER_LOWER_DEADBAND: # Maximum überschritten
+                        elif passive_temp < _peak + OBSERVER_LOWER_DEADBAND: # Maximum überschritten
                             _tmp[room_id][0] = False
 
             # Calculate active heated flows
@@ -777,10 +772,6 @@ class Heating:
 
             t += dt
 
-        for _value in _data.values():
-            if _value[1] is None:
-                _value[1] = timedelta(hours=self.PREDICTION_BUILDING_MAX_H)
-
         end = time.time()
         self.building_state.addDebugLog("Simulation", f"Duration: {round(end-start,3)}, Heatup count: {processed_heating}, Cooldown count: {processed_cooling}")
 
@@ -788,7 +779,10 @@ class Heating:
 
     @staticmethod
     def _formatDuration(duration):
-        return '~' if duration == Heating.INFINITE_DURATION else f"{int(duration.seconds/3600)}:{int((duration.seconds%3600)/60):02d}"
+        if duration == Heating.INFINITE_DURATION:
+            return '~'
+        hours, rest = divmod(int(duration.total_seconds()), 3600)
+        return f"{hours}:{rest // 60:02d}"
 
     def processHeatingTargets(self, is_night_mode):
         outdoor_data = self.outdoor_data[Slot.CURRENT]
@@ -826,6 +820,7 @@ class Heating:
                         heatup_state_msg = " • HU  charged"
                     else:
                         heatup_duration = heatup_duration if heatup_duration is not None else self.INFINITE_DURATION
+                        heatup_lag = heatup_lag if heatup_lag is not None else self.INFINITE_DURATION
                         heatup_state_msg = f" • HU {self._formatDuration(heatup_duration):>8}"
                         info_msgs.append(f"Lag {self._formatDuration(heatup_lag)}")
                     info_msgs.append(f"Peak {passive_peak:0.2f} °C")
@@ -856,6 +851,18 @@ class Heating:
                     heatup_duration = cooldown_duration = self.ZERO_DURATION
                     heatup_state_msg = cooldown_state_msg = ''
 
+                # *** SET DEMAND ***
+                if is_heating:
+                    _has_demand = heatup_duration.total_seconds() > 0
+                else:
+                    effective_lag = min(heatup_lag, self.HEATING_DEMAND_MAX_LAG)
+                    _has_demand = heatup_duration.total_seconds() > 0 and cooldown_duration <= effective_lag + self.HEATING_DEMAND_LEAD_MARGIN
+
+                if is_heating and not _has_demand:
+                    if Registry.getItem(self.heating_circuit_item_name_placeholder.format(room_id)).getLastStateChange() > self.now - timedelta(minutes=30):
+                        self.building_state.addDebugLog("Circuit", f"Avoid flapping to 'OFF'", room)
+                        _has_demand = is_heating
+
                 # *** SET NIGHT MODE ***
                 _is_night_mode_possible = False
                 if is_night_mode:
@@ -866,27 +873,16 @@ class Heating:
                     else:
                         _is_night_mode_possible = True
                 elif self.now.hour > 12:
-                    _is_night_mode_possible = min(cooldown_duration, self.NIGHT_MODE_COOLDOWN_LIMIT) >= time_until_night_start
+                    _is_night_mode_possible = (not _has_demand and min(cooldown_duration, self.NIGHT_MODE_COOLDOWN_LIMIT) >= time_until_night_start) or self.now.hour >= night_starts_at
                     #_is_night_mode_possible = self.now + min(cooldown_duration, self.NIGHT_MODE_COOLDOWN_LIMIT) >= night_start
-
-                # *** SET DEMAND ***
-                if is_heating:
-                    _has_demand = heatup_duration.total_seconds() > 0
-                else:
-                    _has_demand = heatup_duration.total_seconds() > 0 and cooldown_duration <= heatup_lag + self.HEATING_DEMAND_LEAD_MARGIN
-
-                if is_heating and not _has_demand:
-                    if Registry.getItem(self.heating_circuit_item_name_placeholder.format(room_id)).getLastStateChange() > self.now - timedelta(minutes=30):
-                        self.building_state.addDebugLog("Circuit", f"Avoid flapping to 'OFF'", room)
-                        _has_demand = is_heating
 
                 _is_early_mode = self.now.hour < night_ends_at
 
                 _state = 'H' if _has_demand and not is_night_mode else ('C' if cooldown_duration.total_seconds() > 0 else ' ')
                 _info = f"{' • ' if len(info_msgs) > 0 else ''}{", ".join(info_msgs)}"
-                room_state.setHeatingTargets(_has_demand, _is_early_mode, _is_night_mode_possible, f"{volume_temperature:0.1f} °C ({room_state.target_temperature:0.1f}) • {_state} ({int(round(room_state.saldo,0)):>5} W){cooldown_state_msg:<14}{heatup_state_msg}{_info}")
+                room_state.setHeatingTargets(_has_demand, _is_early_mode, _is_night_mode_possible, f"{volume_temperature:0.2f} °C ({room_state.target_temperature:0.1f}) • {_state} ({int(round(room_state.saldo,0)):>5} W){cooldown_state_msg:<14}{heatup_state_msg}{_info}")
             else:
-                room_state.setHeatingTargets(False, False, False, f"{volume_temperature:0.1f} °C")
+                room_state.setHeatingTargets(False, False, False, f"{volume_temperature:0.2f} °C")
 
     def calculate(self, is_night_mode):
         self.processRoomStates()
@@ -897,7 +893,7 @@ class Heating:
 
         # Persist House State
         self.building_state.last_runtime = self.now
-        json_data = BuildingState.dump(self.building_state)
+        json_data = self.building_state.dump()
         Registry.getItem(self.data_item_name).postUpdate(json_data)
 
 class HeatingLogHelper:
@@ -918,11 +914,12 @@ class HeatingLogHelper:
         debug_info = f"🌍 Az {sdi["azimut"]}° • El {sdi["elevation"]}{sdi["min_elevation"]}° ⛅ Clouds {outdoor_data.cloud_cover:0.1f} 🌞 Sun {sdi["effective_radiation"]}{lazy_radiation_msg} W/min{light_level_msg}{sdi["active"]}"
         logger.info(f"{prefix}: {debug_info}")
 
-        wall_energy = wall_radiation = ventilation_energy = leak_energy = window_energy = window_radiation = 0
+        wall_energy = wall_radiation = ventilation_energy = leak_energy = window_energy = window_radiation = device_energy = 0
         active_heating_radiation = possible_heating_radiation = 0
         for room_id, room, room_state in heating.getRoomStates():
-            room_state = room_state.clone()
-            heating.processRoomState(outdoor_data, heating_data, room, room_state, heating.building_state, slot != Slot.CURRENT)
+            if slot != Slot.CURRENT:
+                room_state = room_state.clone()
+                heating.processRoomState(outdoor_data, heating_data, room, room_state, heating.building_state, True)
 
             wall_energy += room_state.outer_wall_energy + (room_state.outer_floor_energy if room.has_ground_floor else 0)
             wall_radiation += room_state.outer_wall_radiation
@@ -930,6 +927,7 @@ class HeatingLogHelper:
             leak_energy += room_state.leak_energy
             window_energy += room_state.window_energy
             window_radiation += room_state.window_radiation
+            device_energy += room_state.device_energy
 
             if room_state.active_heating_radiation is not None:
                 active_heating_radiation += room_state.active_heating_radiation
@@ -937,9 +935,9 @@ class HeatingLogHelper:
             if room_state.possible_heating_radiation is not None:
                 possible_heating_radiation += room_state.possible_heating_radiation
 
-        logger.info(f"        : 💨 Wall {HeatingLogHelper.formatEnergy(wall_energy)} ({HeatingLogHelper.formatEnergy(wall_radiation)}☀) W/min • Air {HeatingLogHelper.formatEnergy(ventilation_energy)} W/min • Leak {HeatingLogHelper.formatEnergy(leak_energy)} W/min • Window {HeatingLogHelper.formatEnergy(window_energy)} ({HeatingLogHelper.formatEnergy(window_radiation)}☀) W/min")
+        logger.info(f"        : 💨 Wall {HeatingLogHelper.formatEnergy(wall_energy)} ({HeatingLogHelper.formatEnergy(wall_radiation)}☀) W/min • Air {HeatingLogHelper.formatEnergy(ventilation_energy)} W/min • Leak {HeatingLogHelper.formatEnergy(leak_energy)} W/min • Window {HeatingLogHelper.formatEnergy(window_energy)} ({HeatingLogHelper.formatEnergy(window_radiation)}☀) W/min • Devices {HeatingLogHelper.formatEnergy(device_energy)} W/min")
 
-        passive_saldo = wall_energy + wall_radiation + ventilation_energy + leak_energy + window_energy + window_radiation
+        passive_saldo = wall_energy + wall_radiation + ventilation_energy + leak_energy + window_energy + window_radiation + device_energy
 
         if slot == Slot.CURRENT and active_heating_radiation > 0:
             msg = f"{HeatingLogHelper.formatEnergy(active_heating_radiation)} W/min"

@@ -97,7 +97,7 @@ widgets:
       class:
         - oh-canvas-item-content
         - lengendModifier
-      onclick: "document.querySelector('.heatingStateOpener').click()"
+      custom-onclick: "document.querySelector('.heatingStateOpener').click()"
       stylesheet: |
         div,
         svg {

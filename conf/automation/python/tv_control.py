@@ -29,3 +29,4 @@ class LivingroomControl:
         else:
             Registry.getItem("pGF_Livingroom_SkyQ_Key_POWER").sendCommand(scope.OFF)
             Registry.getItem("pGF_Livingroom_Television_Key_POWER").sendCommand(scope.OFF)
+

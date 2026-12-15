@@ -47,4 +47,3 @@ class Supply:
           annual_last_year_item = "pGF_Utilityroom_Electricity_State_Annual_Supply_Last",
           annual_message_item   = "pGF_Utilityroom_Electricity_State_Annual_Supply_Msg"
         )
-

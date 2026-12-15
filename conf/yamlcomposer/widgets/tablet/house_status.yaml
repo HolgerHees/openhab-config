@@ -56,7 +56,7 @@ widgets:
       parameterGroups: []
     component: f7-card
     config:
-      onclick: "document.querySelector('.houseStateOpener').click()"
+      custom-onclick: "document.querySelector('.houseStateOpener').click()"
       contentStyle:
         height: 100%
         justify-content: flex-start

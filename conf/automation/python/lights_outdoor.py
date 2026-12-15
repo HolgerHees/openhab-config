@@ -135,6 +135,9 @@ class AutomaticIndividualSwitch:
         # must be a command to inform physical knx switch
         Registry.getItem("pOutdoor_Light_Automatic_Main_Switch").sendCommandIfDifferent(switch_state)
         
+#print(Registry.getItemState("pOutdoor_Carport_Light_Powered").toString() == "OFF")
+#print(Registry.getItemState("pOutdoor_Terrace_Light_Brightness").toString() == "0")
+
 @rule()
 class LightControl:
     def buildTriggers(self):
@@ -151,6 +154,16 @@ class LightControl:
             return
 
         item_name = input['event'].getItemName()
+
+        # temporary worarround for
+        #2026-12-13 22:45:04.329 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0 to 0.4 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
+        #2026-12-13 22:45:05.270 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0.4 to 0 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
+        #2026-12-14 11:27:08.950 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0 to 0.4 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
+        #2026-12-14 11:27:44.214 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0.4 to 0 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
+        #2026-12-14 17:45:08.439 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0 to 0.4 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
+        if input['event'].getType() == "ItemStateChangedEvent" or input['event'].getItemState().toString() == "0.4" or input['event'].getOldItemState().toString() == "0.4":
+            self.logger.info(f"SKIPPED FLAPPING DIMMER VALUE on item {item_name}, value: from {input['event'].getOldItemState().toString()} to {input['event'].getItemState().toString()}")
+            return
 
         timer = LightState.timerMappings.get(item_name)
         if timer is not None:

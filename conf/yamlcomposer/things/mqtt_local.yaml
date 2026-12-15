@@ -71,6 +71,21 @@ things:
           transformationPattern:
             - "REGEX:.*solarradiation=([0-9\\.]*).*"
 
+  mqtt:topic:mosquitto:mobile_sensor:
+    bridge: mqtt:broker:mosquitto
+    label: MQTT Mobile Sensor
+    channels:
+      temperature:
+        type: number
+        label: Temperatur
+        config:
+          stateTopic: mobile_sensor/temperature
+      humidity:
+        type: number
+        label: Temperatur
+        config:
+          stateTopic: mobile_sensor/humidity
+
   mqtt:topic:mosquitto:nuki:
     bridge: mqtt:broker:mosquitto
     label: MQTT Nuki Türschloss

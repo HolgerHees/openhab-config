@@ -65,7 +65,7 @@ widgets:
                         default:
                           - component: oh-clock
                             config:
-                              format: "dddd[,] D. MMM[,] HH:mm [Uhr]"
+                              timeFormat: "dddd[,] D. MMM[,] HH:mm [Uhr]"
                               class:
                                 - highlightModifier
                               style:
@@ -107,7 +107,7 @@ widgets:
                         default:
                           - component: oh-clock
                             config:
-                              format: "dddd[,] D. MMM[,] HH:mm [Uhr]"
+                              timeFormat: "dddd[,] D. MMM[,] HH:mm [Uhr]"
                               class:
                                 - highlightModifier
                               style:

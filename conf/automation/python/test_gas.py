@@ -35,3 +35,4 @@ diff = min(max(predicted, lower), upper) - predicted
 
 #diff = error - max(-OBSERVER_DEADBAND, min(OBSERVER_DEADBAND - 0.001, error))  # 0 within the dead band, otherwise the excess
 print(diff, predicted + diff)
+

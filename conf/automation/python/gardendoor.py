@@ -49,3 +49,4 @@ class OpenerControl:
             self.timer.start()
         else:
             Registry.getItem("pOutdoor_Streedside_Gardendoor_Opener_Powered").sendCommandIfDifferent(scope.OFF)
+

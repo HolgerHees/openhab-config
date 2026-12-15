@@ -28,3 +28,4 @@ class Main:
         msg = ", ".join(active)
 
         Registry.getItem("pOther_State_Message_Garden").postUpdateIfDifferent(msg)
+

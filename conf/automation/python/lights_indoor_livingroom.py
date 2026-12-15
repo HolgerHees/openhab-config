@@ -49,4 +49,3 @@ class HueColorIndividual:
         
         if (now - last).total_seconds() > 1:
             Registry.getItem("pGF_Livingroom_Light_Hue_Scene").postUpdate("")
-

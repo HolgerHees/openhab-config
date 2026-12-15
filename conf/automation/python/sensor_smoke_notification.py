@@ -18,3 +18,4 @@ class Main:
         NotificationHelper.sendNotification(NotificationHelper.PRIORITY_ALERT, "Alarm", "Rauchmelder")
 
         VoiceAssistentHelper.sendTTS("Es brennt", priority = NotificationHelper.PRIORITY_ALERT)
+

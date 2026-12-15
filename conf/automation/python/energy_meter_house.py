@@ -47,3 +47,4 @@ class ActivePower:
         headpump_electric = Registry.getItemState("pGF_Utilityroom_Electricity_State_Heatpump_Electric_ActivePower").doubleValue()
 
         Registry.getItem("pGF_Utilityroom_Electricity_State_House_ActivePower").postUpdate(total - comfoair - headpump_main - headpump_compressor - headpump_electric)
+

@@ -1,3 +1,5 @@
+import threading
+
 from openhab import rule, Registry
 from openhab.triggers import ItemCommandTrigger, ItemStateChangeTrigger, ThingStatusChangeTrigger, SystemStartlevelTrigger, GenericCronTrigger
 
@@ -16,6 +18,9 @@ MAX_AWAY_LEVEL = 3
 
 @rule()
 class ThingState:
+    def __init__(self):
+        self.timer = None
+
     def buildTriggers(self):
         self.thing_uid_map = {
             "tuya:tuyaDevice:humidifier_eg": "pGF_Livingroom_Humidifier_Online",
@@ -32,14 +37,39 @@ class ThingState:
         thing = Registry.getThing(thing_uid)
         status = thing.getStatus()
         info = thing.getStatusInfo().toString()
+
+        print("check", info, thing_uid)
+
+        #if thing_uid == "tuya:tuyaDevice:humidifier_og":
+        #self.logger.info(f"{thing_uid} {status} {info}")
+
         Registry.getItem(self.thing_uid_map[thing_uid]).postUpdateIfDifferent(scope.ON if status.toString() == "ONLINE" and "wait-for-device" not in info else scope.OFF)
+        self.timer = None
 
     def execute(self, module, input):
         if input['event'].getType() == "StartlevelEvent":
             for thing_uid in self.thing_uid_map.keys():
                 self.check(thing_uid)
         else:
-            self.check(str(input['event'].getThingUID()))
+            #thing = Registry.getThing(str(input['event'].getThingUID()))
+            #status = thing.getStatus()
+            #info = thing.getStatusInfo().toString()
+
+            if self.timer is not None:
+                #self.logger.info(f"RECHECK {str(input['event'].getThingUID())} {status} {info}")
+                self.timer.cancel()
+                self.timer = None
+            #else:
+            #    self.logger.info(f"CHECK {str(input['event'].getThingUID())} {status} {info}")
+
+            thing_uid = str(input['event'].getThingUID())
+            thing = Registry.getThing(thing_uid)
+            status = thing.getStatus()
+            info = thing.getStatusInfo().toString()
+            print("execute", info, thing_uid)
+
+            self.timer = threading.Timer(5, self.check, args=[str(input['event'].getThingUID())])
+            self.timer.start()
 
 @rule(
     triggers = [

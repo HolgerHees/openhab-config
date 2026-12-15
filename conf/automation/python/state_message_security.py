@@ -43,3 +43,4 @@ class Main:
             msg = "Alles geschlossen"
 
         Registry.getItem("pOther_State_Message_Security").postUpdateIfDifferent(msg)
+

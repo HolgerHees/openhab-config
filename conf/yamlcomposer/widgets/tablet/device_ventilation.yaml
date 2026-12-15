@@ -5,9 +5,9 @@ widgets:
     props:
       parameters:
         - context: item
-          default: pGF_Utilityroom_Ventilation_Auto_Mode
+          default: pGF_Utilityroom_Ventilation_Mode
           label: Auto Mode
-          name: item_auto_mode
+          name: item_mode
           required: false
           type: TEXT
         - context: item
@@ -74,7 +74,7 @@ widgets:
         height: 100%
         justify-content: flex-start
         padding: 0
-      onclick: "document.querySelector('.ventilationStateOpener').click()"
+      custom-onclick: "document.querySelector('.ventilationStateOpener').click()"
       stylesheet: |
         .card-content {
           width: 100%;
@@ -213,10 +213,7 @@ widgets:
               width: 100%
             class:
               - normalState
-            text: "=(items[props.item_auto_mode].state === 'ON' ? 'Automatik' : 'Manuell')"
-
-
-
+            text: "=(items[props.item_mode].state === '0' ? 'Manuell' : 'Automatik')"
 
         - component: Label
           config:

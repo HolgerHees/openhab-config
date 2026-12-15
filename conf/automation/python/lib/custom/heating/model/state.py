@@ -34,6 +34,8 @@ class OutdoorData:
 
 #@dataclass
 class RoomState:
+    PERSISTED_FIELDS = ("reference_temperature", "buffer_floor", "buffer_volume", "buffer_outer_wall", "buffer_inner_wall")
+
     def __init__(self, reference_temperature, buffer_floor, buffer_volume, buffer_outer_wall, buffer_inner_wall):
         self.reference_temperature = reference_temperature
 
@@ -69,6 +71,7 @@ class RoomState:
         self.window_energy = None
         self.leak_energy = None
         self.ventilation_energy = None
+        self.device_energy = None
 
         self.active_heating_volume = None
         self.active_heating_radiation = None
@@ -81,7 +84,11 @@ class RoomState:
         self.heating_target_info = None
 
         self.open_transitions = [None, None]
-        self.current_temperature = None # calculated
+        self.transition_contact_state_map = None # calculated
+        self.has_open_transition_contact = False # calculated
+
+        self.active_radiation_east_area = self.active_radiation_south_area = self.active_radiation_west_area = self.active_radiation_north_area = 0 # calculated
+        self.current_temperature = self.floor_temperature = self.wall_inner_temperature = self.wall_outer_temperature = None # calculated
 
     def clone(self):
         return copy.copy(self)
@@ -100,6 +107,10 @@ class RoomState:
         self.saldo_outer_wall = saldo_outer_wall
 
         self.saldo = self.saldo_volume + self.saldo_floor + self.saldo_inner_wall + self.saldo_outer_wall
+
+    def refreshTransitionContactStateMap(self, transition_contact_state_map, has_open_transition_contact):
+        self.transition_contact_state_map = transition_contact_state_map
+        self.has_open_transition_contact = has_open_transition_contact
 
     def refreshOpenTransitionsMap(self, open_transitions_map):
         open_duration_in_seconds = 0
@@ -157,6 +168,9 @@ class RoomState:
         self.outer_wall_energy = outer_wall_energy
         self.outer_wall_radiation = outer_wall_radiation
 
+    def setDeviceEnergyData(self, device_energy):
+        self.device_energy = device_energy
+
     def setActiveHeatingData(self, active_heating_volume, active_heating_radiation):
         self.active_heating_volume = active_heating_volume
         self.active_heating_radiation = active_heating_radiation
@@ -213,6 +227,13 @@ class RoomState:
 
     #def getInnerFlowTemperature(self, is_floor):
     #  return self.floor_temperature if is_floor else self.wall_inner_temperature
+
+    def toDict(self):
+        return {field: getattr(self, field) for field in self.PERSISTED_FIELDS}
+
+    @staticmethod
+    def fromDict(data):
+        return RoomState(*(data[field] for field in RoomState.PERSISTED_FIELDS))
 
 #@dataclass
 class BuildingState:
@@ -279,40 +300,12 @@ class BuildingState:
     #def getEnergySlot(self, slot):
     #    return self.passive_energy_slots[slot]
 
-    @staticmethod
-    def custom_encoder(o):
-        if isinstance(o, datetime):
-          return o.isoformat()
-        #d = o.__dict__.copy()
-        d = {'__type__': o.__class__.__name__}
-        if o.__class__.__name__ == "BuildingState":
-            d['last_runtime'] = o.last_runtime
-            d['room_states'] = o.room_states
-        elif o.__class__.__name__ == "RoomState":
-            d['reference_temperature'] = o.reference_temperature
-            d['buffer_floor'] = o.buffer_floor
-            d['buffer_volume'] = o.buffer_volume
-            d['buffer_outer_wall'] = o.buffer_outer_wall
-            d['buffer_inner_wall'] = o.buffer_inner_wall
-        return d
-
-    @staticmethod
-    def dump(building_state):
-        data = json.dumps(building_state, default=BuildingState.custom_encoder)
-        #print(data)
-        return data
-
-    @staticmethod
-    def custom_decoder(dct):
-        if '__type__' in dct:
-            class_name = dct.pop('__type__')
-            if class_name == "BuildingState":
-                return BuildingState(datetime.fromisoformat(dct["last_runtime"]), dct["room_states"])
-            if class_name == "RoomState":
-                return RoomState(dct["reference_temperature"], dct["buffer_floor"], dct["buffer_volume"], dct["buffer_outer_wall"], dct["buffer_inner_wall"])
-            raise Exception(f"Unknown type '{class_name}'")
-        return dct
+    def dump(self):
+        return json.dumps({"last_runtime": self.last_runtime.isoformat(),
+                           "room_states": {rid: rs.toDict() for rid, rs in self.room_states.items()}})
 
     @staticmethod
     def load(json_data):
-        return json.loads(json_data, object_hook=BuildingState.custom_decoder)
+        data = json.loads(json_data)
+        rooms = {rid: RoomState.fromDict(rs) for rid, rs in data["room_states"].items()}
+        return BuildingState(datetime.fromisoformat(data["last_runtime"]), rooms)

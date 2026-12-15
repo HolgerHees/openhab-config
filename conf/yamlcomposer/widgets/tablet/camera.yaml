@@ -50,5 +50,5 @@ widgets:
                   href: "/static/shared/widgets/camera.css"
               - component: oh-image
                 config:
-                  onload: "='mvCamera.build(event, \\'' + props.image_url + '\\', \\'' + props.video_url + '\\')'"
+                  custom-onload: "='mvCamera.build(element, \\'' + props.image_url + '\\', \\'' + props.video_url + '\\')'"
                   url: =props.image_url

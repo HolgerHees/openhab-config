@@ -17,7 +17,6 @@ import scope
 
 DELAYED_UPDATE_TIMEOUT = 3
 
-
 @rule(
     triggers = [
         GenericCronTrigger("0 0 0 * * ?")

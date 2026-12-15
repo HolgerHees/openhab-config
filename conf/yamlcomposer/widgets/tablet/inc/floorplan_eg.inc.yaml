@@ -406,7 +406,7 @@ slots:
                 - "=items['gGF_Kitchen_Lights'].state === 'ON' ? 'lightActive' : ''"
               height: 214px
               id: room_eg_kitchen
-              onclick: document.getElementById('room_eg_kitchen_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_kitchen_analyzer').click()
               width: 239px
               x: 280px
               y: 99px
@@ -427,7 +427,7 @@ slots:
                 - "=items['gGF_Livingroom_Lights'].state === 'ON' ? 'lightActive' : ''"
               d: M519 32 L732 32 L732 100 L969 100 L969 454 L519 454 Z
               id: room_eg_livingroom
-              onclick: document.getElementById('room_eg_livingroom_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_livingroom_analyzer').click()
           - component: rect
             config:
               class:
@@ -456,7 +456,7 @@ slots:
                 - "=items['pGF_Boxroom_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 91px
               id: room_eg_boxroom
-              onclick: document.getElementById('room_eg_boxroom_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_boxroom_analyzer').click()
               width: 216px
               x: 280px
               y: 337px
@@ -466,7 +466,7 @@ slots:
                 - "=items['pGF_Utilityroom_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 152px
               id: room_eg_utilityroom
-              onclick: document.getElementById('room_eg_utilityroom_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_utilityroom_analyzer').click()
               width: 216px
               x: 280px
               y: 442px
@@ -476,7 +476,7 @@ slots:
                 - "=items['gGF_Guesttoilet_Lights'].state === 'ON' ? 'lightActive' : ''"
               height: 94px
               id: room_eg_guesttoilet
-              onclick: document.getElementById('room_eg_guesttoilet_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_guesttoilet_analyzer').click()
               width: 216px
               x: 280px
               y: 611px
@@ -497,7 +497,7 @@ slots:
                 - "=items['gGF_Corridor_Lights'].state === 'ON' ? 'lightActive' : ''"
               height: 229px
               id: room_eg_corridor
-              onclick: document.getElementById('room_eg_corridor_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_corridor_analyzer').click()
               width: 211px
               x: 520px
               y: 475px
@@ -507,8 +507,8 @@ slots:
                 - "=items['pGF_Corridor_Openingcontact_Door_State'].state === 'OPEN' ? 'contactOpen' : ''"
               height: 15px
               id: window_eg_corridor
-              width: 45px
-              x: 372px
+              width: 125px
+              x: 545px
               y: 714px
           - component: rect
             config:
@@ -516,7 +516,7 @@ slots:
                 - "=items['pGF_Workroom_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 229px
               id: room_eg_workroom
-              onclick: document.getElementById('room_eg_workroom_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_workroom_analyzer').click()
               width: 217px
               x: 753px
               y: 475px
@@ -537,7 +537,7 @@ slots:
                 - "=items['pGF_Garage_Light_Ceiling_Powered'].state === 'ON' ? 'lightActive' : ''"
               height: 509px
               id: room_eg_garage
-              onclick: document.getElementById('room_eg_garage_analyzer').click()
+              custom-onclick: document.getElementById('room_eg_garage_analyzer').click()
               width: 225px
               x: 20px
               y: 207px

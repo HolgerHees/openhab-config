@@ -47,3 +47,4 @@ class LockDetail:
         #    Registry.getItem("pGF_Corridor_Lock_Action").postUpdateIfDifferent(2)
         #elif state in [0,2,3,5,6,7]: # aufgeschlossen
         #    Registry.getItem("pGF_Corridor_Lock_Action").postUpdateIfDifferent(1)
+

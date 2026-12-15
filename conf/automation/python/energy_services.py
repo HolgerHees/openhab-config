@@ -26,8 +26,6 @@ solar_map = {
     SunRadiation.DIRECTION_WEST: { "power": 4.45, "azimut": 270.0, "elevation": 45.0, "coefficient": 0.29 }
 }
 
-
-
 # https://www-solisinverters-com.translate.goog/global/documentation/Influence_of_Azimuth_and_Tilt_on_Yield_of_PV_System_11281117.html?_x_tr_sl=en&_x_tr_tl=de&_x_tr_hl=de&_x_tr_pto=rq
 azimut_diff_reduction_map = {
      0: 0.0,
@@ -233,6 +231,98 @@ class ExpectedSolar:
         end = start + timedelta(days=self.TIMESPAN)
 
         self.calculateDumpedValues(True, logger, start, end)
+
+@rule(
+    triggers = [
+      GenericCronTrigger("0 0 * * * ?")
+#      GenericCronTrigger("*/15 * * * * ?")
+    ]
+)
+class CustomerPrices:
+    def __init__(self):
+        last_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
+        if last_price:
+            self.last_date = last_price.getTimestamp()
+        self.fetch(logger)
+
+    def fetchData(self, now, logger):
+        logger.info("Epexspot price fetching started")
+
+        query = "mutation MyMutation { obtainKrakenToken(input: {email: \"" + customConfigs["octupus_api"]["username"] + "\", password: \"" + customConfigs["octupus_api"]["password"] + "\"}) { token } }"
+        payload = { "query": query, "operationName": "MyMutation" }
+        response = HTTP.sendHttpPostRequest(customConfigs["octupus_api"]["url"], "application/json", json.dumps(payload), {}, 10000)
+        data = json.loads(response)
+        token = data["data"]["obtainKrakenToken"]["token"]
+
+        query = """
+        query getDayAheadPrices($accountNumber: String!) {
+            account(accountNumber: $accountNumber) {
+                properties {
+                    electricityMalos {
+                        agreements {
+                            unitRateForecast {
+                                validFrom
+                                validTo
+                                unitRateInformation {
+                                    ... on TimeOfUseProductUnitRateInformation {
+                                        rates {
+                                            netUnitRateCentsPerKwh
+                                            latestGrossUnitRateCentsPerKwh
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        """
+
+        payload = {
+            "query": query,
+            "operationName": "getDayAheadPrices",
+            "variables": {
+                "accountNumber": customConfigs["octupus_api"]["account_number"],
+                "from": "2026-01-001T00:00:00+00:00"
+            }
+        }
+
+        content = json.dumps(payload)
+        response = HTTP.sendHttpPostRequest(customConfigs["octupus_api"]["url"], "application/json", content, {"Authorization": token}, 10000)
+        data = json.loads(response)
+
+        timeslots = []
+        for slot in data["data"]["account"]["properties"][0]["electricityMalos"][0]["agreements"][0]["unitRateForecast"]:
+            validFrom = datetime.strptime(slot["validFrom"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
+            validTo = datetime.strptime(slot["validTo"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
+
+            timeslots.append(validFrom)
+
+            price = round(float(slot["unitRateInformation"]["rates"][0]["latestGrossUnitRateCentsPerKwh"]) / 100, 7)
+
+            Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persist(validFrom.astimezone(), price)
+        #print(data)
+
+        logger.info("Customer prices updated. COUNT: {}".format(len(timeslots)))
+
+        self.last_date = timeslots[-1]
+
+    def fetch(self, logger):
+        now = datetime.now().astimezone()
+        max_date = now + timedelta(days=1)
+
+        # skip if
+        # 1. last_date == tomorrow => we already have all data
+        # 2. last_date == today and current < 2pm
+        if self.last_date is not None and ( self.last_date.day == max_date.day or ( self.last_date.day == now.day and now.hour < 14 ) ):
+            logger.info("Customer price fetching skipped")
+            return
+
+        threading.Thread(target=self.fetchData, args=(now, logger,)).start()
+
+    def execute(self, module, input):
+        self.fetch(self.logger)
 
 @rule(
     triggers = [

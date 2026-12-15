@@ -115,6 +115,9 @@ Switch                     pGF_Outdoor_Car_Charge_Control                       
 
 Group  pGF_Utilityroom_Electricity_State                                   "Stromstatus"             <selfinfo> (lGF_Utilityroom) ["Sensor"]
 
+Number:Currency pGF_Utilityroom_Electricity_State_Total_Demand_Cost        "Gesamtkosten Bezug [%.2f €]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
+Number:Currency pGF_Utilityroom_Electricity_State_Daily_Demand_Cost        "Tageskosten Bezug [%.2f €]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+
 Number:Energy pGF_Utilityroom_Electricity_State_Total_Demand               "Zählerstand Bezug [%.1f KWh]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
 Number:Energy pGF_Utilityroom_Electricity_State_Daily_Demand               "Tagesbezug [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
 Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Current      "Jahresbezug [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
@@ -206,8 +209,9 @@ String pGF_Utilityroom_Electricity_State_Message                           "Stat
 
 Number:Energy pGF_Utilityroom_Electricity_Storage_Solar_Soc                "Ladestand Solar [%.2f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
 Number:Energy pGF_Utilityroom_Electricity_Storage_Grid_Soc                 "Ladestand Grid [%.2f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number pGF_Utilityroom_Electricity_Storage_Price                           "Gridpreis [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number pGF_Utilityroom_Electricity_Stock_Price                             "Börsenpreis [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
+Number:EnergyPrice pGF_Utilityroom_Electricity_Storage_Price               "Gridpreis (Storage) [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:EnergyPrice pGF_Utilityroom_Electricity_Stock_Price                 "Börsenpreis [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
+Number:EnergyPrice pGF_Utilityroom_Electricity_Customer_Price              "Endkundenpreis [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
 
 String pGF_Utilityroom_Electricity_Cached_Inverter_Energy_State            "Status [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
 

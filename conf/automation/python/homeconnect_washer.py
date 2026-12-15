@@ -51,3 +51,4 @@ class Notification:
 class DrumCleanNotification:
     def execute(self, module, input):
         NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Waschmachine", "Trommelreinigung nötig" )
+

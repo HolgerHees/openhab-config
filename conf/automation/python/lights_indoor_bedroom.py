@@ -37,3 +37,4 @@ class RightControl:
             Registry.getItem("pFF_Bedroom_Light_Hue_Right_Color").sendCommand(0)
         else:
             Registry.getItem("pFF_Bedroom_Light_Hue_Right_Color").sendCommand(100)
+
