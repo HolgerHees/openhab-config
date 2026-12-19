@@ -364,7 +364,7 @@ slots:
           - component: svg
             config:
               class:
-                - "=items['pOutdoor_Streedside_Frontdoor_Light_Powered'].state === 'ON' ? 'lightActive' : (items['pOutdoor_Streedside_Frontdoor_Automatic_Switch'].state === 'ON' ? 'lightAuto' : 'lightDisabled')"
+                - "=items['pOutdoor_Streetside_Frontdoor_Light_Powered'].state === 'ON' ? 'lightActive' : (items['pOutdoor_Streetside_Frontdoor_Automatic_Switch'].state === 'ON' ? 'lightAuto' : 'lightDisabled')"
               height: 64px
               id: light_terrace2
               width: 64px
@@ -378,7 +378,7 @@ slots:
           - component: svg
             config:
               class:
-                - "=items['pOutdoor_Streedside_Garage_Light_Powered'].state === 'ON' ? 'lightActive' : (items['pOutdoor_Streedside_Garage_Automatic_Switch'].state === 'ON' ? 'lightAuto' : 'lightDisabled')"
+                - "=items['pOutdoor_Streetside_Garage_Light_Powered'].state === 'ON' ? 'lightActive' : (items['pOutdoor_Streetside_Garage_Automatic_Switch'].state === 'ON' ? 'lightAuto' : 'lightDisabled')"
               height: 64px
               id: light_terrace2
               width: 64px
@@ -544,7 +544,7 @@ slots:
           - component: rect
             config:
               class:
-                - "=items['pGF_Garage_Openingcontact_Door_Streedside_State'].state === 'OPEN' ? 'contactOpen' : ''"
+                - "=items['pGF_Garage_Openingcontact_Door_Streetside_State'].state === 'OPEN' ? 'contactOpen' : ''"
               height: 15px
               id: window_eg_garage_1
               width: 68px

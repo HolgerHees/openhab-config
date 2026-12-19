@@ -51,7 +51,7 @@ class StateMessageAuto:
 
         active3 = []
         active3.append(self.format("pOther_Manual_State_Auto_Christmas","w"))
-        active3.append(self.format("pOther_Manual_State_Auto_Attic_Light","d", Registry.getItemState("pOther_Manual_State_Auto_Attic_Light").intValue() != 1))
+        active3.append(self.format("pOther_Manual_State_Auto_Attic_Light","d", Registry.getItemState("pOther_Manual_State_Auto_Attic_Light").intValue() > 0))
 
         msg = "{},{},{}".format( ",".join(active1), ",".join(active2), ",".join(active3) )
 

@@ -31,7 +31,7 @@ class MeterConsumption:
 
 @rule(
     triggers = [
-       GenericCronTrigger("*/15 * * * * ?"),
+       GenericCronTrigger("0 */5 * * * ?"),
        ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Comfoair_ActivePower")
     ]
 )

@@ -28,8 +28,8 @@ import scope
 class ScenesCommon_pOther_Scene5:
     def execute(self, module, input):
         #Registry.getItem("pOutdoor_Carport_Automatic_Switch").sendCommand(scope.OFF)
-        #Registry.getItem("pOutdoor_Streedside_Frontdoor_Automatic_Switch").sendCommand(scope.OFF)
-        #Registry.getItem("pOutdoor_Streedside_Garage_Automatic_Switch").sendCommand(scope.OFF)
+        #Registry.getItem("pOutdoor_Streetside_Frontdoor_Automatic_Switch").sendCommand(scope.OFF)
+        #Registry.getItem("pOutdoor_Streetside_Garage_Automatic_Switch").sendCommand(scope.OFF)
         #Registry.getItem("pOutdoor_Garden_Garage_Automatic_Switch").sendCommand(scope.ON)
         #Registry.getItem("pOutdoor_Toolshed_Right_Automatic_Switch").sendCommand(scope.OFF)
 

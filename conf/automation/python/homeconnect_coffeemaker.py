@@ -1,5 +1,6 @@
 from openhab import rule, Registry
 from openhab.triggers import ItemStateChangeTrigger
+from openhab.actions import Transformation
 
 from shared.notification import NotificationHelper
 from shared.user import UserHelper
@@ -19,12 +20,12 @@ class Message:
         power_state = Registry.getItemState("pGF_Kitchen_Coffeemaker_Power_State")
         if power_state == scope.ON:
             mode = Registry.getItemState("pGF_Kitchen_Coffeemaker_Operation_State").toString()
-            msg = "{}".format(mode)
+            msg = Transformation.transform("MAP", "homeconnect_operation.map", mode)
             
             if mode != "Inactive":
                 runtime = Registry.getItemState("pGF_Kitchen_Coffeemaker_Program_Progress_State")
-                if runtime != scope.NULL and runtime != scope.UNDEF and runtime.intValue() > 0:
-                    msg = "{}, {} %".format(msg,runtime)
+                if not isinstance(runtime, scope.UnDefType) and runtime.intValue() > 0:
+                    msg = "{}, {}".format(msg,runtime)
         else:
             msg = "Aus"
             

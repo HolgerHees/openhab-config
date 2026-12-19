@@ -41,10 +41,8 @@ heating = Heating(
 
     heating_hk_item_name_placeholder = "p{}_Heating_HK",
     heating_circuit_item_name_placeholder = "p{}_Heating_Circuit",
-#    heating_buffer_item_name_placeholder = "p{}_Heating_Charged",
     heating_demand_item_name_placeholder = "p{}_Heating_Demand",
-    heating_unexplained_power_item_name_placeholder = "p{}_Heating_Unexplained_Power",
-    heating_injected_power_item_name_placeholder = "p{}_Heating_Injected_Power"
+    heating_injected_energy_item_name_placeholder = "p{}_Heating_Injected_Energy"
 )
 
 @rule(
@@ -223,10 +221,10 @@ class MainControl:
         now = datetime.now().astimezone()
 
         hk_night_mode = Registry.getItemState("pGF_Utilityroom_Heatpump_HK_Night_Mode").intValue()
-        measured_radiation_short_term = WeatherHelper.getSolarPowerStableItemState(10).doubleValue()
-        measured_radiation_long_term = WeatherHelper.getSolarPowerStableItemState(30).doubleValue()
-        measured_light_level_short_term = WeatherHelper.getLightLevelStableItemState(30).doubleValue()
-        measured_light_level_long_term = WeatherHelper.getLightLevelStableItemState(60).doubleValue()
+        measured_radiation_short_term = WeatherHelper.getSolarPowerStableItemState(600).doubleValue()
+        measured_radiation_long_term = WeatherHelper.getSolarPowerStableItemState(1800).doubleValue()
+        measured_light_level_short_term = WeatherHelper.getLightLevelStableItemState(600).doubleValue()
+        measured_light_level_long_term = WeatherHelper.getLightLevelStableItemState(3600).doubleValue()
 
         heating.refreshHeatingInterval(now, WeatherHelper.getTemperatureItemName(), measured_radiation_short_term)
 

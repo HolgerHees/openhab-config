@@ -3,5 +3,5 @@ Strategies {
 }
 
 Items {
-	gPersistance_Chart* : strategy = everyChange, everyHour
+	gPersistence_Chart* : strategy = everyChange, everyHour
 }

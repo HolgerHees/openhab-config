@@ -28,25 +28,25 @@ things:
 
   hue:device:default:lamp5:
     bridge: hue:bridge-api2:default
-    label: Licht Schlafzimmer Nachtischlampe links
+    label: Licht Schlafzimmer Nachttischlampe links
     config:
       resourceId: ${ENV.CUSTOM_HUE_LIGHT_BEDSIDE_LEFT}
 
   hue:device:default:lamp6:
     bridge: hue:bridge-api2:default
-    label: Licht Schlafzimmer Nachtischlampe rechts
+    label: Licht Schlafzimmer Nachttischlampe rechts
     config:
       resourceId: ${ENV.CUSTOM_HUE_LIGHT_BEDSIDE_RIGHT}
 
   hue:device:default:lamp7:
     bridge: hue:bridge-api2:default
-    label: Licht Terasse rechts
+    label: Licht Terrasse rechts
     config:
       resourceId: ${ENV.CUSTOM_HUE_LIGHT_TERASSE_RIGHT}
 
   hue:device:default:lamp8:
     bridge: hue:bridge-api2:default
-    label: Licht Terasse links
+    label: Licht Terrasse links
     config:
       resourceId: ${ENV.CUSTOM_HUE_LIGHT_TERASSE_LEFT}
 
@@ -130,6 +130,6 @@ things:
 
   hue:room:default:terrace:
     bridge: hue:bridge-api2:default
-    label: HUE Gruppe Terasse
+    label: HUE Gruppe Terrasse
     config:
       resourceId: ${ENV.CUSTOM_HUE_GROUP_TERRACE}

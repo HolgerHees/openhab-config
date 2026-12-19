@@ -840,7 +840,7 @@ sitemap haus label="Main Menu"
                         Group item=pOutdoor_WeatherStation_Solar_Power {
                             Frame label="Details" {
                                 Text item=pOutdoor_WeatherStation_Solar_Power label="Sonnenkraft akt. [%.1f Watt/m²]"
-                                Text item=pOutdoor_Astro_Total_Radiation label="Sonnenkraft max [%.1f Watt/m²]"
+                                Text item=pOther_Astro_Total_Radiation label="Sonnenkraft max [%.1f Watt/m²]"
                             }
                             Frame label="Auswertung" {
                                 Selection item=Chart_From mappings=[HOUR="Stunde", DAY="Tag", WEEK="Woche", MONTH="Monat", YEAR="Jahr", 5YEARS="5 Jahre"]
@@ -902,34 +902,34 @@ sitemap haus label="Main Menu"
 				Text label="Sonnenauf & Untergang" icon="selfsun" {
                     Frame label="Tageszeiten"
                     {
-                        Text item=pOutdoor_Astro_Dawn_Time
-                        Text item=pOutdoor_Astro_Sunrise_Time
-                        Text item=pOutdoor_Astro_Sunset_Time
-                        Text item=pOutdoor_Astro_Dusk_Time
+                        Text item=pOther_Astro_Dawn_Time
+                        Text item=pOther_Astro_Sunrise_Time
+                        Text item=pOther_Astro_Sunset_Time
+                        Text item=pOther_Astro_Dusk_Time
                     }
                     Frame label="Sonnenstand"
                     {
-                        Text item=pOutdoor_Astro_Sun_Azimuth
-                        Text item=pOutdoor_Astro_Sun_Elevation
-                        Text item=pOutdoor_Astro_Total_Radiation
-                        Text item=pOutdoor_Astro_Diffuse_Radiation
-                        Text item=pOutdoor_Astro_Direct_Radiation
+                        Text item=pOther_Astro_Sun_Azimuth
+                        Text item=pOther_Astro_Sun_Elevation
+                        Text item=pOther_Astro_Total_Radiation
+                        Text item=pOther_Astro_Diffuse_Radiation
+                        Text item=pOther_Astro_Direct_Radiation
                     }
                     Frame label="Details"
                     {
-                        Text item=pOutdoor_Astro_Zodiac_Name
-                        Text item=pOutdoor_Astro_Season
-                        Text item=pOutdoor_Astro_MoonPhase
-                        Text item=pOutdoor_Astro_FullMoon
-                        Text item=pOutdoor_Astro_NewMoon
-                        Text item=pOutdoor_Astro_Eclipse_Time
+                        Text item=pOther_Astro_Zodiac_Name
+                        Text item=pOther_Astro_Season
+                        Text item=pOther_Astro_MoonPhase
+                        Text item=pOther_Astro_FullMoon
+                        Text item=pOther_Astro_NewMoon
+                        Text item=pOther_Astro_Eclipse_Time
                     }
                     Frame label="Begin & Ende"
                     {
-                        Text item=pOutdoor_Astro_Spring_Time
-                        Text item=pOutdoor_Astro_Summer_Time
-                        Text item=pOutdoor_Astro_Autumn_Time
-                        Text item=pOutdoor_Astro_Winter_Time
+                        Text item=pOther_Astro_Spring_Time
+                        Text item=pOther_Astro_Summer_Time
+                        Text item=pOther_Astro_Autumn_Time
+                        Text item=pOther_Astro_Winter_Time
                     }
 				}
             }
@@ -954,7 +954,7 @@ sitemap haus label="Main Menu"
                             Text item=pGF_Utilityroom_Ventilation_Error_4
                             Text item=pGF_Utilityroom_Ventilation_Error_5
                         }
-                        Text item=pGF_Utilityroom_Ventilation_Clime_Headpump_Status
+                        Text item=pGF_Utilityroom_Ventilation_Clime_Heatpump_Status
                     }
                     Frame label="Details" {
                         Text item=pGF_Utilityroom_Ventilation_Outdoor_Temperature_Message
@@ -995,7 +995,7 @@ sitemap haus label="Main Menu"
                         Switch item=pGF_Utilityroom_Heatpump_HK2_Betriebsart label="Betriebsart" mappings=[1="Komfort",3="Absenkbetrieb"]  visibility=[pGF_Utilityroom_Heatpump_Mode==0]
                         Text item=pGF_Utilityroom_Heatpump_HK2_Betriebsart visibility=[pGF_Utilityroom_Heatpump_Mode==1]
 
-                        Text item=pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige
+                        Text item=pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige
                         Text item=pGF_Utilityroom_Heatpump_S_Fehlerfrei valuecolor=[==1="#6bc305",!=1="#d72a2a"] {
                             Text item=pGF_Utilityroom_Heatpump_S_Fehler
                             Text item=pGF_Utilityroom_Heatpump_S_Warnung

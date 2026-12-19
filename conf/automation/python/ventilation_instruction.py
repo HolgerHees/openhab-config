@@ -48,7 +48,7 @@ class Notification:
         return isOpen
       
     def getOpenRequest(self,gardenTemp, gardenTempMax, direction, refTempItemName, lastState):
-        refTemp = round(ToolboxHelper.getStableState(refTempItemName, 15).doubleValue(), 1)
+        refTemp = round(ToolboxHelper.getStableState(refTempItemName, 900).doubleValue(), 1)
         
         if self.debug:
             self.logger.info("ROOM - {}: {}".format(refTempItemName,refTemp))
@@ -73,11 +73,13 @@ class Notification:
             return True
         else:
             return False
-          
-    def process(self,recipients, flags):
+
+    def process(self, with_recipients, flags):
+        recipients = UserHelper.getPresentUser() if with_recipients else None
+
         now = datetime.now().astimezone()
         gardenTemp0 = ToolboxHelper.getStableState("pOutdoor_WeatherStation_Temperature", 900).doubleValue()
-        gardenTemp0Max = ToolboxHelper.getMaximumSince("pOutdoor_WeatherStation_Temperature", 900).doubleValue()
+        gardenTemp0Max = ToolboxHelper.getMaximumSince("pOutdoor_WeatherStation_Temperature", now - timedelta(seconds=900)).doubleValue()
         gardenTemp15  = ToolboxHelper.getStableState("pOutdoor_WeatherStation_Temperature", 1800, now - timedelta(minutes=15)).doubleValue()
         gardenTemp45  = ToolboxHelper.getStableState("pOutdoor_WeatherStation_Temperature", 1800, now - timedelta(minutes=45)).doubleValue()
 
@@ -182,7 +184,7 @@ class Notification:
                 self.timer = None
 
             # delayed notification to give all devices the chance to be detected as present
-            self.timer = threading.Timer(300, self.process, args = [ UserHelper.getPresentUser(), flags ]) # 5 min
+            self.timer = threading.Timer(300, self.process, args = [ True, flags ]) # 5 min
             self.timer.start()
         else:
             # we are away
@@ -191,6 +193,4 @@ class Notification:
               
             if self.timer is None:
                 # recipients will be selected only if there are state changes
-                recipients = None
-
-                self.process(recipients, flags)
+                self.process(False, flags)

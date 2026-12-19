@@ -12,9 +12,9 @@ import scope
 
      # Water usage,  Runtime usage,   Item [2]
 circuits = [
-    { "usage": 1.0,  "duration": 1.0, "sensor": "Outdoor_Plant_Sensor_Lawn_Streedside", "item": 'pOutdoor_Streetside_Lawn_Watering',    "name": "Rasen vorne" },
+    { "usage": 1.0,  "duration": 1.0, "sensor": "Outdoor_Plant_Sensor_Lawn_Streetside", "item": 'pOutdoor_Streetside_Lawn_Watering',    "name": "Rasen vorne" },
     { "usage": 0.33, "duration": 0.5, "sensor": "Outdoor_Plant_Sensor_Hedge_Street",    "item": 'pOutdoor_Streetside_Beds_Watering',    "name": "Beete vorne" },
-    { "usage": 0.33, "duration": 0.5, "sensor": "Outdoor_Plant_Sensor_Terrace",         "item": 'pOutdoor_Terrace_Watering',            "name": "Terassenbeete" },
+    { "usage": 0.33, "duration": 0.5, "sensor": "Outdoor_Plant_Sensor_Terrace",         "item": 'pOutdoor_Terrace_Watering',            "name": "Terrassenbeete" },
     { "usage": 0.33, "duration": 0.5, "sensor": "Outdoor_Plant_Sensor_Blackberries",    "item": 'pOutdoor_Garden_Back_Watering',        "name": "Brombeeren" },
 #    { "usage": 0.33, "duration": 0.5, "sensor": "Outdoor_Plant_Sensor_Bed_Back_Right",    "item": 'pOutdoor_Garden_Back_Watering',        "name": "Blumenwiese hinten rechts" },
     { "usage": 1.0,  "duration": 1.0, "sensor": "Outdoor_Plant_Sensor_Lawn_Back_Left",  "item": 'pOutdoor_Garden_Right_Watering',       "name": "Rasen hinten rechts" },
@@ -55,14 +55,13 @@ def calculateStack():
             stack.append(step)
             step_pos = len(stack) - 1
         else:
-            step["usage"] += group["usage"]
-
             if duration > step["duration"]:
                 stack.insert(step_pos + 1, {"usage": group["usage"], "duration": duration - step["duration"], "items": [group["item"]], "started": None, "finished": None})
             elif duration < step["duration"]:
                 stack.insert(step_pos + 1, {"usage": step["usage"], "duration": step["duration"] - duration, "items": step["items"][:], "started": None, "finished": None})
                 step["duration"] = duration
 
+            step["usage"] += group["usage"]
             step["items"].append(group["item"])
 
     return stack
@@ -134,7 +133,7 @@ class Control():
             active_items = []
             for i in range(len(circuits)):
                 group = circuits[i]
-                if Registry.getItemState(group["item"] + "_Powered") == scope.ON:
+                if Registry.getItemState(group["item"] + "_Powered") == scope.ON and Registry.getItemState(group["item"] + "_Auto") == scope.ON:
                     active_items.append(group["item"])
 
             # restore circuites states
@@ -174,22 +173,23 @@ class Control():
         # show active step msg and continue
         else:
             names = []
-            for i in range(len(circuits)):
-                group = circuits[i]
-                if group["item"] in active_step["items"]:
-                    if DEBUG:
-                        self.logger.info("ON {}".format(group["item"]))
-                    else:
-                        Registry.getItem(group["item"] + "_Powered").sendCommandIfDifferent(scope.ON)
-                    names.append(group["name"])
+            for group in circuits:
+                item = group["item"]
+                # Auto aus = keine automatischen Veränderungen, weder an noch aus
+                if Registry.getItemState(item + "_Auto") != scope.ON:
+                    continue
 
-            for i in range(len(circuits)):
-                group = circuits[i]
-                if group["item"] not in active_step["items"]:
+                if item in active_step["items"]:
+                    names.append(group["name"])
                     if DEBUG:
-                        self.logger.info("OFF {}".format(group["item"]))
+                        self.logger.info("ON {}".format(item))
                     else:
-                        Registry.getItem(group["item"] + "_Powered").sendCommandIfDifferent(scope.OFF)
+                        Registry.getItem(item + "_Powered").sendCommandIfDifferent(scope.ON)
+                else:
+                    if DEBUG:
+                        self.logger.info("OFF {}".format(item))
+                    else:
+                        Registry.getItem(item + "_Powered").sendCommandIfDifferent(scope.OFF)
 
             remaining_runtime = int( math.floor( active_step["duration"] - active_runtime ) )
 
@@ -212,7 +212,15 @@ class Control():
             self.progress_timer.start()
 
     def initProgram(self, input = None):
-        active_program = input['command'].intValue() if input is not None and input['event'].getItemName() == "pOutdoor_Watering_Logic_Program_Start" else Registry.getItemState("pOutdoor_Watering_Logic_Program_Start").intValue()
+        if input is not None and input['event'].getItemName() == "pOutdoor_Watering_Logic_Program_Start":
+            active_program = input['command'].intValue()
+        else:
+            program_state = Registry.getItemState("pOutdoor_Watering_Logic_Program_Start")
+            if isinstance(program_state, scope.UnDefType):
+                Registry.getItem("pOutdoor_Watering_Logic_Program_State").postUpdate("läuft nicht")
+                return
+            active_program = program_state.intValue()
+
         if active_program == WateringHelper.STATE_CONTROL_OFF:
             for i in range(len(circuits)):
                 group = circuits[i]
@@ -228,9 +236,13 @@ class Control():
 
         now = datetime.now().astimezone()
         if active_program == WateringHelper.STATE_CONTROL_START_MORNING:
-            next_start = now.replace(hour=8,minute=0,second=0)
+            next_start = now.replace(hour=8, minute=0, second=0, microsecond=0)
         elif active_program == WateringHelper.STATE_CONTROL_START_EVENING:
-            next_start = now.replace(hour=22,minute=0,second=0)
+            next_start = now.replace(hour=22, minute=0, second=0, microsecond=0)
+        else:
+            self.logger.error("Unknown watering program {}".format(active_program))
+            Registry.getItem("pOutdoor_Watering_Logic_Program_State").postUpdate("Unbekanntes Programm")
+            return
 
         next_start = next_start - timedelta(minutes=total_duration)
 

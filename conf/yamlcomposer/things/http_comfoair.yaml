@@ -50,7 +50,7 @@ things:
           mode: READONLY
       heatpumpPower:
         type: number
-        label: Headpump Power
+        label: Heatpump Power
         config:
           stateTransformation: "JSONPATH($..data[0])"
           stateExtension: /device/${ENV.CUSTOM_COMFO_CLIME_UID}/telemetry/4198
@@ -72,7 +72,7 @@ things:
       #    mode: READONLY
       exhaustAirFlow:
         type: number
-        label: Abfluft Volumenstrom
+        label: Abluft Volumenstrom
         config:
           stateTransformation: "JSONPATH($..exhaustAirFlow)"
           stateExtension: /system/${ENV.CUSTOM_COMFO_CLIME_UID}/dashboard

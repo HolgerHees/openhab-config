@@ -17,19 +17,17 @@ import scope
 class Message:
     def execute(self, module, input):
         operation = Registry.getItemState("pGF_Kitchen_Dishwasher_OperationState")
-        if operation != scope.NULL and operation != scope.UNDEF:
-            mode = Transformation.transform("MAP", "homeconnect_operation.map", operation.toString() )
-            msg = "{}".format(mode)
+        if isinstance(operation, scope.UnDefType):
+            return
 
-            runtime = Registry.getItemState("pGF_Kitchen_Dishwasher_RemainingProgramTimeState")
+        mode = Transformation.transform("MAP", "homeconnect_operation.map", operation.toString() )
+        msg = "{}".format(mode)
 
-            #self.logger.info("{}".format(runtime))
+        runtime = Registry.getItemState("pGF_Kitchen_Dishwasher_RemainingProgramTimeState")
+        if not isinstance(runtime, scope.UnDefType) and runtime.intValue() > 0 and operation.toString() in ['Pause','DelayedStart','Run']:
+            msg = "{}, {} min.".format(msg, round(runtime.intValue() / 60))
 
-            if runtime != scope.NULL and runtime != scope.UNDEF and runtime.intValue() > 0 and operation.toString() in ['Paused','Delayed','Run']:
-                runtime = Transformation.transform("PY", "homeconnect_runtime.py", "{}".format(runtime.intValue()) )
-                msg = "{}, {}".format(msg,runtime)
-
-            Registry.getItem("pGF_Kitchen_Dishwasher_Message").postUpdateIfDifferent(msg)
+        Registry.getItem("pGF_Kitchen_Dishwasher_Message").postUpdateIfDifferent(msg)
 
 @rule(
     triggers = [
@@ -46,7 +44,7 @@ class Notification:
 )
 class SaltEmptyNotification:
     def execute(self, module, input):
-        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspühler", "Salz nachfüllen" )
+        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspüler", "Salz nachfüllen" )
 
 @rule(
     triggers = [
@@ -55,7 +53,7 @@ class SaltEmptyNotification:
 )
 class RinseEmptyNotification:
     def execute(self, module, input):
-        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspühler", "Klarspühler nachfüllen" )
+        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspüler", "Klarspüler nachfüllen" )
 
 @rule(
     triggers = [
@@ -64,5 +62,5 @@ class RinseEmptyNotification:
 )
 class MachineCareNotification:
     def execute(self, module, input):
-        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspühler", "Reiningungsprogramm nötig" )
+        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Geschirrspüler", "Reinigungsprogramm nötig" )
 

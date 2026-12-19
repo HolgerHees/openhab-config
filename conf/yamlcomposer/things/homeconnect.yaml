@@ -2,7 +2,7 @@ version: 1
 
 things:
   homeconnectdirect:dishwasher:default:
-    label: Gerät Geschirrspühler
+    label: Gerät Geschirrspüler
     location: Geräte
     config:
       haId: ${ENV.CUSTOM_HOMECONNECT_DISHWASHER_ID}

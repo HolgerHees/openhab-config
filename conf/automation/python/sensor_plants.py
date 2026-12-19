@@ -6,15 +6,15 @@ from custom.watering import WateringHelper
 
 @rule(
     triggers = [
-#        SystemStartlevelTrigger(80),
-        ThingStatusChangeTrigger("gardena:sensor:default")
+        SystemStartlevelTrigger(80),
+        ThingStatusChangeTrigger("gardena:account:default")
     ]
 )
 class State:
     def execute(self, module, input):
         thing = Registry.getThing("gardena:account:default")
         status = thing.getStatus()
-        Registry.getItem("eOther_Error_Gardena_Message").postUpdateIfDifferent("Thing: {}".format(thing.getStatusInfo().toString()) if status.toString() != "ONLINE" else "")
+        Registry.getItem("pOther_Error_Gardena_Message").postUpdateIfDifferent("Thing: {}".format(thing.getStatusInfo().toString()) if status.toString() != "ONLINE" else "")
 
 @rule()
 class BatteryDetail:
@@ -51,15 +51,22 @@ class MessagesDetail:
         self.sensor_device_map = {}
 
     def buildTriggers(self):
-        triggers = []
+        triggers = [SystemStartlevelTrigger(80)]
         for item in Registry.getItem("eOther_Plant_Sensor_Devices").getMembers():
             name = item.getName()[1:]
-            for item_suffix in ["_Switch","_Soil_Temperature","_Soil_Humidity", '_Tresholds']:
+            for item_suffix in ["_Switch","_Soil_Temperature","_Soil_Humidity", '_Thresholds']:
                 triggers.append(ItemStateChangeTrigger( "p" + name + item_suffix))
                 self.sensor_device_map["p" + name + item_suffix] = name
             self.sensor_devices.append(name)
 
-            #self.check(name)
+        #for _device_name in self.sensor_devices:
+        #    if not WateringHelper.isActive(_device_name):
+        #        continue
+
+        #    _state_level = WateringHelper.getState(_device_name)
+        #    print(_device_name, _state_level)
+
+        #    #self.check(name)
         return triggers
 
     # 50 => Leicht feucht
@@ -102,7 +109,7 @@ class MessagesDetail:
                 continue
 
             _state_level = WateringHelper.getState(_device_name)
-            if _state_level > state_level:
+            if _state_level is not None and _state_level > state_level:
                 state_level = _state_level
 
         Registry.getItem("pOther_Plant_Sensor_State_Watering_Info").postUpdateIfDifferent(state_level )

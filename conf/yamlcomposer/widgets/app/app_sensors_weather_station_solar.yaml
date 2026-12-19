@@ -10,7 +10,7 @@ vars:
         title: Details
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Sonnenkraft akt.", item: "pOutdoor_WeatherStation_Solar_Power", icon: "oh:selfsun"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Sonnenkraft max", item: "pOutdoor_Astro_Total_Radiation", icon: "oh:selfsun"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Sonnenkraft max", item: "pOther_Astro_Total_Radiation", icon: "oh:selfsun"}}
     - !include
       file: ../layout/box.inc.yaml
       vars:

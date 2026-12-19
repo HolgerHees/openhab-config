@@ -8,6 +8,11 @@ from datetime import datetime
 
 @rule(
     triggers = [
+        # mobile 1-4 can be ignored. The consumptions is not relevant to any specific devices.
+        #ItemStateChangeTrigger("pMobile_Socket_1_Total_Raw"),
+        #ItemStateChangeTrigger("pMobile_Socket_2_Total_Raw"),
+        #ItemStateChangeTrigger("pMobile_Socket_3_Total_Raw"),
+        #ItemStateChangeTrigger("pMobile_Socket_4_Total_Raw"),
         ItemStateChangeTrigger("pMobile_Socket_5_Total_Raw"),
         ItemStateChangeTrigger("pMobile_Socket_6_Total_Raw"),
         ItemStateChangeTrigger("pMobile_Socket_7_Total_Raw"),

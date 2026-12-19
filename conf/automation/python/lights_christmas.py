@@ -47,13 +47,13 @@ class Outdoor:
           
         if input['event'].getItemName() == "pOther_Automatic_State_Outdoorlights":
             if input["event"].getItemState() == scope.ON:
-                Registry.getItem("pOutdoor_Streeside_Socket_Powered").sendCommand(scope.ON)
+                Registry.getItem("pOutdoor_Streetside_Socket_Powered").sendCommand(scope.ON)
             else:
-                Registry.getItem("pOutdoor_Streeside_Socket_Powered").sendCommand(scope.OFF)
+                Registry.getItem("pOutdoor_Streetside_Socket_Powered").sendCommand(scope.OFF)
         else:
             if input["event"].getItemState().intValue() == PresenceHelper.STATE_PRESENT:
                 if Registry.getItemState("pOther_Automatic_State_Outdoorlights") == scope.ON:
-                    Registry.getItem("pOutdoor_Streeside_Socket_Powered").sendCommand(scope.ON)
+                    Registry.getItem("pOutdoor_Streetside_Socket_Powered").sendCommand(scope.ON)
             elif input["event"].getItemState().intValue() == PresenceHelper.STATE_SLEEPING:
-                Registry.getItem("pOutdoor_Streeside_Socket_Powered").sendCommand(scope.OFF)
+                Registry.getItem("pOutdoor_Streetside_Socket_Powered").sendCommand(scope.OFF)
 

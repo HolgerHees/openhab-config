@@ -85,12 +85,10 @@ things:
           dp: 103
           range: "40,45,50,55,CO"
       replace_filter:
-        type: number
+        type: switch
         label: Filter Ersetzen
         config:
           dp: 104
-          min: 0
-          max: 100
           sendAsString: false
 
   tuya:tuyaDevice:humidifier_og:
@@ -166,10 +164,8 @@ things:
           dp: 103
           range: "40,45,50,55,CO"
       replace_filter:
-        type: number
+        type: switch
         label: Filter Ersetzen
         config:
           dp: 104
-          min: 0
-          max: 100
           sendAsString: false

@@ -40,8 +40,8 @@ vars:
       vars:
         title: Wärmezähler
         slots:
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Heizen (Aktuell)", item: "pGF_Utilityroom_Heatpump_HW_Energy",  icon: "oh:selftemperature"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "WW (Aktuell)", item: "pGF_Utilityroom_Heatpump_WW_Energy",  icon: "oh:selftemperature"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Heizen (Aktuell)", item: "pGF_Utilityroom_Heatpump_HW_Power",  icon: "oh:selftemperature"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "WW (Aktuell)", item: "pGF_Utilityroom_Heatpump_WW_Power",  icon: "oh:selftemperature"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Zählerstand (Gesamt)", item: "pGF_Utilityroom_Heatpump_Statistik_Total_Production",  icon: "oh:selftemperature"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Zählerstand (Heizen)", item: "pGF_Utilityroom_Heatpump_Statistik_Heizen_Total_Production",  icon: "oh:selftemperature"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Zählerstand (WW)", item: "pGF_Utilityroom_Heatpump_Statistik_WW_Total_Production",  icon: "oh:selftemperature"}}

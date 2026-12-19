@@ -16,21 +16,20 @@ import scope
 class Message:
     def execute(self, module, input):
         previous_state = input['event'].getOldItemState()
-        if previous_state == scope.NULL or previous_state == scope.UNDEF:
+        if isinstance(previous_state, scope.UnDefType):
             return
 
         # *** PROGRESS ***
         current_mode = input['event'].getItemState() if input['event'].getItemName() == "pGF_Utilityroom_Washer_OperationState" else Registry.getItemState("pGF_Utilityroom_Washer_OperationState")
-        if current_mode == scope.NULL or current_mode == scope.UNDEF:
+        if isinstance(current_mode, scope.UnDefType):
             return
-
-        current_runtime = input['event'].getItemState() if input['event'].getItemName() == "pGF_Utilityroom_Washer_RemainingProgramTimeState" else Registry.getItemState("pGF_Utilityroom_Washer_RemainingProgramTimeState")
 
         mode = Transformation.transform("MAP", "homeconnect_operation.map", current_mode.toString() )
         msg = "{}".format(mode)
 
-        if current_runtime != scope.NULL and current_runtime != scope.UNDEF and current_runtime.intValue() > 0 and current_mode.toString() in ['Paused','Delayed','Run']:
-            msg = "{}, {}".format(msg, Transformation.transform("PY", "homeconnect_runtime.py", "{}".format(current_runtime.intValue()) ))
+        current_runtime = input['event'].getItemState() if input['event'].getItemName() == "pGF_Utilityroom_Washer_RemainingProgramTimeState" else Registry.getItemState("pGF_Utilityroom_Washer_RemainingProgramTimeState")
+        if not isinstance(current_runtime, scope.UnDefType) and current_runtime.intValue() > 0 and current_mode.toString() in ['Pause','DelayedStart','Run']:
+            msg = "{}, {} min.".format(msg, round(current_runtime.intValue() / 60))
 
         Registry.getItem("pGF_Utilityroom_Washer_Message").postUpdateIfDifferent(msg)
 
@@ -50,5 +49,5 @@ class Notification:
 )
 class DrumCleanNotification:
     def execute(self, module, input):
-        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Waschmachine", "Trommelreinigung nötig" )
+        NotificationHelper.sendNotification(NotificationHelper.PRIORITY_INFO, "Waschmaschine", "Trommelreinigung nötig" )
 

@@ -12,21 +12,21 @@ import scope
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pOutdoor_Streedside_Gardendoor_Bell_State", state=scope.OPEN)
+        ItemStateChangeTrigger("pOutdoor_Streetside_Gardendoor_Bell_State", state=scope.OPEN)
     ]
 )
 class BellNotification:
     def execute(self, module, input):
-        if Registry.getItemState("pOutdoor_Streedside_Gardendoor_Bell_Last_Change").getZonedDateTime() < ( datetime.now().astimezone() - timedelta(seconds=30) ):
+        if Registry.getItemState("pOutdoor_Streetside_Gardendoor_Bell_Last_Change").getZonedDateTime() < ( datetime.now().astimezone() - timedelta(seconds=30) ):
             NotificationHelper.sendNotification(NotificationHelper.PRIORITY_NOTICE, "Klingel", "Es klingelt", FrigateHelper.getLatestSnapshotUrl("streedside") )
 
-        Registry.getItem("pOutdoor_Streedside_Gardendoor_Bell_Last_Change").postUpdate(datetime.now().astimezone())
+        Registry.getItem("pOutdoor_Streetside_Gardendoor_Bell_Last_Change").postUpdate(datetime.now().astimezone())
 
         FrigateHelper.createEvent("streedside", "bell")
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pOutdoor_Streedside_Gardendoor_Opener_Timer")
+        ItemStateChangeTrigger("pOutdoor_Streetside_Gardendoor_Opener_Timer")
     ]
 )
 class OpenerControl:
@@ -35,8 +35,8 @@ class OpenerControl:
 
     def callback(self):
         self.timer = None
-        Registry.getItem("pOutdoor_Streedside_Gardendoor_Opener_Timer").postUpdate(scope.OFF)
-        Registry.getItem("pOutdoor_Streedside_Gardendoor_Opener_Powered").sendCommandIfDifferent(scope.OFF)
+        Registry.getItem("pOutdoor_Streetside_Gardendoor_Opener_Timer").postUpdate(scope.OFF)
+        Registry.getItem("pOutdoor_Streetside_Gardendoor_Opener_Powered").sendCommandIfDifferent(scope.OFF)
 
     def execute(self, module, input):
         if self.timer is not None:
@@ -44,9 +44,9 @@ class OpenerControl:
             self.timer = None
 
         if input["newState"] == scope.ON:
-            Registry.getItem("pOutdoor_Streedside_Gardendoor_Opener_Powered").sendCommand(scope.ON)
+            Registry.getItem("pOutdoor_Streetside_Gardendoor_Opener_Powered").sendCommand(scope.ON)
             self.timer = threading.Timer(3.0, self.callback)
             self.timer.start()
         else:
-            Registry.getItem("pOutdoor_Streedside_Gardendoor_Opener_Powered").sendCommandIfDifferent(scope.OFF)
+            Registry.getItem("pOutdoor_Streetside_Gardendoor_Opener_Powered").sendCommandIfDifferent(scope.OFF)
 

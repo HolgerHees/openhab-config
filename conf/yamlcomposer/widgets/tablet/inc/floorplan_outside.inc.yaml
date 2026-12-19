@@ -64,7 +64,7 @@ slots:
           - component: svg
             config:
               class:
-                - "=items['pOutdoor_Streedside_Garage_Light_Powered'].state === 'ON' ? 'lightActive' : (items['pOutdoor_Streedside_Garage_Automatic_Switch'].state === 'ON' ? 'lightAuto' : 'lightDisabled')"
+                - "=items['pOutdoor_Streetside_Garage_Light_Powered'].state === 'ON' ? 'lightActive' : (items['pOutdoor_Streetside_Garage_Automatic_Switch'].state === 'ON' ? 'lightAuto' : 'lightDisabled')"
               height: 64px
               id: light_terrace
               width: 64px
@@ -107,7 +107,7 @@ slots:
           - component: rect
             config:
               class:
-                - "=items['eFF_Bathroom_Lights'].state === 'ON' ? 'lightActive' : ''"
+                - "=items['gFF_Bathroom_Lights'].state === 'ON' ? 'lightActive' : ''"
               height: 89px
               id: window_attic
               width: 73px

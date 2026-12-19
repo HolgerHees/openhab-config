@@ -21,8 +21,9 @@ vars:
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Ladestand Solar", item: "pGF_Utilityroom_Electricity_Storage_Solar_Soc", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Ladestand Grid", item: "pGF_Utilityroom_Electricity_Storage_Grid_Soc", icon: "oh:selfenergy_solar"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Gridpreis", item: "pGF_Utilityroom_Electricity_Storage_Price", icon: "oh:selfenergy_solar"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Storagepreis", item: "pGF_Utilityroom_Electricity_Storage_Price", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Börsenpreis", item: "pGF_Utilityroom_Electricity_Stock_Price", icon: "oh:selfenergy_solar"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Endkundenpreis", item: "pGF_Utilityroom_Electricity_Customer_Price", icon: "oh:selfenergy_solar"}}
 
     - !include
       file: ../layout/box.inc.yaml

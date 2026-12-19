@@ -1,9 +1,6 @@
 from openhab import rule, Registry, logger
 from openhab.triggers import GenericCronTrigger, ItemStateUpdateTrigger
 
-from shared.semantic.command_processor import CommandProcessor
-
-from custom.semantic_test import Cases
 from custom.voice import VoiceAssistentHelper
 #from custom.shuffle import ShuffleHelper
 

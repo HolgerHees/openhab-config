@@ -1,3 +1,6 @@
-Group gPersistance_History
-Group gPersistance_Chart
+Group gPersistence_History
+Group gPersistence_Chart
 Group gPersistence_Forecast
+
+Group gInternal_Applications
+

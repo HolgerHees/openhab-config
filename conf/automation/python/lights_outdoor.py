@@ -12,10 +12,10 @@ import scope
 
 
 LIGHT_SETUP = [
-    ["pOutdoor_Streedside_Frontdoor_Light_Powered", "pOutdoor_Streedside_Frontdoor_Automatic_Switch", [ "pOutdoor_Streedside_Frontdoor_Motiondetector_State" ] ],
+    ["pOutdoor_Streetside_Frontdoor_Light_Powered", "pOutdoor_Streetside_Frontdoor_Automatic_Switch", [ "pOutdoor_Streetside_Frontdoor_Motiondetector_State" ] ],
     ["pOutdoor_Carport_Light_Powered"             , "pOutdoor_Carport_Automatic_Switch"             , [ "pOutdoor_Carport_Motiondetector_State" ] ],
     ["pOutdoor_Terrace_Light_Brightness"          , "pOutdoor_Terrace_Automatic_Switch"             , [ "pOutdoor_Terrace_Motiondetector_State1", "pOutdoor_Terrace_Motiondetector_State2" ] ],
-    ["pOutdoor_Streedside_Garage_Light_Powered"   , "pOutdoor_Streedside_Garage_Automatic_Switch"   , [ "pOutdoor_Streedside_Garage_Motiondetector_State" ] ],
+    ["pOutdoor_Streetside_Garage_Light_Powered"   , "pOutdoor_Streetside_Garage_Automatic_Switch"   , [ "pOutdoor_Streetside_Garage_Motiondetector_State" ] ],
     ["pOutdoor_Garden_Garage_Light_Powered"       , "pOutdoor_Garden_Garage_Automatic_Switch"       , [ "pOutdoor_Garden_Garage_Motiondetector_State" ] ],
     ["pOutdoor_Toolshed_Right_Light_Powered"      , "pOutdoor_Toolshed_Right_Automatic_Switch"      , [ "pOutdoor_Toolshed_Right_Motiondetector_State" ] ]
 ]
@@ -25,7 +25,6 @@ TIMER_DURATIONS = 60.0
 class LightState:
     timerMappings = {}
 
-    @staticmethod
     #2026-01-11 18:56:27.788 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Light_Automatic_Main_Switch' changed from OFF to ON (source: org.openhab.core.thing$knx:device:bridge:motion_outdoor:main)
 
     #2026-01-11 18:56:55.345 [INFO ] [openhab.event.ItemCommandEvent      ] - Item 'pOutdoor_Light_Automatic_Main_Switch' received command OFF (source: org.openhab.ui.basic$haus:0100=>org.openhab.core.io.rest)
@@ -33,6 +32,7 @@ class LightState:
 
     #IGNORE: 2026-01-11 18:57:49.612 [INFO ] [openhab.event.ItemCommandEvent      ] - Item 'pOutdoor_Light_Automatic_Main_Switch' received command ON (source: org.openhab.core.automation.module.script)
     #IGNORE: 2026-01-11 18:57:49.612 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Light_Automatic_Main_Switch' changed from OFF to ON (source: org.openhab.core.autoupdate.optimistic)
+    @staticmethod
     def isUnrelatedEventSource(event):
         return event.getSource() in ["org.openhab.core.autoupdate.optimistic", "org.openhab.core.automation.module.script"]
 
@@ -42,16 +42,16 @@ class LightState:
 
 @rule(
     triggers = [
-#        ItemStateChangeTrigger("pOutdoor_Streedside_Frontdoor_Motiondetector_State", scope.OPEN),
+#        ItemStateChangeTrigger("pOutdoor_Streetside_Frontdoor_Motiondetector_State", scope.OPEN),
         ItemStateChangeTrigger("pOutdoor_Toolshed_Right_Motiondetector_State", scope.OPEN)
     ],
     conditions = [
-        ItemStateCondition("pOutdoor_Astro_Light_Level", operator="<=", state="0 lx" ) # only during night
+        ItemStateCondition("pOther_Astro_Light_Level", operator="<=", state="0 lx" ) # only during night
     ]
 )
 class FrigateNotification:
     def execute(self, module, input):
-        if input["event"].getItemName() == "pOutdoor_Streedside_Frontdoor_Motiondetector_State":
+        if input["event"].getItemName() == "pOutdoor_Streetside_Frontdoor_Motiondetector_State":
             FrigateHelper.createEvent("streedside", "motion")
         else:
             FrigateHelper.createEvent("toolshed", "motion")
@@ -161,7 +161,7 @@ class LightControl:
         #2026-12-14 11:27:08.950 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0 to 0.4 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
         #2026-12-14 11:27:44.214 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0.4 to 0 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
         #2026-12-14 17:45:08.439 [INFO ] [openhab.event.ItemStateChangedEvent ] - Item 'pOutdoor_Terrace_Light_Brightness' changed from 0 to 0.4 (source: org.openhab.core.thing$knx:device:bridge:lights_outdoor:outdoorTerrace)
-        if input['event'].getType() == "ItemStateChangedEvent" or input['event'].getItemState().toString() == "0.4" or input['event'].getOldItemState().toString() == "0.4":
+        if input['event'].getType() == "ItemStateChangedEvent" and (input['event'].getItemState().toString() == "0.4" or input['event'].getOldItemState().toString() == "0.4"):
             self.logger.info(f"SKIPPED FLAPPING DIMMER VALUE on item {item_name}, value: from {input['event'].getOldItemState().toString()} to {input['event'].getItemState().toString()}")
             return
 

@@ -44,21 +44,22 @@ for config in configs:
 @rule(
     triggers = [
         ItemStateChangeTrigger("pOther_Automatic_State_Rollershutter"),
-        ItemStateChangeTrigger("pOther_Presence_State", state=PresenceHelper.STATE_AWAY)
+        #ItemStateChangeTrigger("pOther_Presence_State", state=PresenceHelper.STATE_AWAY)
     ]
 )
-class MorningEvening:
+class AutoStateEvent:
     def execute(self, module, input):
         if not FlagHelper.hasFlag( FlagHelper.AUTO_ROLLERSHUTTER_TIME_DEPENDENT, Registry.getItemState("pOther_Manual_State_Auto_Rollershutter").intValue() ):
             return
       
-        if Registry.getItemState("pOther_Automatic_State_Rollershutter").intValue() == SunProtectionHelper.STATE_ROLLERSHUTTER_DOWN:
-            if input['event'].getItemName() == "pOther_Automatic_State_Rollershutter":
-                for config in configs:
-                    if Registry.getItemState(config["contact"]) != scope.CLOSED:
-                        continue
-                    Registry.getItem(config["shutter"]).sendCommand(scope.DOWN)
-        elif Registry.getItemState("pOther_Automatic_State_Rollershutter").intValue() == SunProtectionHelper.STATE_ROLLERSHUTTER_UP:
+        state = input['event'].getItemState().intValue()
+        if state == SunProtectionHelper.STATE_ROLLERSHUTTER_DOWN:
+            for config in configs:
+                if Registry.getItemState(config["contact"]) != scope.CLOSED:
+                    continue
+                Registry.getItem(config["shutter"]).sendCommand(scope.DOWN)
+        elif state == SunProtectionHelper.STATE_ROLLERSHUTTER_UP:
+            # Only raise the roller shutters when no one is at home. Otherwise, someone might simply want to sleep in a bit longer and has therefore left them down.
             if Registry.getItemState("pOther_Presence_State").intValue() == PresenceHelper.STATE_AWAY:
                 Registry.getItem("gShutters").sendCommand(scope.UP)
 
@@ -164,6 +165,10 @@ class Sunprotection:
         configs = sunprotection_map[sunprotectionItemName]
         state = scope.DOWN if input['event'].getItemState() == scope.ON else scope.UP
         
+        # Nach der Abendschließung (oder vor dem morgendlichen Öffnen) nicht hochfahren
+        if state == scope.UP and Registry.getItemState("pOther_Automatic_State_Rollershutter").intValue() in [SunProtectionHelper.STATE_ROLLERSHUTTER_DOWN, SunProtectionHelper.STATE_ROLLERSHUTTER_MAYBE_UP]:
+            return
+
         for config in configs:
             if state == scope.DOWN:
                 # shutdown shutters only if the window is closed

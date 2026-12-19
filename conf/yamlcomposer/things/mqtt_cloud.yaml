@@ -7,6 +7,8 @@ things:
     config:
       host: ${ENV.CUSTOM_MQTT_CLOUD}
       secure: false
+      qos: 1
+      enableDiscovery: false
     channels:
       weatherforecast_temperature:
         type: publishTrigger
@@ -86,7 +88,7 @@ things:
           commandTopic: hhees/weather/station/windSpeedInKilometerPerHour
       windGustInKilometerPerHour:
         type: number
-        label: Wind guest
+        label: Wind gust
         config:
           commandTopic: hhees/weather/station/windGustInKilometerPerHour
       windDirectionInDegree:

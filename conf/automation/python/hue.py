@@ -13,5 +13,5 @@ class StateMessage:
         thing = Registry.getThing("hue:bridge-api2:default")
 
         msg = "Thing: {}".format(thing.getStatusInfo().toString()) if thing.getStatus().toString() != "ONLINE" else ""
-        Registry.getItem("eOther_Error_Hue_Message").postUpdateIfDifferent(msg)
+        Registry.getItem("pOther_Error_Hue_Message").postUpdateIfDifferent(msg)
 

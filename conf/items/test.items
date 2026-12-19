@@ -1,3 +1,4 @@
+// Testitems: bewusst ohne Gruppe und Tags, gehören nicht ins Modell
 Number TestItemButtons
 Number TestItemSelection
 String TestItemText

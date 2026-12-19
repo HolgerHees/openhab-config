@@ -19,7 +19,7 @@ MAX_AWAY_LEVEL = 3
 @rule()
 class ThingState:
     def __init__(self):
-        self.timer = None
+        self.timer = {}
 
     def buildTriggers(self):
         self.thing_uid_map = {
@@ -44,7 +44,7 @@ class ThingState:
         #self.logger.info(f"{thing_uid} {status} {info}")
 
         Registry.getItem(self.thing_uid_map[thing_uid]).postUpdateIfDifferent(scope.ON if status.toString() == "ONLINE" and "wait-for-device" not in info else scope.OFF)
-        self.timer = None
+        self.timer.pop(thing_uid, None)
 
     def execute(self, module, input):
         if input['event'].getType() == "StartlevelEvent":
@@ -55,21 +55,22 @@ class ThingState:
             #status = thing.getStatus()
             #info = thing.getStatusInfo().toString()
 
-            if self.timer is not None:
+            thing_uid = str(input['event'].getThingUID())
+
+            if thing_uid in self.timer:
                 #self.logger.info(f"RECHECK {str(input['event'].getThingUID())} {status} {info}")
-                self.timer.cancel()
-                self.timer = None
+                self.timer[thing_uid].cancel()
+                del self.timer[thing_uid]
             #else:
             #    self.logger.info(f"CHECK {str(input['event'].getThingUID())} {status} {info}")
 
-            thing_uid = str(input['event'].getThingUID())
             thing = Registry.getThing(thing_uid)
             status = thing.getStatus()
             info = thing.getStatusInfo().toString()
             print("execute", info, thing_uid)
 
-            self.timer = threading.Timer(5, self.check, args=[str(input['event'].getThingUID())])
-            self.timer.start()
+            self.timer[thing_uid] = threading.Timer(5, self.check, args=[str(input['event'].getThingUID())])
+            self.timer[thing_uid].start()
 
 @rule(
     triggers = [

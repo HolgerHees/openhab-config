@@ -74,11 +74,11 @@ class Cache:
     triggers = [
         # arrive
         ItemStateChangeTrigger("pGF_Corridor_Openingcontact_Door_State",state=scope.OPEN),
-        ItemStateChangeTrigger("pGF_Garage_Openingcontact_Door_Streedside_State",state=scope.OPEN),
+        ItemStateChangeTrigger("pGF_Garage_Openingcontact_Door_Streetside_State",state=scope.OPEN),
 
         # leave
         ItemStateChangeTrigger("pGF_Corridor_Lock_State",state=1), # door locked
-        ItemStateChangeTrigger("pGF_Garage_Openingcontact_Door_Streedside_State",state=scope.CLOSED)
+        ItemStateChangeTrigger("pGF_Garage_Openingcontact_Door_Streetside_State",state=scope.CLOSED)
     ]
 )
 class DoorCheck:
@@ -88,7 +88,7 @@ class DoorCheck:
     @staticmethod
     def isAllClosedAndLocked():
         # garage door is open
-        if Registry.getItemState("pGF_Garage_Openingcontact_Door_Streedside_State") == scope.OPEN:
+        if Registry.getItemState("pGF_Garage_Openingcontact_Door_Streetside_State") == scope.OPEN:
             return False
 
         # front door is not locked
@@ -107,7 +107,7 @@ class DoorCheck:
             if Cache.getPresenceState() == PresenceHelper.STATE_MAYBE_PRESENT and Registry.getItemState("pGF_Corridor_Lock_State").intValue() == 1:
                 # Lets wait for 60 seconds to check if e.g. door was unlocked.
                 # Sometimes, if you unlock and open the door for just <10 seconds, the unlock/lock event will not be reported to openhab. It stays on locked
-                self.timer = threading.Timer(60, self._checkLeaving)
+                self.timer = threading.Timer(60, self._checkLeavingLocked)
                 self.timer.start()
 
     def _checkLeaving(self, input_name = None):
@@ -123,8 +123,12 @@ class DoorCheck:
             # Lets wait for 60 seconds if another event happens, like front or garage door opened
             # 1. 'leaving' was triggered by closing garage door.
             # 2. 'leaving' was triggered by door lock event.
-            self.timer = threading.Timer(60, self._checkLeaving)
+            self.timer = threading.Timer(60, self._checkLeavingLocked)
             self.timer.start()
+
+    def _checkLeavingLocked(self):
+        with Cache.getLock():
+            self._checkLeaving()
 
     def execute(self, module, input):
         if self.timer != None:
@@ -132,7 +136,7 @@ class DoorCheck:
             self.timer = None
 
         with Cache.getLock():
-            if input['event'].getItemName() in ["pGF_Corridor_Openingcontact_Door_State", "pGF_Garage_Openingcontact_Door_Streedside_State"] and input['event'].getItemState() == scope.OPEN:
+            if input['event'].getItemName() in ["pGF_Corridor_Openingcontact_Door_State", "pGF_Garage_Openingcontact_Door_Streetside_State"] and input['event'].getItemState() == scope.OPEN:
                 self._checkArrival(input['event'].getItemName())
             else:
                 self._checkLeaving(input['event'].getItemName())
@@ -186,7 +190,7 @@ class KnownPersonCheck:
                     # relatedItem state is still ON
                     #lastChangedState = getItemLastChange(related_item_name)
                     #if itemLastChangeNewerThen("pGF_Corridor_Openingcontact_Door_State",lastChangedState.minusMinutes(15)):
-                    self.skippedTimer[item_name] = threading.Timer(7200, self.process, args = [ item_name, related_item_name, new_item_state ]) # 1 hour
+                    self.skippedTimer[item_name] = threading.Timer(7200, self.process, args = [ item_name, related_item_name, new_item_state ]) # 2 hour
                     self.skippedTimer[item_name].start()
                     NotificationHelper.sendNotificationToAllAdmins(NotificationHelper.PRIORITY_NOTICE, "System", "Delayed presence processing {} for {}".format(new_item_state,item_name))
                     return
@@ -235,20 +239,20 @@ class MovingCheck:
             if Cache.isPossibleArriving():
                 Cache.setArriving(True)
 
-            if Cache.getPresenceState() == PresenceHelper.STATE_SLEEPING:
+            if Cache.getPresenceState() in [PresenceHelper.STATE_SLEEPING, PresenceHelper.STATE_MAYBE_SLEEPING]:
                 Cache.setPresenceState(PresenceHelper.STATE_MAYBE_SLEEPING)
 
                 # must be decoupled, to release lock
                 self.timer = threading.Timer(1, self.checkSleeping)
                 self.timer.start()
-    
+
 @rule(
     triggers = [
         ItemStateChangeTrigger("pGF_Livingroom_SkyQ_Key_POWER",state=scope.ON),
         ItemStateChangeTrigger("pGF_Kitchen_Coffeemaker_Power_State",state=scope.ON),
         ItemStateChangeTrigger("gGF_Lights",state=scope.ON),
-        ItemStateChangeTrigger("gGF_Shutters",state=scope.UP),
-        ItemStateChangeTrigger("gGF_Shutters",state="0")
+        ItemStateChangeTrigger("gGF_Shutters",state=scope.UP)
+        #ItemStateChangeTrigger("gGF_Shutters",state=scope.DOWN)
     ]
 )
 class Wakeup:
@@ -291,6 +295,7 @@ class Wakeup:
                     self.timer = threading.Timer(30, self.delayedWakeup, args = [ 0 ])
                     self.timer.start()
                 else:
+                    #if input['event'].getItemName() != "gGF_Shutters" or input['event'].getItemState() == scope.UP:
                     self.wakeup()
 
 

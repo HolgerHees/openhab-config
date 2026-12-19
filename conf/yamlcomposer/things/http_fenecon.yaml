@@ -6,6 +6,7 @@ things:
     config:
       baseURL: http://${ENV.CUSTOM_PV_INVERTER_IP}/rest/channel/.*/.*
       refresh: 60
+      timeout: 10000
       username: ${ENV.CUSTOM_PV_INVERTER_USERNAME}
       password: !literal ${ENV:CUSTOM_PV_INVERTER_PASSWORD}
       authMode: BASIC_PREEMPTIVE
@@ -36,7 +37,7 @@ things:
           mode: READONLY
       consumption-active-energy:
         type: number
-        label: Consumtion Active Energy
+        label: Consumption Active Energy
         config:
           stateTransformation: "JSONPATH($..[?(@.address=='_sum/ConsumptionActiveEnergy')].value)∩PY(|int(input)/1000.0)"
           mode: READONLY
@@ -54,7 +55,7 @@ things:
           mode: READONLY
       ess-emergency:
         type: number
-        label: Ess Capacity
+        label: Emergency Reserve
         config:
           stateTransformation: "JSONPATH($..[?(@.address=='ctrlEmergencyCapacityReserve0/_PropertyReserveSoc')].value)"
           mode: READONLY
@@ -78,7 +79,7 @@ things:
           mode: READONLY
       max-cell-temperature:
         type: number
-        label: Min Cell Temperature
+        label: Max Cell Temperature
         config:
           stateTransformation: "JSONPATH($..[?(@.address=='ess0/MaxCellTemperature')].value)"
           mode: READONLY
@@ -254,7 +255,7 @@ things:
         config:
           stateTransformation: "JSONPATH($..[?(@.address=='_sum/ConsumptionActivePowerL3')].value)"
           mode: READONLY
-      ess-active-power:
+      ess-discharge-power:
         type: number
         label: EssDischargePower
         config:

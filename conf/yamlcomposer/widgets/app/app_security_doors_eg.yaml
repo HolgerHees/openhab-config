@@ -9,5 +9,5 @@ vars:
       vars:
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Haustür", item: "pGF_Corridor_Openingcontact_Door_State", icon: "oh:selfdoor"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Werkstatt Strassenseite", item: "pGF_Garage_Openingcontact_Door_Streedside_State", icon: "oh:selfdoor"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Werkstatt Strassenseite", item: "pGF_Garage_Openingcontact_Door_Streetside_State", icon: "oh:selfdoor"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Werkstatt Gartenseite", item: "pGF_Garage_Openingcontact_Door_Garden_State", icon: "oh:selfdoor"}}

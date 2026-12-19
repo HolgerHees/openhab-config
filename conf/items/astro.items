@@ -1,27 +1,26 @@
-// **** ASTRO ****
-Group    eOutdoor_Astro                   "Astronomische Daten"               <selfinfo>     (lOther) ["Equipment"]
+Group            eOther_Astro                             "Astronomische Daten"                               <selfinfo>     (lOther) ["Application"]
 
-DateTime pOutdoor_Astro_Dawn_Time         "Morgendämmerung [%1$tH:%1$tM]"     <selfsun>      (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:civilDawn#start"}
-DateTime pOutdoor_Astro_Dusk_Time         "Abenddämmerung [%1$tH:%1$tM]"      <selfsun>      (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:civilDusk#end"}
-DateTime pOutdoor_Astro_Sunrise_Time      "Sonnenaufgang [%1$tH:%1$tM]"       <selfsun>      (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:rise#start"}
-DateTime pOutdoor_Astro_Sunset_Time       "Sonnenuntergang [%1$tH:%1$tM]"     <selfsun>      (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:set#end"}
+DateTime         pOther_Astro_Dawn_Time                   "Beginn Morgendämmerung [%1$tH:%1$tM]"              <selfsun>      (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:civilDawn#start"}
+DateTime         pOther_Astro_Dusk_Time                   "Ende Abenddämmerung [%1$tH:%1$tM]"                 <selfsun>      (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:civilDusk#end"}
+DateTime         pOther_Astro_Sunrise_Time                "Sonnenaufgang [%1$tH:%1$tM]"                       <selfsun>      (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:rise#start"}
+DateTime         pOther_Astro_Sunset_Time                 "Sonnenuntergang [%1$tH:%1$tM]"                     <selfsun>      (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:set#end"}
 
-Number:Angle pOutdoor_Astro_Sun_Azimuth       "Azimuth [%.2f]"                    <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:position#azimuth" }
-Number:Angle pOutdoor_Astro_Sun_Elevation     "Elevation [%.2f]"                  <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:position#elevation" }
-Number:Intensity pOutdoor_Astro_Total_Radiation   "Radiation [%.2f]"                  <selfinfo>     (eOutdoor_Astro,gPersistance_Chart,gPersistance_History) ["Point"] { channel="astro:sun:local:radiation#total" }
-Number:Intensity pOutdoor_Astro_Diffuse_Radiation "Diffuse Radiation [%.2f]"          <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:radiation#diffuse" }
-Number:Intensity pOutdoor_Astro_Direct_Radiation  "Direct Radiation [%.2f]"          <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:radiation#direct" }
-String   pOutdoor_Astro_Zodiac_Name       "Tierkreis [MAP(zodiac.map):%s]"    <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:zodiac#sign" }
-DateTime pOutdoor_Astro_Eclipse_Time      "Sonnenfinsterniss [%1$td.%1$tm.%1$tY %1$tH:%1$tM]" <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:eclipse#total" }
-String   pOutdoor_Astro_Season            "Jahreszeit [MAP(season.map):%s]"   <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:season#name" }
-DateTime pOutdoor_Astro_Spring_Time       "Frühlinganfang [%1$td.%1$tm.]"     <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:season#spring"}
-DateTime pOutdoor_Astro_Summer_Time       "Sommeranfang [%1$td.%1$tm.]"       <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:season#summer"}
-DateTime pOutdoor_Astro_Autumn_Time       "Herbstanfang [%1$td.%1$tm.]"       <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:season#autumn"}
-DateTime pOutdoor_Astro_Winter_Time       "Winteranfang [%1$td.%1$tm.]"       <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:sun:local:season#winter"}
+Number:Angle     pOther_Astro_Sun_Azimuth                 "Sonnenazimut [%.2f %unit%]"                        <selfinfo>     (eOther_Astro) ["Calculation"]             { channel="astro:sun:local:position#azimuth", unit="°" }
+Number:Angle     pOther_Astro_Sun_Elevation               "Sonnenhöhe [%.2f %unit%]"                          <selfinfo>     (eOther_Astro) ["Calculation"]             { channel="astro:sun:local:position#elevation", unit="°" }
+Number:Intensity pOther_Astro_Total_Radiation             "Globalstrahlung gesamt (klarer Himmel) [%.2f %unit%]" <selfinfo>  (eOther_Astro,gPersistence_Chart,gPersistence_History) ["Calculation"] { channel="astro:sun:local:radiation#total", unit="W/m²" }
+Number:Intensity pOther_Astro_Diffuse_Radiation           "Globalstrahlung diffus (klarer Himmel) [%.2f %unit%]" <selfinfo>  (eOther_Astro) ["Calculation"]             { channel="astro:sun:local:radiation#diffuse", unit="W/m²" }
+Number:Intensity pOther_Astro_Direct_Radiation            "Globalstrahlung direkt (klarer Himmel) [%.2f %unit%]" <selfinfo>  (eOther_Astro) ["Calculation"]             { channel="astro:sun:local:radiation#direct", unit="W/m²" }
+String           pOther_Astro_Zodiac_Name                 "Sternzeichen [MAP(zodiac.map):%s]"                 <selfinfo>     (eOther_Astro) ["Status"] { channel="astro:sun:local:zodiac#sign" }
+DateTime         pOther_Astro_Eclipse_Time                "Nächste totale Sonnenfinsternis [%1$td.%1$tm.%1$tY %1$tH:%1$tM]" <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:eclipse#total" }
+String           pOther_Astro_Season                      "Jahreszeit [MAP(season.map):%s]"                   <selfinfo>     (eOther_Astro) ["Status"]                  { channel="astro:sun:local:season#name" }
+DateTime         pOther_Astro_Spring_Time                 "Frühlingsanfang [%1$td.%1$tm.]"                    <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:season#spring"}
+DateTime         pOther_Astro_Summer_Time                 "Sommeranfang [%1$td.%1$tm.]"                       <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:season#summer"}
+DateTime         pOther_Astro_Autumn_Time                 "Herbstanfang [%1$td.%1$tm.]"                       <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:season#autumn"}
+DateTime         pOther_Astro_Winter_Time                 "Winteranfang [%1$td.%1$tm.]"                       <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:sun:local:season#winter"}
 
-String   pOutdoor_Astro_MoonPhase         "Mondphase [MAP(moon.map):%s]"      <selfinfo>     (eOutdoor_Astro) ["Point"] { channel="astro:moon:local:phase#name" }
-DateTime pOutdoor_Astro_FullMoon          "Nächster Vollmond [%1$td.%1$tm.]"  <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:moon:local:phase#full" }
-DateTime pOutdoor_Astro_NewMoon           "Nächster Neumond [%1$td.%1$tm.]"   <selfcalendar> (eOutdoor_Astro) ["Point"] { channel="astro:moon:local:phase#new" }
+String           pOther_Astro_MoonPhase                   "Mondphase [MAP(moon.map):%s]"                      <selfinfo>     (eOther_Astro) ["Status"] { channel="astro:moon:local:phase#name" }
+DateTime         pOther_Astro_FullMoon                    "Nächster Vollmond [%1$td.%1$tm.]"                  <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:moon:local:phase#full" }
+DateTime         pOther_Astro_NewMoon                     "Nächster Neumond [%1$td.%1$tm.]"                   <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:moon:local:phase#new" }
 
-Number:Illuminance pOutdoor_Astro_Light_Level "Helligkeit Max. [%.1f lux/m²]" <selfsun> (eOutdoor_Astro,gPersistance_Chart,gPersistance_History) ["Point"]
+Number:Illuminance pOther_Astro_Light_Level               "Helligkeit (klarer Himmel) [%.1f %unit%]"          <selfsun>      (eOther_Astro,gPersistence_Chart,gPersistence_History) ["Calculation"] { unit="lx" }
 

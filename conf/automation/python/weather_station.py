@@ -37,17 +37,17 @@ class LastUpdate:
             if oldest_update is None or last_update < oldest_update:
                 oldest_update = last_update
                 
-            minutes = (last_update - now).total_seconds()
+            minutes = (now - last_update).total_seconds()
             states[item.getName()] = [minutes,"{:.0f} min: {} ({})".format(minutes,item.getName(),last_update)]
         
         if newest_update is None or oldest_update is None:
             self.logger.error("Update time calculation has a problem")
             return
                 
-        newest_update_in_minutes = int((newest_update - now).total_seconds() / 60)
+        newest_update_in_minutes = int((now - newest_update).total_seconds() / 60)
         newest_update_in_minutes_msg = "{:.0f}".format(newest_update_in_minutes) if newest_update_in_minutes >= 1 else "<1"
         
-        oldest_update_in_minutes = int((oldest_update - now).total_seconds() / 60)
+        oldest_update_in_minutes = int((now - oldest_update).total_seconds() / 60)
         oldest_update_in_minutes_msg = "{:.0f}".format(oldest_update_in_minutes) if oldest_update_in_minutes >= 1 else "<1"
         
         if newest_update_in_minutes_msg != oldest_update_in_minutes_msg:
@@ -59,7 +59,7 @@ class LastUpdate:
 
         is_working = oldest_update_in_minutes <= 60
         Registry.getItem("pOutdoor_WeatherStation_Is_Working").postUpdateIfDifferent(scope.ON if is_working else scope.OFF)
-        Registry.getItem("eOther_Error_WeatherStation_Message").postUpdateIfDifferent("" if is_working else "Keine Updates seit mehr als 60 Minuten")
+        Registry.getItem("pOther_Error_WeatherStation_Message").postUpdateIfDifferent("" if is_working else "Keine Updates seit mehr als 60 Minuten")
 
         if oldest_update_in_minutes > 10:
             for state in states:
@@ -84,9 +84,11 @@ class Rain:
         self.update_timer = None
 
     def delayUpdate(self):
+        self.update_timer = None
+
         rain_rate = Registry.getItemState("pOutdoor_WeatherStation_Rain_Rate",scope.DecimalType(0.0)).doubleValue()
         today_rain = Registry.getItemState("pOutdoor_WeatherStation_Rain_Daily",scope.DecimalType(0.0)).doubleValue()
-        rain_level = Registry.getItemState("pOutdoor_WeatherStation_Rain_State").intValue()
+        rain_level = Registry.getItemState("pOutdoor_WeatherStation_Rain_State",scope.DecimalType(0.0)).intValue()
 
         if rain_level == 0:
             rain_state = "Trocken"
@@ -99,7 +101,7 @@ class Rain:
         else:
             rain_state = "Extrem"
             
-        Registry.getItem("pOutdoor_WeatherStation_Rain_State_Message").postUpdateIfDifferent("{} ({})".format(rain_state,rain_level))
+        Registry.getItem("pOutdoor_WeatherStation_Rain_State_Message").postUpdateIfDifferent("{} ({})".format(rain_state, rain_level))
       
         if today_rain > 0:
             msg = "{} {} ({}) mm".format(rain_state, rain_rate,today_rain)
@@ -287,11 +289,11 @@ class Air:
 )
 class CloudCover:
     def execute(self, module, input):
-        max_lux = Registry.getItemState("pOutdoor_Astro_Light_Level").doubleValue()
+        max_lux = Registry.getItemState("pOther_Astro_Light_Level").doubleValue()
 
         octa = Registry.getItemState("pOutdoor_WeatherService_Cloud_Cover").doubleValue()
         if max_lux > 10000:
-            lux = ToolboxHelper.getStableState("pOutdoor_WeatherStation_Light_Level", 10).doubleValue()
+            lux = ToolboxHelper.getStableState("pOutdoor_WeatherStation_Light_Level", 600).doubleValue()
             if lux < max_lux:
                 ratio = lux * 6.0 / max_lux
                 _octa = 6.0 - ratio
@@ -368,7 +370,7 @@ class PerceivedTemperature:
 )
 class BatteryDetail:
     def execute(self, module, input):
-        if input['event'].getItemState() == scope.ON:
-            Registry.getItem("pOutdoor_WeatherStation_State_Device_Info").postUpdateIfDifferent("Batterie")
-        else:
+        if Registry.getItemState("pOutdoor_WeatherStation_MainSensor_Battery_Low") == Registry.getItemState("pOutdoor_WeatherStation_TemperatureSensor_Battery_Low") == Registry.getItemState("pOutdoor_WeatherStation_LightningSensor_Battery_Low") == Registry.getItemState("pOutdoor_WeatherStation_RainSensor_Battery_Low") == scope.OFF:
             Registry.getItem("pOutdoor_WeatherStation_State_Device_Info").postUpdateIfDifferent("Alles ok")
+        else:
+            Registry.getItem("pOutdoor_WeatherStation_State_Device_Info").postUpdateIfDifferent("Batterie")

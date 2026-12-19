@@ -1,2 +1,1 @@
-Group  eOutdoor_Cameras               "Kameras"    <camera> (lOutdoor)
-String  pOutdoor_Cameras_Reviews      "Ereignisse" <camera> (eOutdoor_Cameras) { channel="mqtt:topic:mosquitto:frigate:reviews" }
+String  pOutdoor_Cameras_Reviews "Frigate Reviews (intern, JSON)" <camera> (gInternal_Applications) { channel="mqtt:topic:mosquitto:frigate:reviews" }

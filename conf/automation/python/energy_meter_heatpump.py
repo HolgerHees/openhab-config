@@ -136,8 +136,8 @@ class HeatpumpStatsThermalProduction:
         total_heating_today_morning = ToolboxHelper.getPersistedState("pGF_Utilityroom_Heatpump_Statistik_Heizen_Total_Production", today_morning ).doubleValue()
         total_ww_today_morning = ToolboxHelper.getPersistedState("pGF_Utilityroom_Heatpump_Statistik_WW_Total_Production", today_morning ).doubleValue()
 
-        heating_energy_since_today_morning = Registry.getItem("pGF_Utilityroom_Heatpump_HW_Energy").getPersistence("jdbc").riemannSumBetween(today_morning, now).doubleValue() / 60 / 60 # KWs => KWh
-        ww_energy_since_today_morning = Registry.getItem("pGF_Utilityroom_Heatpump_WW_Energy").getPersistence("jdbc").riemannSumBetween(today_morning, now).doubleValue() / 60 / 60 # KWs => KWh
+        heating_energy_since_today_morning = Registry.getItem("pGF_Utilityroom_Heatpump_HW_Power").getPersistence("jdbc").riemannSumBetween(today_morning, now).doubleValue() / 60 / 60 # KWs =>  kWh
+        ww_energy_since_today_morning = Registry.getItem("pGF_Utilityroom_Heatpump_WW_Power").getPersistence("jdbc").riemannSumBetween(today_morning, now).doubleValue() / 60 / 60 # KWs =>  kWh
 
         total_production = EnergyHelper.calculateStats(
           logger                = self.logger,
@@ -208,4 +208,4 @@ class HeatpumpStatsThermalProduction:
         hh_production = Registry.getItemState("pGF_Utilityroom_Heatpump_Statistik_Heizen_Daily_Production").doubleValue()
         ww_production = Registry.getItemState("pGF_Utilityroom_Heatpump_Statistik_WW_Daily_Production").doubleValue()
 
-        Registry.getItem("pGF_Utilityroom_Heatpump_Statistik_Msg").postUpdateIfDifferent("HZ {} KWh • WW {} KWh".format(FormatHelper.format(hh_production, 1), FormatHelper.format(ww_production, 1) ))
+        Registry.getItem("pGF_Utilityroom_Heatpump_Statistik_Msg").postUpdateIfDifferent("HZ {}  kWh • WW {}  kWh".format(FormatHelper.format(hh_production, 1), FormatHelper.format(ww_production, 1) ))

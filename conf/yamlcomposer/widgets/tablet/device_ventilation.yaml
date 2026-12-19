@@ -17,7 +17,7 @@ widgets:
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Ventilation_Clime_Headpump_Status
+          default: pGF_Utilityroom_Ventilation_Clime_Heatpump_Status
           label: Headpump Status
           name: item_headpump_status
           required: false

@@ -201,8 +201,8 @@ slots:
     - component: oh-link
       config:
         action: command
-        actionCommand: "=items['eFF_Bathroom_Lights'].state === 'ON' ? 'OFF' : 'ON'"
-        actionItem: "=items['eFF_Bathroom_Lights'].state === 'ON' ? 'eFF_Bathroom_Lights' : 'pFF_Bathroom_Light_Ceiling_Powered'"
+        actionCommand: "=items['gFF_Bathroom_Lights'].state === 'ON' ? 'OFF' : 'ON'"
+        actionItem: "=items['gFF_Bathroom_Lights'].state === 'ON' ? 'gFF_Bathroom_Lights' : 'pFF_Bathroom_Light_Ceiling_Powered'"
         id: room_og_bathroom_analyzer
         style:
           display: none
@@ -326,7 +326,7 @@ slots:
           - component: rect
             config:
               class:
-                - "=items['eFF_Bathroom_Lights'].state === 'ON' ? 'lightActive' : ''"
+                - "=items['gFF_Bathroom_Lights'].state === 'ON' ? 'lightActive' : ''"
               height: 249px
               id: room_og_bath
               custom-onclick: document.getElementById('room_og_bathroom_analyzer').click()

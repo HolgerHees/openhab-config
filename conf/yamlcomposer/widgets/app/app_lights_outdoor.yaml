@@ -17,8 +17,8 @@ vars:
       vars:
         title: Sonstige
         slots:
-          - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Haustür", item: "pOutdoor_Streedside_Frontdoor_Light_Powered", icon: "oh:selflight"}}
+          - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Haustür", item: "pOutdoor_Streetside_Frontdoor_Light_Powered", icon: "oh:selflight"}}
           - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Carport", item: "pOutdoor_Carport_Light_Powered", icon: "oh:selflight"}}
-          - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Werkstatt vorne", item: "pOutdoor_Streedside_Garage_Light_Powered", icon: "oh:selflight"}}
+          - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Werkstatt vorne", item: "pOutdoor_Streetside_Garage_Light_Powered", icon: "oh:selflight"}}
           - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Werkstatt hinten", item: "pOutdoor_Garden_Garage_Light_Powered", icon: "oh:selflight"}}
           - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Geräteschuppen", item: "pOutdoor_Toolshed_Right_Light_Powered", icon: "oh:selflight"}}

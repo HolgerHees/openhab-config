@@ -81,9 +81,11 @@ class EnergyHelper:
     @staticmethod
     def calculateJAZ(logger, thermal_value, thermal_item, electric_item, jaz_item, cop_item, efficiency_message_item):
         end_datetime = datetime.now().astimezone()
+        start_datetime = end_datetime - timedelta(days=365)
 
-        # yearly
-        start_datetime = end_datetime.replace(month=9, day=1, hour=0, minute=0, second=0, microsecond=0) if end_datetime.year == 2026 else end_datetime.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+        # no data before 1.9.2026
+        if start_datetime < end_datetime.replace(year=2026, month=9, day=1, hour=0, minute=0, second=0, microsecond=0):
+            start_datetime = end_datetime.replace(year=2026, month=9, day=1, hour=0, minute=0, second=0, microsecond=0)
 
         total_thermal_consumption_end = thermal_value #Registry.getItemState(thermal_item).doubleValue()
         total_thermal_consumption_start = ToolboxHelper.getPersistedState(thermal_item, start_datetime).doubleValue()

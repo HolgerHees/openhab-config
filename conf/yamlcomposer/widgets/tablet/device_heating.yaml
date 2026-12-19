@@ -13,7 +13,7 @@ widgets:
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige
+          default: pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige
           label: Betriebstatusanzeige
           name: item_betriebsstatus
           required: false

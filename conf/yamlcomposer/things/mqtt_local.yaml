@@ -7,6 +7,8 @@ things:
     config:
       host: ${ENV.CUSTOM_MQTT_LOCAL}
       secure: false
+      qos: 1
+      enableDiscovery: false
 
   mqtt:topic:mosquitto:system_service:
     bridge: mqtt:broker:mosquitto
@@ -65,7 +67,7 @@ things:
     channels:
       solarRadiation:
         type: number
-        label: Sonnentemperatur
+        label: Sonnenstrahlung
         config:
           stateTopic: ecowitt/8813BF4638DF/#
           transformationPattern:
@@ -82,7 +84,7 @@ things:
           stateTopic: mobile_sensor/temperature
       humidity:
         type: number
-        label: Temperatur
+        label: Luftfeuchtigkeit
         config:
           stateTopic: mobile_sensor/humidity
 
@@ -136,6 +138,12 @@ things:
         label: Status
         config:
           stateTopic: nuki/43347577/state
+      unlocked:
+        type: switch
+        label: Entriegelt
+        config:
+          stateTopic: nuki/43347577/state
+          transformationPattern: "PY(|'OFF' if input == '1' else 'ON')"
       mode:
         type: number
         label: Modus
@@ -197,7 +205,7 @@ things:
       #      - "PY(|int(input)/60.0)"
       ertragAktuell:
         type: number
-        label: Ertrag Aktuel
+        label: Ertrag Aktuell
         config:
           stateTopic: ebusd/WRSol/ErtragAktuell
       #ertragGesamt:

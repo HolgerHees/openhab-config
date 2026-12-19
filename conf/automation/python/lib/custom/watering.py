@@ -40,7 +40,7 @@ class WateringHelper:
 
     @staticmethod
     def getState(device_name, value = None):
-        plant_tresholds = Registry.getItemState("p" + device_name  + "_Tresholds").toString()
+        plant_tresholds = Registry.getItemState("p" + device_name  + "_Thresholds").toString()
         plant_tresholds = plant_tresholds.split(",")
 
         if len(plant_tresholds) != 3:

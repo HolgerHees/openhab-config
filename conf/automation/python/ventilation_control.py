@@ -44,29 +44,46 @@ class StateReset:
     ]
 )
 class ErrorMessage:
-    def execute(self, module, input):
-        lastError = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_LastError").getZonedDateTime()
-        lastSuccess = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_LastSuccess").getZonedDateTime()
+    def _getTime(self, item_name):
+        state = Registry.getItemState(item_name)
+        return None if isinstance(state, scope.UnDefType) else state.getZonedDateTime()
 
+    def execute(self, module, input):
         thing = Registry.getThing("modbus:poller:ventilation:input")
         if thing.getStatus().toString() != "ONLINE":
-            info = thing.getStatusInfo()
-            Registry.getItem("eOther_Error_Ventilation_Message").postUpdateIfDifferent("Thing: ComfoAir offline")
-        elif lastError > lastSuccess:
-            Registry.getItem("eOther_Error_Ventilation_Message").postUpdateIfDifferent("Thing: ComfoClime offline")
+            Registry.getItem("pOther_Error_Ventilation_Message").postUpdateIfDifferent("Thing: ComfoAir offline")
+            return
+
+        lastError = self._getTime("pGF_Utilityroom_Ventilation_Clime_LastError")
+        lastSuccess = self._getTime("pGF_Utilityroom_Ventilation_Clime_LastSuccess")
+
+        # Fehler ohne späteren Erfolg -> offline. Kein Fehler bekannt -> ok.
+        if lastError is not None and (lastSuccess is None or lastError > lastSuccess):
+            Registry.getItem("pOther_Error_Ventilation_Message").postUpdateIfDifferent("Thing: ComfoClime offline")
         else:
-            Registry.getItem("eOther_Error_Ventilation_Message").postUpdateIfDifferent("")
+            Registry.getItem("pOther_Error_Ventilation_Message").postUpdateIfDifferent("")
 
 @rule(
     triggers = [
         SystemStartlevelTrigger(80),
         ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Error"),
-        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Filter_Dirty")
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Filter_Dirty"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Error_1"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Error_2"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Error_3"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Error_4"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Error_5")
     ]
 )
 class StateMessage:
     def execute(self, module, input):
-        if Registry.getItemState("pGF_Utilityroom_Ventilation_Error") == scope.ON:
+        errors = [Registry.getItemState("pGF_Utilityroom_Ventilation_Error_{}".format(i)) for i in range(1, 6)]
+        error_codes = [0 if isinstance(state, scope.UnDefType) else state.intValue() for state in errors]
+
+        # 79 = "Ankündigung das Filter in Kürze gewechselt werden muss"
+        is_only_filter_warning = sorted(error_codes) == [0, 0, 0, 0, 79]
+
+        if Registry.getItemState("pGF_Utilityroom_Ventilation_Error") == scope.ON and not is_only_filter_warning:
             msg = "Error"
         elif Registry.getItemState("pGF_Utilityroom_Ventilation_Filter_Dirty") == scope.ON:
             msg = "Filter"
@@ -79,7 +96,7 @@ class StateMessage:
         SystemStartlevelTrigger(80),
         ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Mode"),
         ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Fan_Level"),
-        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Clime_Headpump_Status")
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Clime_Heatpump_Status")
     ]
 )
 class SummaryMessage:
@@ -87,7 +104,7 @@ class SummaryMessage:
         mode = Registry.getItemState("pGF_Utilityroom_Ventilation_Mode")
         fan_level = Registry.getItemState("pGF_Utilityroom_Ventilation_Fan_Level")
 
-        status = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Headpump_Status")
+        status = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Heatpump_Status")
         power = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Power")
         state_msg = Transformation.transform("MAP", "ventilation_clime_state.map", status.toString()) if power == scope.ON else "Ausgeschaltet"
 
@@ -98,13 +115,13 @@ class SummaryMessage:
 @rule(
     triggers = [
         SystemStartlevelTrigger(80),
-        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Clime_Incomming_Airflow"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Clime_Incoming_Airflow"),
         ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Clime_Outgoing_Airflow")
     ]
 )
 class AirflowMessage:
     def execute(self, module, input):
-        incomming = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Incomming_Airflow")
+        incomming = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Incoming_Airflow")
         outgoing = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Outgoing_Airflow")
 
         msg = "→ {}m³/h, ← {}m³/h".format(incomming.format("%d"),outgoing.format("%d"))
@@ -310,7 +327,7 @@ class FanLevel:
         current_level = new_level = Registry.getItemState("pGF_Utilityroom_Ventilation_Fan_Level").intValue()
 
         if eventSourceItem == "pGF_Utilityroom_Ventilation_Fan_Level":
-            if "FanLevelAutomatic" in input['event'].getSource():
+            if input['event'].getSource() == "FanLevelAutomatic":
                 return
             Registry.getItem("pGF_Utilityroom_Ventilation_Mode").postUpdate(VentilationHelper.STATE_MODE_MANUAL)
         else:
@@ -372,13 +389,13 @@ class FanLevel:
 class ComfoInitializer:
     def buildTriggers(self):
         triggers = [ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Mode"), ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_Clime_Season")]
-        for item in Registry.getItem("eOther_Target_Temperatures").getAllMembers():
+        for item in Registry.getItem("gOther_Target_Temperatures").getAllMembers():
             triggers.append(ItemStateChangeTrigger(item.getName()))
         return triggers
 
     def execute(self, module, input):
         max_temperature = 0.0
-        for item in Registry.getItem("eOther_Target_Temperatures").getAllMembers():
+        for item in Registry.getItem("gOther_Target_Temperatures").getAllMembers():
             temperature = item.getState().floatValue()
             if temperature > max_temperature:
                 max_temperature = temperature
@@ -386,7 +403,7 @@ class ComfoInitializer:
         is_cooling = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Season").intValue() == VentilationHelper.STATE_CLIME_SEASON_COOLING
         season_offset = 0 if is_cooling else 2
 
-        Registry.getItem("pGF_Utilityroom_Ventilation_Target_Mode").sendCommandIfDifferent(2) # manuell
+        Registry.getItem("pGF_Utilityroom_Ventilation_Target_Mode").sendCommandIfDifferent(2) # External Setpoint
         Registry.getItem("pGF_Utilityroom_Ventilation_Target_Temperature").sendCommandIfDifferent(max_temperature + season_offset)
 
         offset = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Offset").intValue()

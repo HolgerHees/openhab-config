@@ -46,8 +46,6 @@ class RoomState:
 
         self.sensor_temperature = None
 
-        self.unexplained_power = None
-        self.injected_power = None
         self.target_temperature = None
         self.heating_circuit_enabled = None
 
@@ -93,10 +91,8 @@ class RoomState:
     def clone(self):
         return copy.copy(self)
 
-    def refreshHeatingValues(self, sensor_temperature, unexplained_power, injected_power, target_temperature, heating_circuit_enabled):
+    def refreshHeatingValues(self, sensor_temperature, target_temperature, heating_circuit_enabled):
         self.sensor_temperature = sensor_temperature
-        self.unexplained_power = unexplained_power
-        self.injected_power = injected_power
         self.target_temperature = target_temperature
         self.heating_circuit_enabled = heating_circuit_enabled
 
@@ -184,10 +180,6 @@ class RoomState:
         self.is_early_mode = is_early_mode
         self.is_night_mode_possible = is_night_mode_possible
         self.heating_target_info = heating_target_info
-
-    def setUnexplainedPower(self, unexplained_power, injected_power):
-        self.unexplained_power = unexplained_power
-        self.injected_power = injected_power
 
     def isHeatingSupported(self):
         return self.target_temperature is not None

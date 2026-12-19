@@ -2,6 +2,8 @@ import json
 import urllib.parse
 import threading
 import subprocess
+import math
+import traceback
 
 from datetime import datetime, timedelta
 
@@ -24,30 +26,6 @@ solar_map = {
     SunRadiation.DIRECTION_EAST: { "power": 8.90, "azimut": 90.0, "elevation": 45.0, "coefficient": 0.29 },
     SunRadiation.DIRECTION_SOUTH: { "power": 5.44, "azimut": 180.0, "elevation": 25.0, "coefficient": 0.38 }, # 12 x 0.41 & 4 x 0.29
     SunRadiation.DIRECTION_WEST: { "power": 4.45, "azimut": 270.0, "elevation": 45.0, "coefficient": 0.29 }
-}
-
-# https://www-solisinverters-com.translate.goog/global/documentation/Influence_of_Azimuth_and_Tilt_on_Yield_of_PV_System_11281117.html?_x_tr_sl=en&_x_tr_tl=de&_x_tr_hl=de&_x_tr_pto=rq
-azimut_diff_reduction_map = {
-     0: 0.0,
-    15: 0.7,
-    30: 2.8,
-    45: 6.2,
-    60: 10.4,
-    75: 15.6,
-    90: 21.3
-}
-
-elevation_reduction_map = {
-    0: 15.2,
-    10: 8.2,
-    20: 3.4,
-    30: 0.6,
-    40: 0.1,
-    50: 1.9,
-    60: 5.8,
-    70: 11.9,
-    80: 19.8,
-    90: 29.4
 }
 
 """okta_reduction_map = {
@@ -73,7 +51,7 @@ class ExpectedSolar:
     TIMESPAN = 4
 
     def __init__(self):
-        self.check(logger)
+        #self.check(logger)
         #self.fetch(logger)
         pass
 
@@ -98,87 +76,33 @@ class ExpectedSolar:
         #    print(dumped_state.getTimestamp(), dumped_state.getState().doubleValue())
         #print(total)
 
-    def getIntersectionValue(self, value_map, current_value):
-        range_start = None
-        range_end = None
-        for item in value_map.items():
-            if item[0] <= current_value:
-                range_start = item
-            else:
-                range_end = item
-                break
-        if range_end is None:
-            range_end = range_start
-
-        current_value_ratio = (current_value - range_start[0]) * 100 / (range_end[0] - range_start[0]) if range_end[0] != range_start[0] else 0
-        current_factor = range_start[1] + ((range_end[1] - range_start[1]) * current_value_ratio / 100)
-
-        return (100 - current_factor) / 100
-
     def calculateExpectedValue(self, direction, start_time, end_time, direct_radiation, diffuse_radiation, temperature):
+        panel = solar_map[direction]
         duration = (end_time - start_time).total_seconds()
-        mid_time = start_time + timedelta(seconds=int(duration/2))
+        hours = duration / 3600
+        mid_time = start_time + timedelta(seconds=int(duration / 2))
 
         # *** EFFICIENCE BASED ON TEMPERATURE ***
-        efficienceInPercent = (25.0 - temperature) * solar_map[direction]["coefficient"]
-        efficienceFactor = 1 + efficienceInPercent / 100
+        efficienceFactor = 1 + ((25.0 - temperature) * panel["coefficient"]) / 100
+
+        sun_azimut, sun_elevation, min_elevation, min_factor = SunRadiation.getSunData(mid_time.timestamp(), direction)
+        tilt = math.radians(panel["elevation"])
 
         # *** DIRECT RADIATION ***
-        direct_max_power = solar_map[direction]["power"] * direct_radiation / 984       # is the ration between max radiation (984W/m²) and today direct radiation => https://www.sonnenverlauf.de/#/52.3547,13.6254,14/2026.06.21/12:59/1/3
-        direct_max_power = direct_max_power * duration / 3600                           # convert direct_max_power (hour based) to direct_max_power (duration based)
+        active_direct_radiation = 0.0
+        if sun_elevation > 0 and direct_radiation > 0:
+            el = math.radians(sun_elevation)
+            cos_incidence = math.sin(el) * math.cos(tilt) + math.cos(el) * math.sin(tilt) * math.cos(math.radians(sun_azimut - panel["azimut"]))
+            if cos_incidence > 0: # sun is in front of the panel
+                # horizontal direct radiation => direct normal radiation (limited at low sun elevation)
+                dni = min(direct_radiation / max(math.sin(el), math.sin(math.radians(5))), 1000.0)
+                horizon_factor = min_factor if sun_elevation <= min_elevation else 1.0
+                active_direct_radiation = panel["power"] * (dni * cos_incidence) / 984 * hours * horizon_factor * efficienceFactor
 
-        elevation_factor, azimut = SunRadiation.getElevationFactor(mid_time.timestamp(), direction)
-
-        elevation_reduction_factor = self.getIntersectionValue(elevation_reduction_map, solar_map[direction]["elevation"])
-        azimut_reduction_factor = self.getIntersectionValue(azimut_diff_reduction_map, abs(solar_map[direction]["azimut"] - azimut))
-
-        active_direct_radiation = direct_max_power * elevation_reduction_factor * azimut_reduction_factor * elevation_factor * efficienceFactor
-
-        # *** DIFFUSE RADIATION ***
-        diffuse_max_power = solar_map[direction]["power"] * diffuse_radiation / 984     # max solar power * max radiation factor
-        diffuse_max_power = diffuse_max_power * duration / 3600                         # convert diffuse_max_power (hour based) to diffuse_max_power (duration based)
-
-        active_diffuse_radiation = diffuse_max_power * efficienceFactor
+        # *** DIFFUSE RADIATION (isotropic sky) ***
+        active_diffuse_radiation = panel["power"] * (diffuse_radiation * (1 + math.cos(tilt)) / 2) / 984 * hours * efficienceFactor
 
         return active_direct_radiation + active_diffuse_radiation
-
-        """current_max_radiation = astroAction.getTotalRadiation(mid_time).doubleValue()
-        current_max_radiation_factor = ( current_max_radiation * 100 / max_radiation ) / 100    # is the ration between max radiation (1000W/m²) and today max radiation
-
-        # *** SUN CALCULATION
-        current_max_power = solar_map[direction]["power"] * current_max_radiation_factor   # max solar power * max radiation factor
-        current_max_power = current_max_power * duration / 3600                       # convert current_max_power (hour based) to current_max_power (duration based)
-
-        elevation_reduction_factor = self.getIntersectionValue(elevation_reduction_map, solar_map[direction]["elevation"])
-        current_max_power = current_max_power * elevation_reduction_factor            # reduction based on non optimal panel elevation
-
-        azimut_reduction_factor = self.getIntersectionValue(azimut_diff_reduction_map, abs(solar_map[direction]["azimut"] - azimut))
-        current_max_power = current_max_power * azimut_reduction_factor               # reduction based on diff between sun azimut and panel azimut
-
-        current_max_power = current_max_power * elevation_factor                      # reduction based on horizon
-
-        sunshine_ratio = sunshine_duration / 60
-        current_solar_power = current_max_power * sunshine_ratio                      # current_power only during sunshine
-
-        # *** CLOUD CALCULATION
-        current_max_power = solar_map[direction]["power"] * current_max_radiation_factor  # max solar power * max radiation factor
-        current_max_power = current_max_power * duration / 3600                       # convert current_max_power (hour based) to current_max_power (duration based)
-
-        cloud_reduction_factor = self.getIntersectionValue(okta_reduction_map, cloud_okta)
-        current_cloud_power = current_max_power * cloud_reduction_factor     # current_power only during sunshine
-        #if ( weather_code not in [91,92,93,94,95,96,97,98,99]            # Gewitter
-        #     or weather_code not in [90,81,82,83,84,85,86,87,88,89,90]   # Schauer
-        #     or weather_code not in [70,71,72,73,74,75,76,77,78,79]      # Schnee
-        #     or weather_code not in [61,62,63,64,65,66,67,68,69]         # Regen (excl. 60)
-        #     or weather_code not in [51,52,53,54,55,56,57,58,59]         # Sprühregen (excl. 50)
-        #     or weather_code not in [40,41,42,43,44,45,46,47,48,49]      # Nebel
-        #     or weather_code not in [30,31,32,33,34,35,36,37,38,39]      # Staubsturm, Sandsturm, Schneefegen
-        #     or weather_code not in [20,21,22,23,24,25,26,27,28,29]      # nach Sprühregen, Rege, Schnee etc.
-        #     or weather_code not in [10,11,12]                           # Trockenereignisse (excl. 13,14,15,16,17,18,19
-        #     or weather_code not in [4,5,6,7,8,9]                        # Dunst, Rauch, Staub oder Sand (excl. 0,1,2,3,4)
-        #   ):
-
-        return current_solar_power + current_cloud_power"""
 
     def calculateDumpedValues(self, persist, logger, start, end):
         total_expected = 0
@@ -194,15 +118,24 @@ class ExpectedSolar:
         diffuse_radiation_states = Registry.getItem("pOutdoor_WeatherService_Diffuse_Radiation").getPersistence("jdbc").getAllStatesBetween(start,end)
         temperature_states = Registry.getItem("pOutdoor_WeatherService_Temperature").getPersistence("jdbc").getAllStatesBetween(start,end)
 
+        # Reihen über den Zeitstempel verknüpfen, nicht über die Position
+        diffuse_by_time = {s.getTimestamp(): s.getState().intValue() for s in diffuse_radiation_states}
+        temperature_by_time = {s.getTimestamp(): s.getState().doubleValue() for s in temperature_states}
+
         states = {"east": TimeSeries(TimeSeries.Policy.ADD), "south": TimeSeries(TimeSeries.Policy.ADD), "west": TimeSeries(TimeSeries.Policy.ADD)}
-        for i in range(0, len(direct_radiation_states)):
-            #sunshine_state = sunshine_states[i]
-            #sunshine_duration = sunshine_state.getState().doubleValue()
-            #cloud_okta = cloud_states[i].getState().doubleValue()
-            timeslot = direct_radiation_states[i].getTimestamp()
-            direct_radiation = direct_radiation_states[i].getState().intValue()
-            diffuse_radiation = diffuse_radiation_states[i].getState().intValue()
-            temperature = temperature_states[i].getState().doubleValue()
+        for direct_radiation_state in direct_radiation_states:
+            timeslot = direct_radiation_state.getTimestamp()
+            direct_radiation = direct_radiation_state.getState().intValue()
+
+            diffuse_radiation = diffuse_by_time.get(timeslot)
+            if diffuse_radiation is None:
+                logger.warn("No diffuse radiation for {}, slot skipped".format(timeslot))
+                continue
+
+            temperature = temperature_by_time.get(timeslot)
+            if temperature is None:
+                logger.warn("No temperature for {}, slot skipped".format(timeslot))
+                continue
 
             for i in [0, 15, 30, 45]:
                 start_time = timeslot + timedelta(minutes=i)
@@ -211,6 +144,7 @@ class ExpectedSolar:
                 end_time = start_time + timedelta(minutes=15)
 
                 east_expected = self.calculateExpectedValue( SunRadiation.DIRECTION_EAST, start_time, end_time, direct_radiation, diffuse_radiation, temperature)
+
                 states["east"].add(start_time, east_expected)
                 south_expected = self.calculateExpectedValue(SunRadiation.DIRECTION_SOUTH, start_time, end_time, direct_radiation, diffuse_radiation, temperature)
                 states["south"].add(start_time, south_expected)
@@ -218,6 +152,8 @@ class ExpectedSolar:
                 states["west"].add(start_time, west_expected)
 
                 total_expected += east_expected + south_expected + west_expected
+
+        #print(total_expected)
 
         if persist:
             Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_East").getPersistence("jdbc").persist(states["east"])
@@ -241,17 +177,25 @@ class ExpectedSolar:
 class CustomerPrices:
     def __init__(self):
         last_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
-        if last_price:
-            self.last_date = last_price.getTimestamp()
+        self.last_date = last_price.getTimestamp() if last_price else None
         self.fetch(logger)
 
     def fetchData(self, now, logger):
-        logger.info("Epexspot price fetching started")
+        logger.info("Customer price fetching started")
 
-        query = "mutation MyMutation { obtainKrakenToken(input: {email: \"" + customConfigs["octupus_api"]["username"] + "\", password: \"" + customConfigs["octupus_api"]["password"] + "\"}) { token } }"
-        payload = { "query": query, "operationName": "MyMutation" }
+        query = "mutation ObtainToken($email: String!, $password: String!) { obtainKrakenToken(input: {email: $email, password: $password}) { token } }"
+        payload = {
+            "query": query,
+            "operationName": "ObtainToken",
+            "variables": {
+                "email": customConfigs["octupus_api"]["username"],
+                "password": customConfigs["octupus_api"]["password"]
+            }
+        }
         response = HTTP.sendHttpPostRequest(customConfigs["octupus_api"]["url"], "application/json", json.dumps(payload), {}, 10000)
         data = json.loads(response)
+        if "errors" in data:
+            raise Exception("Login failed: {}".format(data["errors"]))
         token = data["data"]["obtainKrakenToken"]["token"]
 
         query = """
@@ -283,8 +227,7 @@ class CustomerPrices:
             "query": query,
             "operationName": "getDayAheadPrices",
             "variables": {
-                "accountNumber": customConfigs["octupus_api"]["account_number"],
-                "from": "2026-01-001T00:00:00+00:00"
+                "accountNumber": customConfigs["octupus_api"]["account_number"]
             }
         }
 
@@ -292,21 +235,34 @@ class CustomerPrices:
         response = HTTP.sendHttpPostRequest(customConfigs["octupus_api"]["url"], "application/json", content, {"Authorization": token}, 10000)
         data = json.loads(response)
 
-        timeslots = []
+        if "errors" in data:
+            raise Exception("Price query failed: {}".format(data["errors"]))
+
+        last_date = None
+        series = TimeSeries(TimeSeries.Policy.ADD)
         for slot in data["data"]["account"]["properties"][0]["electricityMalos"][0]["agreements"][0]["unitRateForecast"]:
             validFrom = datetime.strptime(slot["validFrom"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
             validTo = datetime.strptime(slot["validTo"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
-
-            timeslots.append(validFrom)
-
             price = round(float(slot["unitRateInformation"]["rates"][0]["latestGrossUnitRateCentsPerKwh"]) / 100, 7)
 
-            Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persist(validFrom.astimezone(), price)
-        #print(data)
+            series.add(validFrom.astimezone(), price)
+            last_date = validFrom
 
-        logger.info("Customer prices updated. COUNT: {}".format(len(timeslots)))
+        if series.size() == 0:
+            logger.warn("Customer prices: no slots received")
+            return
 
-        self.last_date = timeslots[-1]
+        Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persist(series)
+
+        logger.info("Customer prices updated. COUNT: {}".format(series.size()))
+
+        self.last_date = last_date
+
+    def _fetchDataSafe(self, now, logger):
+        try:
+            self.fetchData(now, logger)
+        except Exception as e:
+            logger.error("{} fetching failed: {}\n{}".format(self.__class__.__name__, e, traceback.format_exc()))
 
     def fetch(self, logger):
         now = datetime.now().astimezone()
@@ -315,11 +271,11 @@ class CustomerPrices:
         # skip if
         # 1. last_date == tomorrow => we already have all data
         # 2. last_date == today and current < 2pm
-        if self.last_date is not None and ( self.last_date.day == max_date.day or ( self.last_date.day == now.day and now.hour < 14 ) ):
+        if self.last_date is not None and ( self.last_date.date() >= max_date.date() or ( self.last_date.date() == now.date() and now.hour < 14 ) ):
             logger.info("Customer price fetching skipped")
             return
 
-        threading.Thread(target=self.fetchData, args=(now, logger,)).start()
+        threading.Thread(target=self._fetchDataSafe, args=(now, logger,)).start()
 
     def execute(self, module, input):
         self.fetch(self.logger)
@@ -374,8 +330,7 @@ class StockPrices:
         #    #    print( str(slot) + " " + str(value))
 
         last_price = Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
-        if last_price:
-            self.last_date = last_price.getTimestamp()
+        self.last_date = last_price.getTimestamp() if last_price else None
 
         self.fetch(logger)
 
@@ -412,18 +367,31 @@ class StockPrices:
             logger.error(response)
             return
 
-        timeslots = data["unix_seconds"]
-        prices = data["price"]
+        timeslots = data.get("unix_seconds") or []
+        prices = data.get("price") or []
+        if len(timeslots) == 0 or len(timeslots) != len(prices):
+            logger.warn("Epexspot prices: invalid or empty response")
+            return
 
+        series = TimeSeries(TimeSeries.Policy.ADD)
         for i in range(0,len(timeslots)):
-            timeslot = datetime.fromtimestamp(timeslots[i]).astimezone().replace(microsecond=0)
             price = prices[i]
+            if price is None:
+                continue
 
-            Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persist(timeslot, round(price / 1000, 2))
+            timeslot = datetime.fromtimestamp(timeslots[i]).astimezone().replace(microsecond=0)
+            series.add(timeslot, round(price / 1000, 7))
 
-        logger.info("Epexspot prices updated. COUNT: {}".format(len(timeslots)))
+        Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persist(series)
+        logger.info("Epexspot prices updated. COUNT: {}".format(series.size()))
 
         self.last_date = datetime.fromtimestamp(timeslots[-1]).astimezone().replace(microsecond=0)
+
+    def _fetchDataSafe(self, now, logger):
+        try:
+            self.fetchData(now, logger)
+        except Exception as e:
+            logger.error("{} fetching failed: {}\n{}".format(self.__class__.__name__, e, traceback.format_exc()))
 
     def fetch(self, logger):
         now = datetime.now().astimezone()
@@ -432,11 +400,11 @@ class StockPrices:
         # skip if
         # 1. last_date == tomorrow => we already have all data
         # 2. last_date == today and current < 2pm
-        if self.last_date is not None and ( self.last_date.day == max_date.day or ( self.last_date.day == now.day and now.hour < 14 ) ):
+        if self.last_date is not None and ( self.last_date.date() >= max_date.date() or ( self.last_date.date() == now.date() and now.hour < 14 ) ):
             logger.info("Epexspot price fetching skipped")
             return
 
-        threading.Thread(target=self.fetchData, args=(now, logger,)).start()
+        threading.Thread(target=self._fetchDataSafe, args=(now, logger,)).start()
 
     def execute(self, module, input):
         self.fetch(self.logger)

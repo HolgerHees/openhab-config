@@ -18,7 +18,7 @@ vars:
           - !include { file: ../layout/item_buttons.inc.yaml, vars: {title: "Betriebsart", item: "pGF_Utilityroom_Heatpump_HK2_Betriebsart", mappings: "1=Komfort,2=Normal,3=Absenkbetrieb", display: "#'pGF_Utilityroom_Heatpump_Mode'==0"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Betriebsart", item: "pGF_Utilityroom_Heatpump_HK2_Betriebsart", mappings: "1=Komfort,2=Normal,3=Absenkbetrieb", display: "#'pGF_Utilityroom_Heatpump_Mode'!=0"}}
 
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Betriebsstatusanzeige", item: "pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Betriebsstatusanzeige", item: "pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige"}}
 
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Fehlerfrei", item: "pGF_Utilityroom_Heatpump_S_Fehlerfrei", icon: "oh:selfinfo", valuecolor: "#'pGF_Utilityroom_Heatpump_S_Fehlerfrei'==1 ? '#6bc305' : '#d72a2a'", target: {widget: "widget:app_technic_heating_errors"}}}
 

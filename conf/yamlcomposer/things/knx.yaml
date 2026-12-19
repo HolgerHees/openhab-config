@@ -40,7 +40,7 @@ things:
         type: contact
         label: Rauchmelder
         config:
-          ga: 0/4/5
+          ga: <0/4/5
       gasCounter:
         type: number
         label: Gas Counter
@@ -89,26 +89,26 @@ things:
 
   knx:device:bridge:heatpump:
     bridge: knx:ip:bridge
-    label: Waermepumpe
+    label: Wärmepumpe
     channels:
       wpH1Input:
         type: switch
-        label: Waempepumpe H1 Input
+        label: Wärmepumpe H1 Input
         config:
           ga: 0/5/10+<0/5/11
       wpH2Input:
         type: switch
-        label: Waempepumpe H2 Input
+        label: Wärmepumpe H2 Input
         config:
           ga: 0/5/12+<0/5/13
       wpDE1Input:
         type: switch
-        label: Waempepumpe DE1 Input
+        label: Wärmepumpe DE1 Input
         config:
           ga: 0/5/14+<0/5/15
       wpDE2Input:
         type: switch
-        label: Waempepumpe DE2 Input
+        label: Wärmepumpe DE2 Input
         config:
           ga: 0/5/16+<0/5/17
 
@@ -496,7 +496,7 @@ things:
     bridge: knx:ip:bridge
     label: Licht Garten
     channels:
-      garageStreedside:
+      garageStreetside:
         type: switch
         label: Schuppen Strassenseite
         config:
@@ -521,7 +521,7 @@ things:
         label: Terrassen Licht
         config:
           switch: 9/0/12
-          position: 9/0/17+<0/0/18
+          position: 9/0/17+<9/0/18
           increaseDecrease: 9/0/16
       toolshedRight:
         type: switch
@@ -580,7 +580,7 @@ things:
           ga: 1/1/0+<1/1/1
       bathroomRight:
         type: switch
-        label: Badezimmer links
+        label: Badezimmer rechts
         config:
           ga: 1/1/2+<1/1/3
       attic:
@@ -593,7 +593,7 @@ things:
     bridge: knx:ip:bridge
     label: Steckdosen Garten
     channels:
-      streedside:
+      streetside:
         type: switch
         label: Aussensteckdosen vorne
         config:
@@ -676,14 +676,14 @@ things:
           position: <1/2/9
       child1:
         type: rollershutter
-        label: Kindzimmer 1
+        label: Kinderzimmer 1
         config:
           upDown: 1/2/10
           stopMove: 1/2/11
           position: <1/2/12
       child2:
         type: rollershutter
-        label: Kindzimmer 2
+        label: Kinderzimmer 2
         config:
           upDown: 1/2/13
           stopMove: 1/2/14
@@ -705,7 +705,7 @@ things:
         label: Haustür
         config:
           ga: <0/3/5
-      garageStreedside:
+      garageStreetside:
         type: contact
         label: Schuppentür Strasse
         config:
@@ -839,17 +839,17 @@ things:
         type: contact
         label: Geräteschuppen (rechts)
         config:
-          ga: 9/0/21
+          ga: <9/0/21
       toolshedBehind:
         type: contact
         label: Geräteschuppen (hinten)
         config:
-          ga: 9/0/24
+          ga: <9/0/24
       toolshedLeft:
         type: contact
         label: Geräteschuppen (links)
         config:
-          ga: 9/0/27
+          ga: <9/0/27
       main:
         type: switch
         label: Gartenlicht autom.
@@ -876,7 +876,7 @@ things:
         config:
           ga: <1/4/0
 
-  knx:device:bridge:wattering:
+  knx:device:bridge:watering:
     bridge: knx:ip:bridge
     label: Bewässerung Garten
     channels:

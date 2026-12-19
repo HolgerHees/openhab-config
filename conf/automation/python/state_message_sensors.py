@@ -47,7 +47,7 @@ class Sensors:
             group = "Info"
             priority = NotificationHelper.PRIORITY_NOTICE
 
-        msg = ", ".join(list(set(states)))
+        msg = ", ".join(dict.fromkeys(states)) # use 'dict.fromkeys' inset opf 'set' to keep order
 
         if Registry.getItem("pOther_State_Message_Sensors").postUpdateIfDifferent(msg):
             NotificationHelper.sendNotificationToAllAdmins(priority, "Sensoren " + group, msg)
@@ -77,11 +77,11 @@ class Sensors:
             #self.logger.info("SENSOR: {} {}".format(sensor_item_name,Registry.getItem(sensor_item_name).getLastStateUpdate()))
 
         if len(co2_error_states) > 0:
-            Registry.getItem("eOther_Error_CO2_Sensor_Message").postUpdateIfDifferent("Keine Updates mehr seit mehr als 60 Minuten: {}".format(", ".join(co2_error_states)))
+            Registry.getItem("pOther_Error_CO2_Sensor_Message").postUpdateIfDifferent("Keine Updates mehr seit mehr als 60 Minuten: {}".format(", ".join(co2_error_states)))
         else:
-            Registry.getItem("eOther_Error_CO2_Sensor_Message").postUpdateIfDifferent("")
+            Registry.getItem("pOther_Error_CO2_Sensor_Message").postUpdateIfDifferent("")
 
         if len(tf_error_states) > 0:
-            Registry.getItem("eOther_Error_Temperatur_Sensor_Message").postUpdateIfDifferent("Keine Updates mehr seit mehr als 60 Minuten: {}".format(", ".join(tf_error_states)))
+            Registry.getItem("pOther_Error_Temperatur_Sensor_Message").postUpdateIfDifferent("Keine Updates mehr seit mehr als 60 Minuten: {}".format(", ".join(tf_error_states)))
         else:
-            Registry.getItem("eOther_Error_Temperatur_Sensor_Message").postUpdateIfDifferent("")
+            Registry.getItem("pOther_Error_Temperatur_Sensor_Message").postUpdateIfDifferent("")

@@ -7,9 +7,9 @@ vars:
     - !include
       file: ../layout/box.inc.yaml
       vars:
-        title: "='Allgemein • Letztes klingeln [' + dayjs(@@'pOutdoor_Streedside_Gardendoor_Bell_Last_Change').format('DD.MM HH:mm') + ']'"
+        title: "='Allgemein • Letztes klingeln [' + dayjs(@@'pOutdoor_Streetside_Gardendoor_Bell_Last_Change').format('DD.MM HH:mm') + ']'"
         slots:
-            - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Türöffner", item: "pOutdoor_Streedside_Gardendoor_Opener_Timer", iconstate: "@@'pOutdoor_Streedside_Gardendoor_Opener_Timer' != 'ON' ? 'CLOSED' : 'OPEN'", icon: "oh:selfdoor"}}
+            - !include { file: ../layout/item_toggle.inc.yaml, vars: {title: "Türöffner", item: "pOutdoor_Streetside_Gardendoor_Opener_Timer", iconstate: "@@'pOutdoor_Streetside_Gardendoor_Opener_Timer' != 'ON' ? 'CLOSED' : 'OPEN'", icon: "oh:selfdoor"}}
 
     - !include
       file: ../layout/box.inc.yaml

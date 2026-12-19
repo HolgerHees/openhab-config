@@ -1,222 +1,225 @@
 // **** ELECTRICITY METER BASE ****
-Group  eGF_Utilityroom_Electricity_Meter                            "Stromzähler" <selfinfo> (lGF_Utilityroom) ["Sensor"]
-Number:Energy pGF_Utilityroom_Electricity_Meter_Demand				"Zählerstand Bezug [%.1f KWh]"		    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Messurement"] { channel="mqtt:topic:mosquitto:watt_waechter:demand" }
-Number:Energy pGF_Utilityroom_Electricity_Meter_Supply				"Zählerstand Lieferung [%.1f KWh]"	    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Messurement"] { channel="mqtt:topic:mosquitto:watt_waechter:supply" }
-Number:Energy pGF_Utilityroom_Electricity_Meter_Power				  "Zähler Leistung [%.1f W]"	    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Messurement"] { channel="mqtt:topic:mosquitto:watt_waechter:power" }
+Group  eGF_Utilityroom_Electricity_Meter                            "Haus Stromzähler" <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
+Number:Energy pGF_Utilityroom_Electricity_Meter_Demand				"Zählerstand Bezug [%.1f  kWh]"		    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Measurement","Energy"] { channel="mqtt:topic:mosquitto:watt_waechter:demand" }
+Number:Energy pGF_Utilityroom_Electricity_Meter_Supply				"Zählerstand Lieferung [%.1f  kWh]"	    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Measurement","Energy"] { channel="mqtt:topic:mosquitto:watt_waechter:supply" }
+Number:Power pGF_Utilityroom_Electricity_Meter_Power				  "Zähler Leistung [%.1f W]"	    <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Measurement","Power"] { channel="mqtt:topic:mosquitto:watt_waechter:power" }
 
 // **** ELECTRICITY METER HEATPUMP ****
-Group  eGF_Utilityroom_Electricity_Heatpump_Meter                               "Stromzähler"        <selfinfo> (lGF_Utilityroom) ["Sensor"]
-Number:Energy pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Consumption <selfenergy_meter> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Energy"]           {channel="shelly:shellypro3em:energy-meter-headpump-compressor:device#totalEnergy"}
-Number:Power  pGF_Utilityroom_Electricity_Heatpump_Compressor_ActivePower       <selfenergy>       (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Power"]  {channel="shelly:shellypro3em:energy-meter-headpump-compressor:device#accumulatedPower"}
+Group  eGF_Utilityroom_Electricity_Heatpump_Meter                               "Wärmepumpen Stromzähler"        <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
+Number:Energy pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Consumption "Kompressor Zählerstand" <selfenergy_meter> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Measurement","Energy"]    {channel="shelly:shellypro3em:energy-meter-heatpump-compressor:device#totalEnergy"}
+Number:Power  pGF_Utilityroom_Electricity_Heatpump_Compressor_ActivePower       "Kompressor Leistung" <selfenergy>       (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Measurement","Power"]     {channel="shelly:shellypro3em:energy-meter-heatpump-compressor:device#accumulatedPower"}
 
-Number:Energy pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Consumption   <selfenergy_meter>   (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Energy"]           {channel="shelly:shellypro3em:energy-meter-headpump-electro:device#totalEnergy"}
-Number:Power  pGF_Utilityroom_Electricity_Heatpump_Electric_ActivePower         <selfenergy>         (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Power"]  {channel="shelly:shellypro3em:energy-meter-headpump-electro:device#accumulatedPower"}
+Number:Energy pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Consumption   "Heizstab Zählerstand" <selfenergy_meter>   (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Measurement","Energy"]  {channel="shelly:shellypro3em:energy-meter-heatpump-electro:device#totalEnergy"}
+Number:Power  pGF_Utilityroom_Electricity_Heatpump_Electric_ActivePower         "Heizstab Leistung" <selfenergy>         (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Measurement","Power"]   {channel="shelly:shellypro3em:energy-meter-heatpump-electro:device#accumulatedPower"}
 
-Number:Energy pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Consumption       <selfenergy_meter>   (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Energy"]           {channel="shelly:shellyproem50:energy-meter-headpump-main:device#totalEnergy"}
-Number:Power  pGF_Utilityroom_Electricity_Heatpump_Main_ActivePower             <selfenergy>         (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Power"]  {channel="shelly:shellyproem50:energy-meter-headpump-main:device#accumulatedPower"}
+Number:Energy pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Consumption       "Gerät Zählerstand" <selfenergy_meter>   (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Measurement","Energy"]  {channel="shelly:shellyproem50:energy-meter-heatpump-main:device#totalEnergy"}
+Number:Power  pGF_Utilityroom_Electricity_Heatpump_Main_ActivePower             "Gerät Leistung" <selfenergy>         (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Measurement","Power"]   {channel="shelly:shellyproem50:energy-meter-heatpump-main:device#accumulatedPower"}
 
 // **** ELECTRICITY METER COMFOAIR ****
-Number:Energy pGF_Utilityroom_Electricity_Comfoair_Meter_Consumption            <selfenergy_meter>   (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Energy"]           {channel="shelly:shellyproem50:energy-meter-comfoair:device#totalEnergy"}
-Number:Power  pGF_Utilityroom_Electricity_Comfoair_ActivePower                  <selfenergy>         (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Power"]  {channel="shelly:shellyproem50:energy-meter-comfoair:device#accumulatedPower"}
+Group  eGF_Utilityroom_Electricity_Comfoair_Meter                               "Lüftungsanlagen Stromzähler"        <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
+Number:Energy pGF_Utilityroom_Electricity_Comfoair_Meter_Consumption            "Zählerstand" <selfenergy_meter>   (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Measurement","Energy"]  {channel="shelly:shellyproem50:energy-meter-comfoair:device#totalEnergy"}
+Number:Power  pGF_Utilityroom_Electricity_Comfoair_ActivePower                  "Leistung" <selfenergy>         (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Measurement","Power"]   {channel="shelly:shellyproem50:energy-meter-comfoair:device#accumulatedPower"}
 
 // **** SOLAR ****
-Group  eGF_Garage_Solar                     "Solaranlage"             <selfinfo> (lGF_Garage) ["Sensor"]
+Group  eGF_Garage_Solar                     "Solaranlage"             <selfinfo> (lGF_Garage) ["PowerSupply"]
+Group  eGF_Garage_Solar_Storage             "Speicher"                <selfinfo> (eGF_Garage_Solar) ["Battery"]
+Group  eGF_Garage_Solar_Inverter            "Inverter"                <selfinfo> (eGF_Garage_Solar) ["Inverter"]
 
 // **** SOLAR - REST ****
-Number                     pGF_Garage_Solar_Storage_BattSoh                        "Zustand  [%d %%]"       <selfinfo>                  (eGF_Garage_Solar) ["Measurement"]            {channel="http:url:fenecon-slow:batt-tower-soh"}
-Number:ElectricPotential   pGF_Garage_Solar_Storage_BattTowerVoltage               "Spannung [%.2f V]"      <selfenergy>                (eGF_Garage_Solar) ["Voltage"] {channel="http:url:fenecon-slow:batt-tower-voltage"}
-Number:ElectricCurrent     pGF_Garage_Solar_Storage_BattTowerCurrent               "Strom [%.2f A]"         <selfenergy>                (eGF_Garage_Solar) ["Current"] {channel="http:url:fenecon-slow:batt-tower-current"}
+Number                     pGF_Garage_Solar_Storage_BattSoh                        "Zustand  [%d %%]"       <selfinfo>                  (eGF_Garage_Solar_Storage) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower-soh"}
+Number:ElectricPotential   pGF_Garage_Solar_Storage_BattTowerVoltage               "Spannung [%.2f V]"      <selfenergy>                (eGF_Garage_Solar_Storage) ["Measurement","Voltage"] {channel="http:url:fenecon-slow:batt-tower-voltage"}
+Number:ElectricCurrent     pGF_Garage_Solar_Storage_BattTowerCurrent               "Strom [%.2f A]"         <selfenergy>                (eGF_Garage_Solar_Storage) ["Measurement","Current"] {channel="http:url:fenecon-slow:batt-tower-current"}
 
-Number                     pGF_Garage_Solar_Storage_BattTower1Soh                  "Zustand (Turm links) [%d %%]" <selfinfo>            (eGF_Garage_Solar) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower0-soh"}
-Number                     pGF_Garage_Solar_Storage_BattTower1Cycles               "Ladezyklen (Turm links) [%d]" <selfinfo>            (eGF_Garage_Solar) ["Point"]                 {channel="http:url:fenecon-slow:batt-tower0-no-of-cycles"}
-Number                     pGF_Garage_Solar_Storage_BattTower2Soh                  "Zustand (Turm rechts) [%d %%]" <selfinfo>           (eGF_Garage_Solar) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower1-soh"}
-Number                     pGF_Garage_Solar_Storage_BattTower2Cycles               "Ladezyklen (Turm rechts) [%d]" <selfinfo>           (eGF_Garage_Solar) ["Point"]                 {channel="http:url:fenecon-slow:batt-tower1-no-of-cycles"}
+Number                     pGF_Garage_Solar_Storage_BattTower1Soh                  "Zustand (Turm links) [%d %%]" <selfinfo>            (eGF_Garage_Solar_Storage) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower0-soh"}
+Number                     pGF_Garage_Solar_Storage_BattTower1Cycles               "Ladezyklen (Turm links) [%d]" <selfinfo>            (eGF_Garage_Solar_Storage) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower0-no-of-cycles"}
+Number                     pGF_Garage_Solar_Storage_BattTower2Soh                  "Zustand (Turm rechts) [%d %%]" <selfinfo>           (eGF_Garage_Solar_Storage) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower1-soh"}
+Number                     pGF_Garage_Solar_Storage_BattTower2Cycles               "Ladezyklen (Turm rechts) [%d]" <selfinfo>           (eGF_Garage_Solar_Storage) ["Measurement"]           {channel="http:url:fenecon-slow:batt-tower1-no-of-cycles"}
 
-Number                     pGF_Garage_Solar_Inverter_State                          "Status [%s]"           <selfinfo>                  (eGF_Garage_Solar) ["Status"]                {channel="http:url:fenecon-slow:state"}
-String                     pGF_Garage_Solar_Inverter_FemsVersion                    "Version [%s]"          <selfinfo>                  (eGF_Garage_Solar) ["Status"]                {channel="http:url:fenecon-slow:fems-version"}
+Number                     pGF_Garage_Solar_Inverter_State                          "Status [%s]"           <selfinfo>                  (eGF_Garage_Solar_Inverter) ["Status"]                {channel="http:url:fenecon-slow:state"}
+String                     pGF_Garage_Solar_Inverter_FemsVersion                    "Version [%s]"          <selfinfo>                  (eGF_Garage_Solar_Inverter) ["Status","Info"]	       {channel="http:url:fenecon-slow:fems-version"}
 
-Number:Temperature         pGF_Garage_Solar_Inverter_InverterAirTemp                "Wechselrichter"        <temperature>               (eGF_Garage_Solar) ["Temperature"] {channel="http:url:fenecon-slow:inverter-air-temperature"}
-Number:Temperature         pGF_Garage_Solar_Inverter_InverterRadiatorTemp                                   <temperature>               (eGF_Garage_Solar) ["Temperature"] {channel="http:url:fenecon-slow:inverter-radiator-temperature"}
-Number:Temperature         pGF_Garage_Solar_Inverter_BmsBoxTemp                     "BMS Box"               <temperature>               (eGF_Garage_Solar) ["Temperature"] {channel="http:url:fenecon-slow:bms-pack-temperature"}
+Number:Temperature         pGF_Garage_Solar_Inverter_InverterAirTemp                "Wechselrichter"        <temperature>               (eGF_Garage_Solar_Inverter) ["Measurement","Temperature"] {channel="http:url:fenecon-slow:inverter-air-temperature"}
+Number:Temperature         pGF_Garage_Solar_Inverter_InverterRadiatorTemp           "Kühlkörper"            <temperature>               (eGF_Garage_Solar_Inverter) ["Measurement","Temperature"] {channel="http:url:fenecon-slow:inverter-radiator-temperature"}
+Number:Temperature         pGF_Garage_Solar_Inverter_BmsBoxTemp                     "BMS Box"               <temperature>               (eGF_Garage_Solar_Inverter) ["Measurement","Temperature"] {channel="http:url:fenecon-slow:bms-pack-temperature"}
 
-Number:Power               pGF_Garage_Solar_Inverter_ChargerEastActualPower         "Leistung [%d W]"       <selfenergy_solar>          (eGF_Garage_Solar) ["Power"]    {channel="http:url:fenecon-slow:charger0-actual-power"}
-Number:ElectricPotential   pGF_Garage_Solar_Inverter_ChargerEastVoltage             "Spannung [%.2f V]"     <selfenergy_solar>          (eGF_Garage_Solar) ["Voltage"]  {channel="http:url:fenecon-slow:charger0-voltage"}
-Number:ElectricCurrent     pGF_Garage_Solar_Inverter_ChargerEastCurrent             "Strom [%.2f A]"        <selfenergy_solar>          (eGF_Garage_Solar) ["Current"]  {channel="http:url:fenecon-slow:charger0-current"}
-Number:Power               pGF_Garage_Solar_Inverter_ChargerSouthActualPower        "Leistung [%d W]"       <selfenergy_solar>          (eGF_Garage_Solar) ["Power"]    {channel="http:url:fenecon-slow:charger1-actual-power"}
-Number:ElectricPotential   pGF_Garage_Solar_Inverter_ChargerSouthVoltage            "Spannung [%.2f V]"     <selfenergy_solar>          (eGF_Garage_Solar) ["Voltage"]  {channel="http:url:fenecon-slow:charger1-voltage"}
-Number:ElectricCurrent     pGF_Garage_Solar_Inverter_ChargerSouthCurrent            "Strom [%.2f A]"        <selfenergy_solar>          (eGF_Garage_Solar) ["Current"]  {channel="http:url:fenecon-slow:charger1-current"}
-Number:Power               pGF_Garage_Solar_Inverter_ChargerWestActualPower         "Leistung [%d W]"       <selfenergy_solar>          (eGF_Garage_Solar) ["Power"]    {channel="http:url:fenecon-slow:charger2-actual-power"}
-Number:ElectricPotential   pGF_Garage_Solar_Inverter_ChargerWestVoltage             "Spannung [%.2f V]"     <selfenergy_solar>          (eGF_Garage_Solar) ["Voltage"]  {channel="http:url:fenecon-slow:charger2-voltage"}
-Number:ElectricCurrent     pGF_Garage_Solar_Inverter_ChargerWestCurrent             "Strom [%.2f A]"        <selfenergy_solar>          (eGF_Garage_Solar) ["Current"]  {channel="http:url:fenecon-slow:charger2-current"}
+Number:Power               pGF_Garage_Solar_Inverter_ChargerEastActualPower         "Ost Leistung [%d W]"       <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Power"]    {channel="http:url:fenecon-slow:charger0-actual-power"}
+Number:ElectricPotential   pGF_Garage_Solar_Inverter_ChargerEastVoltage             "Ost Spannung [%.2f V]"     <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Voltage"]  {channel="http:url:fenecon-slow:charger0-voltage"}
+Number:ElectricCurrent     pGF_Garage_Solar_Inverter_ChargerEastCurrent             "Ost Strom [%.2f A]"        <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Current"]  {channel="http:url:fenecon-slow:charger0-current"}
+Number:Power               pGF_Garage_Solar_Inverter_ChargerSouthActualPower        "Süd Leistung [%d W]"       <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Power"]    {channel="http:url:fenecon-slow:charger1-actual-power"}
+Number:ElectricPotential   pGF_Garage_Solar_Inverter_ChargerSouthVoltage            "Süd Spannung [%.2f V]"     <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Voltage"]  {channel="http:url:fenecon-slow:charger1-voltage"}
+Number:ElectricCurrent     pGF_Garage_Solar_Inverter_ChargerSouthCurrent            "Süd Strom [%.2f A]"        <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Current"]  {channel="http:url:fenecon-slow:charger1-current"}
+Number:Power               pGF_Garage_Solar_Inverter_ChargerWestActualPower         "West Leistung [%d W]"       <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Power"]    {channel="http:url:fenecon-slow:charger2-actual-power"}
+Number:ElectricPotential   pGF_Garage_Solar_Inverter_ChargerWestVoltage             "West Spannung [%.2f V]"     <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Voltage"]  {channel="http:url:fenecon-slow:charger2-voltage"}
+Number:ElectricCurrent     pGF_Garage_Solar_Inverter_ChargerWestCurrent             "West Strom [%.2f A]"        <selfenergy_solar>          (eGF_Garage_Solar_Inverter) ["Measurement","Current"]  {channel="http:url:fenecon-slow:charger2-current"}
 
 // **** SOLAR - MODBUS ****
-Number                     pGF_Garage_Solar_Storage_EssSoc                         "Ladestand [%d %%]"      <batterylevel>              (eGF_Garage_Solar,gPersistance_Chart,gPersistance_History) ["Measurement"] {channel="http:url:fenecon-slow:ess-soc"}
-Number:Energy              pGF_Garage_Solar_Storage_Capacity                       "Kapazität [%.1f kWh]"   <selfenergy>                (eGF_Garage_Solar) ["Current"]  {channel="http:url:fenecon-slow:ess-capacity"}
-Number:Energy              pGF_Garage_Solar_Storage_EnergySoc                      "Ladestand [%.1f kWh]"   <selfenergy>                (eGF_Garage_Solar) ["Current"]
-Number                     pGF_Garage_Solar_Storage_EssEmergencyReserve            "Notstromreserve [%d %%]" <batterylevel>              (eGF_Garage_Solar,gPersistance_Chart,gPersistance_History) ["Point"] {channel="http:url:fenecon-slow:ess-emergency"}
+Number                     pGF_Garage_Solar_Storage_EssSoc                         "Ladestand [%d %%]"      <batterylevel>              (eGF_Garage_Solar_Storage,gPersistence_Chart,gPersistence_History) ["Measurement","StateOfCharge"] {channel="http:url:fenecon-slow:ess-soc"}
+Number:Energy              pGF_Garage_Solar_Storage_Capacity                       "Kapazität [%.1f kWh]"   <selfenergy>                (eGF_Garage_Solar_Storage) ["Measurement","Energy"]  {channel="http:url:fenecon-slow:ess-capacity"}
+Number:Energy              pGF_Garage_Solar_Storage_EnergySoc                      "Ladestand [%.1f kWh]"   <selfenergy>                (eGF_Garage_Solar_Storage) ["Measurement","Energy"]
+Number                     pGF_Garage_Solar_Storage_EssEmergencyReserve            "Notstromreserve [%d %%]" <batterylevel>             (eGF_Garage_Solar_Storage,gPersistence_Chart,gPersistence_History) ["Status","StateOfCharge"] {channel="http:url:fenecon-slow:ess-emergency"}
 
-Number:Power               pGF_Garage_Solar_Storage_ActivePowerEqual               "Inverter (ActivePowerEqual) [MAP(solar_energy_control.map):%d W]" <selfenergy> (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-control:active-power-equals"}
-Number:Power               pGF_Garage_Solar_Storage_ActivePowerLessOrEqual         "Inverter (ActivePowerLessOrEqual) [MAP(solar_energy_control.map):%d W]" <selfenergy> (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-control:active-power-less-or-equals"}
-Number:Power               pGF_Garage_Solar_Storage_ActivePowerGreaterOrEqual      "Inverter (ActivePowerGreaterOrEqual) [MAP(solar_energy_control.map):%d W]" <selfenergy> (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-control:active-power-greater-or-equals"}
+Number:Power               pGF_Garage_Solar_Storage_ActivePowerEqual               "Inverter (ActivePowerEqual) [MAP(solar_energy_control.map):%d W]" <selfenergy> (eGF_Garage_Solar_Storage) ["Setpoint","Power"]  {channel="http:url:fenecon-control:active-power-equals"}
+Number:Power               pGF_Garage_Solar_Storage_ActivePowerLessOrEqual         "Inverter (ActivePowerLessOrEqual) [MAP(solar_energy_control.map):%d W]" <selfenergy> (eGF_Garage_Solar_Storage) ["Setpoint","Power"]  {channel="http:url:fenecon-control:active-power-less-or-equals"}
+Number:Power               pGF_Garage_Solar_Storage_ActivePowerGreaterOrEqual      "Inverter (ActivePowerGreaterOrEqual) [MAP(solar_energy_control.map):%d W]" <selfenergy> (eGF_Garage_Solar_Storage) ["Setpoint","Power"]  {channel="http:url:fenecon-control:active-power-greater-or-equals"}
 
-Number:Power               pGF_Garage_Solar_Storage_Requested_Grid_Power           "Grid Charge [%d]"       <selfenergy>                (eGF_Garage_Solar)
-String                     pGF_Garage_Solar_Storage_Requested_Grid_Status          "Status [%s]"       <selfenergy>                (eGF_Garage_Solar)
-String                     pGF_Garage_Solar_Storage_Requested_Grid_Details         "Details [%s]"       <selfenergy>                (eGF_Garage_Solar)
+Number:Power               pGF_Garage_Solar_Storage_Requested_Grid_Power           "Grid Charge [%d]"       <selfenergy>                (eGF_Garage_Solar_Storage) ["Setpoint","Power"]
+String                     pGF_Garage_Solar_Storage_Requested_Grid_Status          "Grid Status [%s]"       <selfenergy>                     (eGF_Garage_Solar_Storage) ["Status","Info"]
+String                     pGF_Garage_Solar_Storage_Requested_Grid_Details         "Grid Details [%s]"       <selfenergy>                    (eGF_Garage_Solar_Storage) ["Status","Info"]
 
-Number:Power               pGF_Garage_Solar_Storage_Requested_Max_Solar_Power      "Max Solar Charge [%d W]" <selfenergy>               (eGF_Garage_Solar)
-String                     pGF_Garage_Solar_Storage_Requested_Max_Solar_Status     "Status [%s]"  <selfenergy>                (eGF_Garage_Solar)
-String                     pGF_Garage_Solar_Storage_Requested_Max_Solar_Details    "Details [%s]"  <selfenergy>                (eGF_Garage_Solar)
+Number:Power               pGF_Garage_Solar_Storage_Requested_Max_Solar_Power      "Max Solar Charge [%d W]" <selfenergy>               (eGF_Garage_Solar_Storage) ["Setpoint","Power"]
+String                     pGF_Garage_Solar_Storage_Requested_Max_Solar_Status     "Max Solar Status [%s]"  <selfenergy>                          (eGF_Garage_Solar_Storage) ["Status","Info"]
+String                     pGF_Garage_Solar_Storage_Requested_Max_Solar_Details    "Max Solar Details [%s]"  <selfenergy>                         (eGF_Garage_Solar_Storage) ["Status","Info"]
 
-Switch                     pGF_Garage_Solar_Storage_Discharged_Allowed             "Discharge allowed [%s]" <selfenergy>                (eGF_Garage_Solar)
-String                     pGF_Garage_Solar_Storage_Discharged_Status              "Status [%s]" <selfenergy>                (eGF_Garage_Solar)
-String                     pGF_Garage_Solar_Storage_Discharged_Details             "Details [%s]" <selfenergy>                (eGF_Garage_Solar)
+Switch                     pGF_Garage_Solar_Storage_Discharged_Allowed             "Discharge allowed [%s]" <selfenergy>                (eGF_Garage_Solar_Storage) ["Status"]
+String                     pGF_Garage_Solar_Storage_Discharged_Status              "Discharge Status [%s]" <selfenergy>                           (eGF_Garage_Solar_Storage) ["Status","Info"]
+String                     pGF_Garage_Solar_Storage_Discharged_Details             "Discharge Details [%s]" <selfenergy>                          (eGF_Garage_Solar_Storage) ["Status","Info"]
 
-String                     pGF_Garage_Solar_Storage_Summary_Details                "Details [%s]" <selfenergy>                (eGF_Garage_Solar)
+String                     pGF_Garage_Solar_Storage_Summary_Details                "Summary Details [%s]" <selfenergy>                          (eGF_Garage_Solar_Storage) ["Status","Info"]
 
-Number:Power               pGF_Garage_Solar_Storage_ActivePower                    "Beladung [%d W]"        <selfenergy>                (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:ess-active-power"}
-Number:Power               pGF_Garage_Solar_Storage_ChargerPower                   "Beladung [%d W]"        <selfenergy>                (eGF_Garage_Solar) ["Power"]
-Number:Power               pGF_Garage_Solar_Storage_DischargerPower                "Entladung [%d W]"       <selfenergy>                (eGF_Garage_Solar) ["Power"]
-Number:ElectricPotential   pGF_Garage_Solar_Storage_MinEssVoltage                  "Min Ess Spannung [%.2f V]" <selfenergy>             (eGF_Garage_Solar) ["Voltage"] {channel="http:url:fenecon-slow:min-cell-voltage"}
-Number:ElectricPotential   pGF_Garage_Solar_Storage_MaxEssVoltage                  "Max Ess Spannung [%.2f V]" <selfenergy>             (eGF_Garage_Solar) ["Voltage"] {channel="http:url:fenecon-slow:max-cell-voltage"}
-Number:Temperature         pGF_Garage_Solar_Storage_MinEssTemperature              "Min Ess Temperature [%d °C]" <temperature>          (eGF_Garage_Solar) ["Temperature"] {channel="http:url:fenecon-slow:min-cell-temperature"}
-Number:Temperature         pGF_Garage_Solar_Storage_MaxEssTemperature              "Max Ess Temperature [%d °C]" <temperature>          (eGF_Garage_Solar) ["Temperature"] {channel="http:url:fenecon-slow:max-cell-temperature"}
+Number:Power               pGF_Garage_Solar_Storage_ActivePower                    "Beladung/Entladung [%d W]" <selfenergy>             (eGF_Garage_Solar_Storage) ["Measurement","Power"]  {channel="http:url:fenecon-fast:ess-discharge-power"}
+Number:Power               pGF_Garage_Solar_Storage_ChargerPower                   "Beladung [%d W]"        <selfenergy>                (eGF_Garage_Solar_Storage) ["Measurement","Power"]
+Number:Power               pGF_Garage_Solar_Storage_DischargerPower                "Entladung [%d W]"       <selfenergy>                (eGF_Garage_Solar_Storage) ["Measurement","Power"]
+Number:ElectricPotential   pGF_Garage_Solar_Storage_MinEssVoltage                  "Min Ess Spannung [%.2f V]" <selfenergy>             (eGF_Garage_Solar_Storage) ["Measurement","Voltage"] {channel="http:url:fenecon-slow:min-cell-voltage"}
+Number:ElectricPotential   pGF_Garage_Solar_Storage_MaxEssVoltage                  "Max Ess Spannung [%.2f V]" <selfenergy>             (eGF_Garage_Solar_Storage) ["Measurement","Voltage"] {channel="http:url:fenecon-slow:max-cell-voltage"}
+Number:Temperature         pGF_Garage_Solar_Storage_MinEssTemperature              "Min Ess Temperatur [%d °C]" <temperature>          (eGF_Garage_Solar_Storage) ["Measurement","Temperature"] {channel="http:url:fenecon-slow:min-cell-temperature"}
+Number:Temperature         pGF_Garage_Solar_Storage_MaxEssTemperature              "Max Ess Temperatur [%d °C]" <temperature>          (eGF_Garage_Solar_Storage) ["Measurement","Temperature"] {channel="http:url:fenecon-slow:max-cell-temperature"}
 
-Number:Dimensionless       pGF_Garage_Solar_Inverter_GridEnabled                    "Grid Aktiv  [MAP(solar_grid_mode.map):%s]" <selfinfo> (eGF_Garage_Solar) ["Switch"] {channel="http:url:fenecon-slow:grid-mode"}
+Number:Dimensionless       pGF_Garage_Solar_Inverter_GridEnabled                    "Grid Aktiv  [MAP(solar_grid_mode.map):%d]" <selfinfo> (eGF_Garage_Solar_Inverter) ["Status"] {channel="http:url:fenecon-slow:grid-mode"}
 
-Number:Energy              pGF_Garage_Solar_Inverter_DemandTotalEnergy              "Bezug Total [%.1f kWh]" <selfenergy_solar>         (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-slow:demand-active-energy"}
-Number:Energy              pGF_Garage_Solar_Inverter_SupplyTotalEnergy              "Lieferung Total [%.1f kWh]" <selfenergy_solar>     (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-slow:supply-active-energy"}
+Number:Energy              pGF_Garage_Solar_Inverter_DemandTotalEnergy              "Bezug Total [%.1f kWh]" <selfenergy_solar>         (eGF_Garage_Solar_Inverter) ["Measurement","Energy"]  {channel="http:url:fenecon-slow:demand-active-energy"}
+Number:Energy              pGF_Garage_Solar_Inverter_SupplyTotalEnergy              "Lieferung Total [%.1f kWh]" <selfenergy_solar>     (eGF_Garage_Solar_Inverter) ["Measurement","Energy"]  {channel="http:url:fenecon-slow:supply-active-energy"}
 
-Number:Energy              pGF_Garage_Solar_Inverter_ProductionTotalEnergy          "Erzeugung Total [%.1f kWh]" <selfenergy_solar>     (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-slow:production-active-energy"}
-Number:Power               pGF_Garage_Solar_Inverter_ProductionActivePower          "Erzeugung Aktuell [%d W]" <selfenergy_solar>       (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:production-active-power"}
+Number:Energy              pGF_Garage_Solar_Inverter_ProductionTotalEnergy          "Erzeugung Total [%.1f kWh]" <selfenergy_solar>     (eGF_Garage_Solar_Inverter) ["Measurement","Energy"]  {channel="http:url:fenecon-slow:production-active-energy"}
+Number:Power               pGF_Garage_Solar_Inverter_ProductionActivePower          "Erzeugung Aktuell [%d W]" <selfenergy_solar>       (eGF_Garage_Solar_Inverter) ["Measurement","Power"]  {channel="http:url:fenecon-fast:production-active-power"}
 
-Number:Energy              pGF_Garage_Solar_Inverter_ConsumptionTotalEnergy         "Verbrauch Total [%.1f kWh]" <selfenergy_solar>     (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-slow:consumption-active-energy"}
-Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePower         "Verbrauch Aktuell [%d W]" <selfenergy_solar>       (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:consumption-active-power"}
-Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePowerL1       "Verbrauch Aktuell L1 [%d W]" <selfenergy_solar>    (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:consumption-active-power-l1"}
-Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePowerL2       "Verbrauch Aktuell L2 [%d W]" <selfenergy_solar>    (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:consumption-active-power-l2"}
-Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePowerL3       "Verbrauch Aktuell L3 [%d W]" <selfenergy_solar>    (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:consumption-active-power-l3"}
+Number:Energy              pGF_Garage_Solar_Inverter_ConsumptionTotalEnergy         "Verbrauch Total [%.1f kWh]" <selfenergy_solar>     (eGF_Garage_Solar_Inverter) ["Measurement","Energy"]  {channel="http:url:fenecon-slow:consumption-active-energy"}
+Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePower         "Verbrauch Aktuell [%d W]" <selfenergy_solar>       (eGF_Garage_Solar_Inverter) ["Measurement","Power"]  {channel="http:url:fenecon-fast:consumption-active-power"}
+Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePowerL1       "Verbrauch Aktuell L1 [%d W]" <selfenergy_solar>    (eGF_Garage_Solar_Inverter) ["Measurement","Power"]  {channel="http:url:fenecon-fast:consumption-active-power-l1"}
+Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePowerL2       "Verbrauch Aktuell L2 [%d W]" <selfenergy_solar>    (eGF_Garage_Solar_Inverter) ["Measurement","Power"]  {channel="http:url:fenecon-fast:consumption-active-power-l2"}
+Number:Power               pGF_Garage_Solar_Inverter_ConsumptionActivePowerL3       "Verbrauch Aktuell L3 [%d W]" <selfenergy_solar>    (eGF_Garage_Solar_Inverter) ["Measurement","Power"]  {channel="http:url:fenecon-fast:consumption-active-power-l3"}
 
-Number:Power               pGF_Garage_Solar_Inverter_GridActivePower                "Grid [%d W]"           <selfenergy_grid_out>       (eGF_Garage_Solar) ["Power"]  {channel="http:url:fenecon-fast:grid-active-power"}
-Number:Power               pGF_Garage_Solar_Inverter_SellToGridPower                "Einspeisung [%d W]"    <selfenergy_grid_out>       (eGF_Garage_Solar) ["Power"]
-Number:Power               pGF_Garage_Solar_Inverter_BuyFromGridPower               "Bezug [%d W]"          <selfenergy_grid_in>        (eGF_Garage_Solar) ["Power"]
+Number:Power               pGF_Garage_Solar_Inverter_GridActivePower                "Grid [%d W]"           <selfenergy_grid_out>       (eGF_Garage_Solar_Inverter) ["Measurement","Power"]  {channel="http:url:fenecon-fast:grid-active-power"}
+Number:Power               pGF_Garage_Solar_Inverter_SellToGridPower                "Einspeisung [%d W]"    <selfenergy_grid_out>       (eGF_Garage_Solar_Inverter) ["Measurement","Power"]
+Number:Power               pGF_Garage_Solar_Inverter_BuyFromGridPower               "Bezug [%d W]"          <selfenergy_grid_in>        (eGF_Garage_Solar_Inverter) ["Measurement","Power"]
 
-Switch                     pGF_Garage_Solar_Inverter_Charge_Control                 "Steuerung"                                         (eGF_Garage_Solar)
+Switch                     pGF_Garage_Solar_Inverter_Charge_Control                 "Steuerung"                                         (eGF_Garage_Solar_Inverter) ["Switch"]
 // ************************************************
 
 // **** CAR - MODBUS ****
-Group  eGF_Outdoor_Car                                                              "Auto"                  <selfinfo>                  (lOutdoorOther) ["Sensor"]
-Number:Power               pGF_Outdoor_Car_RequestedPower                           "Beladung [%d W]"       <selfenergy>                (eGF_Outdoor_Car) ["Power"]  { expire="1m,state=999999999" }
-Number:Dimensionless       pGF_Outdoor_Car_EssSoc                                   "Ladestand [%d %%]"     <batterylevel>              (eGF_Outdoor_Car,gPersistance_Chart,gPersistance_History) ["Measurement"]
-Number:Energy              pGF_Outdoor_Car_Capacity                                 "Kapazität [%.1f kWh]"  <selfenergy>                (eGF_Outdoor_Car) ["Current"]
-Number:Energy              pGF_Outdoor_Car_EnergySoc                                "Ladestand [%.1f kWh]"  <selfenergy>                (eGF_Outdoor_Car) ["Current"]
-Switch                     pGF_Outdoor_Car_IsConnected                              "Angeschlossen"                                     (eGF_Outdoor_Car)
+Group  eOutdoor_Car                                                              "Auto"                  <selfinfo>                  (lOutdoor_Carport) ["Car"]
+Number:Power               pOutdoor_Car_RequestedPower                           "Beladung [%d W]"       <selfenergy>                (eOutdoor_Car) ["Measurement","Power"]  { expire="1m,state=999999999" }
+Number:Dimensionless       pOutdoor_Car_EssSoc                                   "Ladestand [%d %%]"     <batterylevel>              (eOutdoor_Car,gPersistence_Chart,gPersistence_History) ["Measurement","StateOfCharge"]
+Number:Energy              pOutdoor_Car_Capacity                                 "Kapazität [%.1f kWh]"  <selfenergy>                (eOutdoor_Car) ["Measurement","Energy"]
+Number:Energy              pOutdoor_Car_EnergySoc                                "Ladestand [%.1f kWh]"  <selfenergy>                (eOutdoor_Car) ["Measurement","Energy"]
+Switch                     pOutdoor_Car_IsConnected                              "Angeschlossen"                                     (eOutdoor_Car) ["Status"]
 
-Switch                     pGF_Outdoor_Car_Charge_Control                           "Steuerung"                                         (eGF_Outdoor_Car)
+Switch                     pOutdoor_Car_Charge_Control                           "Steuerung"                                         (eOutdoor_Car) ["Switch"]
 // ************************************************
 
-Group  pGF_Utilityroom_Electricity_State                                   "Stromstatus"             <selfinfo> (lGF_Utilityroom) ["Sensor"]
+Group  eGF_Utilityroom_Electricity_State                                   "Stromstatus"             <selfinfo> (lGF_Utilityroom) ["Application"]
 
-Number:Currency pGF_Utilityroom_Electricity_State_Total_Demand_Cost        "Gesamtkosten Bezug [%.2f €]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Currency pGF_Utilityroom_Electricity_State_Daily_Demand_Cost        "Tageskosten Bezug [%.2f €]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Currency pGF_Utilityroom_Electricity_State_Total_Demand_Cost        "Gesamtkosten Bezug [%.2f €]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Calculation","Price"]
+Number:Currency pGF_Utilityroom_Electricity_State_Daily_Demand_Cost        "Tageskosten Bezug [%.2f €]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Price"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Total_Demand               "Zählerstand Bezug [%.1f KWh]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_Demand               "Tagesbezug [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Current      "Jahresbezug [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Forecast     "Jahresbezug (Hochrechnung) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Last         "Jahresbezug (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Annual_Demand_Msg          "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_Demand               "Zählerstand Bezug [%.1f  kWh]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_Demand               "Tagesbezug [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Current      "Jahresbezug [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Forecast     "Jahresbezug (Hochrechnung) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Demand_Last         "Jahresbezug (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Annual_Demand_Msg          "Jahresbezug Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Total_Supply               "Zählerstand Lieferung [%.1f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_Supply               "Tageslieferung [%.1f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Supply_Current      "Jahreslieferung [%.0f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Supply_Forecast     "Jahreslieferung (Hochrechnung) [%.0f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Supply_Last         "Jahreslieferung (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Annual_Supply_Msg          "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_Supply               "Zählerstand Lieferung [%.1f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_Supply               "Tageslieferung [%.1f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Supply_Current      "Jahreslieferung [%.0f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Supply_Forecast     "Jahreslieferung (Hochrechnung) [%.0f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Supply_Last         "Jahreslieferung (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Annual_Supply_Msg          "Jahreslieferung Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Total_Consumption          "Zählerstand Verbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_Consumption          "Tagesverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Consumption         "Jahresverbrauch [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Annual_Consumption_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_Consumption          "Zählerstand Verbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_Consumption          "Tagesverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Consumption         "Jahresverbrauch [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Annual_Consumption_Msg "Jahresverbrauch Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Total_Production           "Zählerstand Ertrag [%.1f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_Production           "Tagesertrag [%.1f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Production         "Jahresverbrauch [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Production_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Annual_Production_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Annual_Production_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_Production           "Zählerstand Ertrag [%.1f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_Production           "Tagesertrag [%.1f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Production         "Jahresertrag [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Production_Forecast   "Jahresertrag (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Annual_Production_Last "Jahresertrag (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Annual_Production_Msg "Jahresertrag Info [%s kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Total_East_Production      "Zählerstand Ertrag Ost [%.1f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_East_Production      "Tagesertrag Ost [%.1f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Total_South_Production     "Zählerstand Ertrag Süd [%.1f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_South_Production     "Tagesertrag Süd [%.1f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Total_West_Production      "Zählerstand Ertrag West [%.1f KWh]"	<selfenergy_grid_out> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Daily_West_Production      "Tagesertrag West [%.1f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_East_Production      "Zählerstand Ertrag Ost [%.1f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_East_Production      "Tagesertrag Ost [%.1f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_South_Production     "Zählerstand Ertrag Süd [%.1f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_South_Production     "Tagesertrag Süd [%.1f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Total_West_Production      "Zählerstand Ertrag West [%.1f  kWh]"	<selfenergy_grid_out> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Daily_West_Production      "Tagesertrag West [%.1f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_House_Total_Consumption    "Zählerstand Verbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_House_Daily_Consumption    "Tagesverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_House_Annual_Consumption   "Jahresverbrauch [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_House_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_House_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_House_Annual_Consumption_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Power  pGF_Utilityroom_Electricity_State_House_ActivePower          "Verbrauch [%.0f W]"   <selfenergy>       (pGF_Utilityroom_Electricity_State) ["Power"]
+Number:Energy pGF_Utilityroom_Electricity_State_House_Total_Consumption    "Haus Zählerstand Verbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_House_Daily_Consumption    "Haus Tagesverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_House_Annual_Consumption   "Haus Jahresverbrauch [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_House_Annual_Consumption_Forecast   "Haus Jahresverbrauch (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_House_Annual_Consumption_Last "Haus Jahresverbrauch (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_House_Annual_Consumption_Msg "Haus Jahresverbrauch Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
+Number:Power  pGF_Utilityroom_Electricity_State_House_ActivePower          "Haus Verbrauch [%.0f W]"   <selfenergy>       (eGF_Utilityroom_Electricity_State) ["Measurement","Power"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Total_Consumption "Zählerstand Verbrauch [%.1f KWh]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Daily_Consumption "Tagesverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption "Jahresverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Total_Consumption "Wärmepumpe Zählerstand Verbrauch [%.1f  kWh]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Daily_Consumption "Wärmepumpe Tagesverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption "Wärmepumpe Jahresverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Forecast   "Wärmepumpe Jahresverbrauch (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Last "Wärmepumpe Jahresverbrauch (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Msg "Wärmepumpe Jahresverbrauch Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_ActivePower       "Verbrauch [%.0f W]"   <selfenergy>       (pGF_Utilityroom_Electricity_State) ["Power"]
-Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_Main_ActivePower "Verbrauch [%.0f W]"   <selfenergy>       (pGF_Utilityroom_Electricity_State) ["Power"]
-Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_Compressor_ActivePower "Verbrauch [%.0f W]"   <selfenergy>       (pGF_Utilityroom_Electricity_State) ["Power"]
-Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_Electric_ActivePower "Verbrauch [%.0f W]"   <selfenergy>       (pGF_Utilityroom_Electricity_State) ["Power"]
+Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_ActivePower       "Wärmepumpe Verbrauch [%.0f W]"   <selfenergy>       (eGF_Utilityroom_Electricity_State) ["Measurement","Power"]
+Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_Main_ActivePower "Wärmepumpe Gerät Verbrauch [%.0f W]"   <selfenergy>       (eGF_Utilityroom_Electricity_State) ["Measurement","Power"]
+Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_Compressor_ActivePower "Wärmepumpe Kompressor Verbrauch [%.0f W]"   <selfenergy>       (eGF_Utilityroom_Electricity_State) ["Measurement","Power"]
+Number:Power  pGF_Utilityroom_Electricity_State_Heatpump_Electric_ActivePower "Wärmepumpe Heizstab Verbrauch [%.0f W]"   <selfenergy>       (eGF_Utilityroom_Electricity_State) ["Measurement","Power"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Total_Consumption "Zählerstand Verbrauch [%.1f KWh]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Daily_Consumption "Tagesverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption "Jahresverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Total_Consumption "Heizen Zählerstand Verbrauch [%.1f  kWh]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Daily_Consumption "Heizen Tagesverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption "Heizen Jahresverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption_Forecast   "Heizen Jahresverbrauch (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption_Last "Heizen Jahresverbrauch (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption_Msg "Heizen Jahresverbrauch Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption   "Zählerstand Verbrauch [%.1f KWh]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Daily_Consumption   "Tagesverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption "Jahresverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption   "Warmwasser Zählerstand Verbrauch [%.1f  kWh]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Daily_Consumption   "Warmwasser Tagesverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption "Warmwasser Jahresverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption_Forecast   "Warmwasser Jahresverbrauch (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption_Last "Warmwasser Jahresverbrauch (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption_Msg "Warmwasser Jahresverbrauch Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Total_Consumption "Zählerstand Verbrauch [%.1f KWh]"		<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State,gPersistance_Chart,gPersistance_History) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Daily_Consumption "Tagesverbrauch [%.1f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption "Jahresverbrauch [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption_Forecast   "Jahresverbrauch (Forecast) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String        pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption_Msg "Jahresverbrauch [%s KWh]"	<selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Total_Consumption "Lüftungsanlage Zählerstand Verbrauch [%.1f  kWh]"		<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State,gPersistence_Chart,gPersistence_History) ["Measurement","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Daily_Consumption "Lüftungsanlage Tagesverbrauch [%.1f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption "Lüftungsanlage Jahresverbrauch [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption_Forecast   "Lüftungsanlage Jahresverbrauch (Forecast) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption_Last "Lüftungsanlage Jahresverbrauch (Letztes Jahr) [%.0f  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+String        pGF_Utilityroom_Electricity_State_Comfoair_Annual_Consumption_Msg "Lüftungsanlage Jahresverbrauch Info [%s  kWh]"	<selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Power  pGF_Utilityroom_Electricity_State_Comfoair_ActivePower       "Verbrauch [%.0f W]"   <selfenergy>       (pGF_Utilityroom_Electricity_State) ["Power"]
+Number:Power  pGF_Utilityroom_Electricity_State_Comfoair_ActivePower       "Lüftungsanlage Verbrauch [%.0f W]"   <selfenergy>       (eGF_Utilityroom_Electricity_State) ["Measurement","Power"]
 
-Number pGF_Utilityroom_Electricity_State_Autarky                           "Autarkie [%.0f %%]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number pGF_Utilityroom_Electricity_State_Ratio                             "Eigenverbrauch [%.0f %%]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number pGF_Utilityroom_Electricity_State_Autarky                           "Autarkie [%.0f %%]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation"]
+Number pGF_Utilityroom_Electricity_State_Ratio                             "Eigenverbrauch [%.0f %%]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation"]
 
-String pGF_Utilityroom_Electricity_State_Demand_Msg                        "Bezug [%s]" <selfenergy_grid_in> (pGF_Utilityroom_Electricity_State) ["Point"]
-String pGF_Utilityroom_Electricity_State_Supply_Msg                        "Einspeisung [%s]" <selfenergy_grid_out> (pGF_Utilityroom_Electricity_State) ["Point"]
-String pGF_Utilityroom_Electricity_State_Production_Msg                    "Erzeugung [%s]" <selfenergy_production> (pGF_Utilityroom_Electricity_State) ["Point"]
-String pGF_Utilityroom_Electricity_State_Consumption_Msg                   "Verbrauch [%s]" <selfenergy> (pGF_Utilityroom_Electricity_State) ["Point"]
-String pGF_Utilityroom_Electricity_State_Battery_Msg                       "Batterie [%s]" <selfbattery-60> (pGF_Utilityroom_Electricity_State) ["Point"]
+String pGF_Utilityroom_Electricity_State_Demand_Msg                        "Bezug [%s]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
+String pGF_Utilityroom_Electricity_State_Supply_Msg                        "Einspeisung [%s]" <selfenergy_grid_out> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
+String pGF_Utilityroom_Electricity_State_Production_Msg                    "Erzeugung [%s]" <selfenergy_production> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
+String pGF_Utilityroom_Electricity_State_Consumption_Msg                   "Verbrauch [%s]" <selfenergy> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
+String pGF_Utilityroom_Electricity_State_Battery_Msg                       "Batterie [%s]" <selfbattery-60> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-String pGF_Utilityroom_Electricity_State_Message                           "Status [%s]"                   <selfinfo> (pGF_Utilityroom_Electricity_State) ["Point"]
+String pGF_Utilityroom_Electricity_State_Message                           "Status [%s]"                   <selfinfo> (eGF_Utilityroom_Electricity_State) ["Status","Info"]
 
-Number:Energy pGF_Utilityroom_Electricity_Storage_Solar_Soc                "Ladestand Solar [%.2f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_Storage_Grid_Soc                 "Ladestand Grid [%.2f kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:EnergyPrice pGF_Utilityroom_Electricity_Storage_Price               "Gridpreis (Storage) [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
-Number:EnergyPrice pGF_Utilityroom_Electricity_Stock_Price                 "Börsenpreis [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
-Number:EnergyPrice pGF_Utilityroom_Electricity_Customer_Price              "Endkundenpreis [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_Storage_Solar_Soc                "Ladestand Solar [%.2f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_Storage_Grid_Soc                 "Ladestand Grid [%.2f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]
+Number:EnergyPrice pGF_Utilityroom_Electricity_Storage_Price               "Gridpreis (Storage) [%.2f €/kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Price"]
+Number:EnergyPrice pGF_Utilityroom_Electricity_Stock_Price                 "Börsenpreis [%.2f €/kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Forecast","Price"]
+Number:EnergyPrice pGF_Utilityroom_Electricity_Customer_Price              "Endkundenpreis [%.2f €/kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Forecast","Price"]
 
-String pGF_Utilityroom_Electricity_Cached_Inverter_Energy_State            "Status [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
+String pGF_Utilityroom_Electricity_Cached_Inverter_Energy_State            "Wechselrichter Status [%s]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Status"]
 
-Number:Energy pGF_Utilityroom_Electricity_Expected_Solar_East              "Ertrag Ost [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_Expected_Solar_South             "Ertrag Süd [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
-Number:Energy pGF_Utilityroom_Electricity_Expected_Solar_West              "Ertrag West [%.2f €/kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_Expected_Solar_East              "Ertrag Ost (Vorhersage) [%.2f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_Expected_Solar_South             "Ertrag Süd (Vorhersage) [%.2f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Forecast","Energy"]
+Number:Energy pGF_Utilityroom_Electricity_Expected_Solar_West              "Ertrag West (Vorhersage) [%.2f kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State,gPersistence_Forecast) ["Forecast","Energy"]
 
-Number:Energy pGF_Utilityroom_Electricity_Charge_Offset                    "Überladung [%d kWh]"     <selfenergy_solar> (pGF_Utilityroom_Electricity_State) ["Point"]
+Number:Energy pGF_Utilityroom_Electricity_Charge_Offset                    "Überladung [%d kWh]"     <selfenergy_solar> (eGF_Utilityroom_Electricity_State) ["Calculation","Energy"]

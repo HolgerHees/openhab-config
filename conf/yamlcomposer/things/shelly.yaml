@@ -55,19 +55,19 @@ things:
       deviceIp: ${ENV.CUSTOM_SHELLY_SOCKET_9_IP}
       password: !literal ${ENV:CUSTOM_SHELLY_SOCKET_PASSWORD}
 
-  shelly:shellypro3em:energy-meter-headpump-compressor:
+  shelly:shellypro3em:energy-meter-heatpump-compressor:
     label: "Wärmepumpe Stromzähler Kompressor"
     config:
       deviceIp: ${ENV.CUSTOM_SHELLY_ENERGY_METER_HEADPUMP_COMPRESSOR_IP}
       password: !literal ${ENV:CUSTOM_SHELLY_ENERGY_METER_PASSWORD}
 
-  shelly:shellypro3em:energy-meter-headpump-electro:
+  shelly:shellypro3em:energy-meter-heatpump-electro:
     label: "Wärmepumpe Stromzähler Elektroheizung"
     config:
       deviceIp: ${ENV.CUSTOM_SHELLY_ENERGY_METER_HEADPUMP_ELECTRIC_IP}
       password: !literal ${ENV:CUSTOM_SHELLY_ENERGY_METER_PASSWORD}
 
-  shelly:shellyproem50:energy-meter-headpump-main:
+  shelly:shellyproem50:energy-meter-heatpump-main:
     label: "Wärmepumpe Stromzähler Gerät"
     config:
       deviceIp: ${ENV.CUSTOM_SHELLY_ENERGY_METER_HEADPUMP_MAIN_IP}

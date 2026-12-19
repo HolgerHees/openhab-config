@@ -59,7 +59,7 @@ class Heating:
                  heating_state_item_name, heating_temperature_pipe_out_item_name, heating_temperature_pipe_in_item_name,
                  presence_status_item_name, heating_reduction_item_name,
                  temperature_sensor_item_name_placeholder, temperature_target_item_name_placeholder,
-                 heating_hk_item_name_placeholder, heating_circuit_item_name_placeholder, heating_demand_item_name_placeholder, heating_unexplained_power_item_name_placeholder, heating_injected_power_item_name_placeholder):
+                 heating_hk_item_name_placeholder, heating_circuit_item_name_placeholder, heating_demand_item_name_placeholder, heating_injected_energy_item_name_placeholder):
         self.building = building
 
         self.data_item_name = data_item_name
@@ -84,8 +84,7 @@ class Heating:
         self.heating_hk_item_name_placeholder = heating_hk_item_name_placeholder
         self.heating_circuit_item_name_placeholder = heating_circuit_item_name_placeholder
         self.heating_demand_item_name_placeholder = heating_demand_item_name_placeholder
-        self.heating_unexplained_power_item_name_placeholder = heating_unexplained_power_item_name_placeholder
-        self.heating_injected_power_item_name_placeholder = heating_injected_power_item_name_placeholder
+        self.heating_injected_energy_item_name_placeholder = heating_injected_energy_item_name_placeholder
 
         self.now = datetime.now().astimezone()
         self.java_now = Java_ZonedDateTime.now()
@@ -100,7 +99,7 @@ class Heating:
 
         # Load or initialize state structure
         json_data = Registry.getItemState(self.data_item_name)
-        if json_data == scope.NULL or json_data == scope.UNDEF:
+        if isinstance(json_data, scope.UnDefType):
             room_states = {}
             for room_id, room in self.building.rooms.items():
                 current_temperature = self._getAverageTemperature(self.temperature_sensor_item_name_placeholder.format(room_id))
@@ -227,8 +226,6 @@ class Heating:
             room_state.refreshTransitionContactStateMap(contact_states, any(contact_states.values()))
 
             current_temperature = self._getAverageTemperature(self.temperature_sensor_item_name_placeholder.format(room_id), 300)
-            unexplained_power = Registry.getItemState(self.heating_unexplained_power_item_name_placeholder.format(room_id)).doubleValue()
-            injected_power = Registry.getItemState(self.heating_injected_power_item_name_placeholder.format(room_id)).doubleValue()
 
             if room.heatingVolume is not None:
                 target_temperature = round(Registry.getItemState(self.temperature_target_item_name_placeholder.format(room_id)).doubleValue(), 2)
@@ -242,7 +239,7 @@ class Heating:
 
             room_state.refreshBufferOffsets(room)
 
-            room_state.refreshHeatingValues(current_temperature, unexplained_power, injected_power, target_temperature, heating_circuit_enabled)
+            room_state.refreshHeatingValues(current_temperature, target_temperature, heating_circuit_enabled)
 
             room_state.refreshOpenTransitionsMap(self._calculateOpenTransitionsMap(room, room_state, open_window_start_time, max_ending_threshold))
 
@@ -260,12 +257,12 @@ class Heating:
         self.building_state.setGroundTemperature(self.GROUND_TEMPERATURES_PER_MONTH[self.now.month])
 
         ventilation_volume = Registry.getItemState(self.ventilation_volume_item_name)
-        if ventilation_volume != scope.NULL and ventilation_volume != scope.UNDEF:
-            ventilation_volume = ventilation_volume.intValue()
-            ventilation_temperature_incoming = Registry.getItemState(self.ventilation_incoming_temperature_item_name).doubleValue()
-        else:
+        if isinstance(ventilation_volume, scope.UnDefType):
             ventilation_volume = 0
             ventilation_temperature_incoming = None
+        else:
+            ventilation_volume = ventilation_volume.intValue()
+            ventilation_temperature_incoming = Registry.getItemState(self.ventilation_incoming_temperature_item_name).doubleValue()
 
         self.building_state.setVentilationVolume(ventilation_volume, ventilation_temperature_incoming)
 
@@ -642,12 +639,7 @@ class Heating:
 
             # *** DETECT UNEXPLAINED INJECTION ***
             injected = _cleanup_volume + _cleanup_wall_inner + _cleanup_wall_outer + _cleanup_floor
-            p = injected / timespan_in_hours if timespan_in_hours > 0 else 0.0
-            a = min(timespan_in_hours / self.OBSERVER_TAU_H, 1.0)
-            unexplained_power = room_state.unexplained_power * (1 - a) + p * a
-            room_state.setUnexplainedPower(unexplained_power, injected)
-            Registry.getItem(self.heating_unexplained_power_item_name_placeholder.format(room.name)).postUpdateIfDifferent(unexplained_power)
-            Registry.getItem(self.heating_injected_power_item_name_placeholder.format(room.name)).postUpdateIfDifferent(injected)
+            Registry.getItem(self.heating_injected_energy_item_name_placeholder.format(room.name)).postUpdateIfDifferent(injected)
             # ***********************
 
             if is_debug:
@@ -711,6 +703,8 @@ class Heating:
             outdoor_data = self.outdoor_data[str(int(round(t * 60, 0)))]
 
             for room_id, room, heated_room_state in heated_room_states:
+                OBSERVER_LOWER_DEADBAND, _ = self._getObserverDeadband(room)
+
                 passive_room_state = passive_building_state.room_states[room_id]
 
                 _peak_missing, _is_heating, _last_temp = _tmp[room_id]

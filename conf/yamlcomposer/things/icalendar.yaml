@@ -12,9 +12,9 @@ things:
     bridge: icalendar:calendar:muellabfuhr
     label: Müllentsorgungstermine
     config:
-      maxEvents: 4
+      maxEvents: 3
       refreshTime: 10
       datetimeUnit: DAY
-      datetimeStart: 1
+      datetimeStart: 0
       datetimeEnd: 30
       datetimeRound: true

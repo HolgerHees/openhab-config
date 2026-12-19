@@ -73,7 +73,7 @@ class Timer:
         if timerStatus != "STANDBY":
             msg = "{}{}".format( msg, Transformation.transform("MAP", "robonect_timer_status.map", timerStatus) )
         else:
-            if Registry.getItem("pOutdoor_Mower_NextTimer").getLastStateUpdate() > datetime.now().astimezone() + timedelta(hours=24 * 4):
+            if Registry.getItemState("pOutdoor_Mower_NextTimer").getZonedDateTime() > datetime.now().astimezone() + timedelta(hours=24 * 4):
                 msg = "{}Starte am {}".format(msg, Registry.getItemState("pOutdoor_Mower_NextTimer").getZonedDateTime().strftime("%d.%m %H:%M"))
             else:
                 msg = "{}Starte {}".format(msg, Registry.getItemState("pOutdoor_Mower_NextTimer").getZonedDateTime().strftime("%A %H:%M"))
@@ -94,7 +94,7 @@ class StateMessages:
 
         if Registry.getItemState("pOutdoor_Mower_Winter_Mode") == scope.OFF:
             mower_state = Registry.getItemState("pOutdoor_Mower_Status")
-            if mower_state != scope.NULL and ( mower_state.intValue() == 7 or mower_state.intValue() == 8 or mower_state.intValue() == 98 ):
+            if not isinstance(mower_state, scope.UnDefType) and ( mower_state.intValue() == 7 or mower_state.intValue() == 8 or mower_state.intValue() == 98 ):
                 is_deep_sleep = False
                 if mower_state.intValue() == 98:
                     previous_state = Registry.getItem("pOutdoor_Mower_Status").getLastState()

@@ -4,4 +4,7 @@ Ready=Bereit
 Pause=Pausiert
 Inactive=Inaktiv
 DelayedStart=Verzögerter Start
+ActionRequired=Eingriff nötig
+Error=Fehler
+Aborting=Wird abgebrochen
 =Unbekannt

@@ -18,7 +18,7 @@ class ChargingHelper:
         slot_key = None
         slot_value = None
         for _slot_key, _slot_value in values.items():
-            if slot_value is None or key > _slot_key:
+            if slot_value is None or key >= _slot_key:
                 slot_key = _slot_key
                 slot_value = _slot_value
             elif key < _slot_key:

@@ -28,7 +28,7 @@ class ErrorMessage:
         thing = Registry.getThing("http:url:fenecon-slow")
 
         msg = "Thing: {}".format(thing.getStatusInfo().toString()) if thing.getStatus().toString() != "ONLINE" else ""
-        Registry.getItem("eOther_Error_Solar_Inverter_Message").postUpdateIfDifferent(msg)
+        Registry.getItem("pOther_Error_Solar_Inverter_Message").postUpdateIfDifferent(msg)
 
 @rule(
     triggers = [
@@ -133,7 +133,7 @@ class DailyProductionChargerCalculation:
         source = input['event'].getItemName()
         total_target, daily_target = self.mapping[source]
         time = Registry.getItem(source).getLastStateChange()
-        value = input['event'].getItemState().intValue() / 1000.0
+        value = input['event'].getOldItemState().intValue() / 1000.0
 
         ref_value, ref_time = self.total_value[source]
 

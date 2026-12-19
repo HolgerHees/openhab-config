@@ -2,6 +2,6 @@ Strategies {
 }
 
 Items {
-	gPersistance_History* : strategy = everyChange
+    gPersistence_History* : strategy = everyChange
     gPersistence_Forecast* : strategy = forecast
 }

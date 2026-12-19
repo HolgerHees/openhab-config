@@ -161,7 +161,7 @@ class ArrivingAction:
             return
 
         # no outside motion detector event in the last 60 seconds
-        if Registry.getItem("pOutdoor_Streedside_Frontdoor_Motiondetector_State").getLastStateUpdate() + timedelta(seconds=60) < datetime.now().astimezone():
+        if Registry.getItem("pOutdoor_Streetside_Frontdoor_Motiondetector_State").getLastStateUpdate() + timedelta(seconds=60) < datetime.now().astimezone():
             return
 
         # light was already switched on/off during the last 30 seconds

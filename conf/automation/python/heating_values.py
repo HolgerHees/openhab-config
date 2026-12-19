@@ -20,22 +20,22 @@ import scope
 class ErrorMessage:
     def execute(self, module, input):
         if Registry.getItemState("pGF_Utilityroom_Heatpump_S_Fehlerfrei").intValue() == 0:
-            Registry.getItem("eOther_Error_Heating_Message").postUpdateIfDifferent(Transformation.transform("MAP", "heatpump_fehlerliste.map", Registry.getItemState("pGF_Utilityroom_Heatpump_S_Fehler").toString() ))
+            Registry.getItem("pOther_Error_Heating_Message").postUpdateIfDifferent(Transformation.transform("MAP", "heatpump_fehlerliste.map", Registry.getItemState("pGF_Utilityroom_Heatpump_S_Fehler").toString() ))
             return
 
-        Registry.getItem("eOther_Error_Heating_Message").postUpdateIfDifferent("")
+        Registry.getItem("pOther_Error_Heating_Message").postUpdateIfDifferent("")
 
 @rule(
     triggers = [
         SystemStartlevelTrigger(80),
         ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_Mode"),
-        ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige")
+        ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige")
     ]
 )
 class SummaryMessage:
     def execute(self, module, input):
         mode = Registry.getItemState("pGF_Utilityroom_Heatpump_Mode")
-        status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige")
+        status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige")
 
         msg = "{} - {}".format(Transformation.transform("MAP", "heatpump_mode.map", mode.toString()), Transformation.transform("MAP", "heatpump_betriebstatusanzeige.map", status.toString()))
 
@@ -61,14 +61,14 @@ class HeatpumpSummaryMessage:
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige"),
         ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_WP_Leistungsanforderung"),
         ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_HK2_Vorlaufsolltemperatur")
     ]
 )
 class HeatpumpState:
     def execute(self, module, input):
-        wp_status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige").intValue()
+        wp_status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige").intValue()
         wp_power = Registry.getItemState("pGF_Utilityroom_Heatpump_WP_Leistungsanforderung").doubleValue()
 
         ww_status = hw_status = hk2_status = scope.OFF
@@ -141,7 +141,7 @@ class HeatpumpEnergyState:
             Registry.getItem("pGF_Utilityroom_Heatpump_WW_State_Info").postUpdateIfDifferent("OFF")
 
         if hw_active:
-            wp_status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebstatusanzeige").intValue()
+            wp_status = Registry.getItemState("pGF_Utilityroom_Heatpump_S_Betriebsstatusanzeige").intValue()
             volumenstrom = 2.4 if wp_status == 43 else 0.8 # heizkreis gemessen max 0.723
             msg = "ON, → {} °C, ← {} °C".format(in_temperature, out_temperature)
             Registry.getItem("pGF_Utilityroom_Heatpump_HW_State_Info").postUpdateIfDifferent(msg)
@@ -150,16 +150,16 @@ class HeatpumpEnergyState:
 
         energy_in_kw = volumenstrom * max(in_temperature - out_temperature, 0) * 1.162
 
-        Registry.getItem("pGF_Utilityroom_Heatpump_HW_Energy").postUpdateIfDifferent(energy_in_kw if hw_active else 0)
-        Registry.getItem("pGF_Utilityroom_Heatpump_WW_Energy").postUpdateIfDifferent(energy_in_kw if ww_active else 0)
+        Registry.getItem("pGF_Utilityroom_Heatpump_HW_Power").postUpdateIfDifferent(energy_in_kw if hw_active else 0)
+        Registry.getItem("pGF_Utilityroom_Heatpump_WW_Power").postUpdateIfDifferent(energy_in_kw if ww_active else 0)
 
 #now = datetime.now().astimezone()
-#energy_since_today_morning = Registry.getItem("pGF_Utilityroom_Heatpump_WW_Energy").getPersistence("jdbc").riemannSumBetween(now.replace(hour=0, minute=0, second=0, microsecond=0), now).doubleValue()
-#energy_since_today_morning = energy_since_today_morning / 60 / 60 # KWs => KWh
+#energy_since_today_morning = Registry.getItem("pGF_Utilityroom_Heatpump_WW_Power").getPersistence("jdbc").riemannSumBetween(now.replace(hour=0, minute=0, second=0, microsecond=0), now).doubleValue()
+#energy_since_today_morning = energy_since_today_morning / 60 / 60 # KWs =>  kWh
 #print(energy_since_today_morning)
 
-#Registry.getItem("pGF_Utilityroom_Heatpump_HW_Energy").postUpdateIfDifferent(0)
-#Registry.getItem("pGF_Utilityroom_Heatpump_WW_Energy").postUpdateIfDifferent(0)
+#Registry.getItem("pGF_Utilityroom_Heatpump_HW_Power").postUpdateIfDifferent(0)
+#Registry.getItem("pGF_Utilityroom_Heatpump_WW_Power").postUpdateIfDifferent(0)
 
 @rule(
     triggers = [
@@ -324,13 +324,13 @@ class HeatpumpSolarPower:
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_Solar_Energy_Current"),
+        ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_Solar_Power"),
         ItemStateChangeTrigger("pGF_Utilityroom_Heatpump_Solar_Energy_Daily")
     ]
 )
 class HeatpumpSolarMessage:
     def execute(self, module, input):
-        current = Registry.getItemState("pGF_Utilityroom_Heatpump_Solar_Energy_Current").doubleValue()
+        current = Registry.getItemState("pGF_Utilityroom_Heatpump_Solar_Power").doubleValue()
         daily = Registry.getItemState("pGF_Utilityroom_Heatpump_Solar_Energy_Daily").doubleValue()
 
-        Registry.getItem("pGF_Utilityroom_Heatpump_Solar_Energy_Message").postUpdateIfDifferent("{:.0f} W • {} KWh".format(round(current * 1000, 0), FormatHelper.format(daily, 1)))
+        Registry.getItem("pGF_Utilityroom_Heatpump_Solar_Energy_Message").postUpdateIfDifferent("{:.0f} W • {}  kWh".format(current, FormatHelper.format(daily, 1)))

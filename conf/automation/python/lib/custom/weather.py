@@ -28,7 +28,7 @@ class WeatherHelper:
     @staticmethod
     def _getSolarPowerItemName():
         is_working = Registry.getItemState("pOutdoor_WeatherStation_Is_Working") == scope.ON
-        return [ not is_working, "pOutdoor_WeatherStation_Solar_Power" if is_working else "pOutdoor_Astro_Total_Radiation" ]
+        return [ not is_working, "pOutdoor_WeatherStation_Solar_Power" if is_working else "pOther_Astro_Total_Radiation" ]
 
     @staticmethod
     def getSolarPowerStableItemState(time_slot):
@@ -36,14 +36,14 @@ class WeatherHelper:
         value = ToolboxHelper.getStableState(item_name, time_slot)
         if is_fallback:
             octa = Registry.getItemState("pOutdoor_WeatherService_Cloud_Cover").intValue()
-            value = Java_DecimalType(value.doubleValue() * ( 1.0 / octa ))
+            value = Java_DecimalType(value.doubleValue() * ( 1.0 / max(octa, 1)))
         return value
 
     # *** LIGHT_LEVEL ***
     @staticmethod
     def _getLightLevelItemName():
         is_working = Registry.getItemState("pOutdoor_WeatherStation_Is_Working") == scope.ON
-        return [ not is_working, "pOutdoor_WeatherStation_Light_Level" if is_working else "pOutdoor_Astro_Light_Level" ]
+        return [ not is_working, "pOutdoor_WeatherStation_Light_Level" if is_working else "pOther_Astro_Light_Level" ]
 
     @staticmethod
     def getLightLevelStableItemState(time_slot):
@@ -51,7 +51,7 @@ class WeatherHelper:
         value = ToolboxHelper.getStableState(item_name, time_slot)
         if is_fallback:
             octa = Registry.getItemState("pOutdoor_WeatherService_Cloud_Cover").intValue()
-            value = Java_DecimalType(value.doubleValue() * ( 1.0 / octa ))
+            value = Java_DecimalType(value.doubleValue() * ( 1.0 / max(octa, 1) ))
         return value
 
     @staticmethod
@@ -60,7 +60,7 @@ class WeatherHelper:
         value = Registry.getItemState(item_name)
         if is_fallback:
             octa = Registry.getItemState("pOutdoor_WeatherService_Cloud_Cover").intValue()
-            value = Java_DecimalType(value.intValue() * ( 1.0 / octa ))
+            value = Java_DecimalType(value.intValue() * ( 1.0 / max(octa, 1) ))
         return value
 
     # *** CLOUD_COVER ***

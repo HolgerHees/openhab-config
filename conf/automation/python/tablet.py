@@ -170,8 +170,10 @@ class TabletScreen:
 
             elif screenBrightness < self.screenBrightnessRequested:
                 # process already delayed brightness reduction
-                if self.screenBrightnessRequested < self.screenBrightnessActive:
-                    threading.Timer(0, self._processScreenBrightness, args=[screenBrightness, "immediately", False]).start()
+                pending_brightness = self.screenBrightnessRequested
+                if pending_brightness < self.screenBrightnessActive:
+                    self.screenBrightnessInProgress = True
+                    threading.Timer(0, self._processScreenBrightness, args=[pending_brightness, "immediately", False]).start()
 
                 if screenBrightness != self.screenBrightnessActive:
                     self.screenBrightnessTimer = threading.Timer(300,self._processScreenBrightness, args=[screenBrightness, "delayed", True])

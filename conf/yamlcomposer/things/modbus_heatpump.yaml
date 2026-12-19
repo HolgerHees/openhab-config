@@ -54,9 +54,9 @@ things:
       readStart: "30005"
       readValueType: int16
 
-  modbus:data:heatpump:heatpump_system_input:System_Betriebstatusanzeige:
+  modbus:data:heatpump:heatpump_system_input:System_Betriebsstatusanzeige:
     bridge: modbus:poller:heatpump:heatpump_system_input
-    label: Wärmepumpe System Betriebstatusanzeige
+    label: Wärmepumpe System Betriebsstatusanzeige
     config:
       readStart: "30006"
       readValueType: int16
