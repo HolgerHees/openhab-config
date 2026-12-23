@@ -23,7 +23,7 @@ widgets:
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Electricity_State_Comfoair_ActivePower
+          default: pGF_Utilityroom_Electricity_Comfoair_Meter_ActivePower
           label: Leistung
           name: item_power_consumption
           required: false

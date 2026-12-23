@@ -70,7 +70,7 @@ class ExpectedSolar:
         self.calculateDumpedValues(rebuild, logger, start, end)
 
         #total = 0
-        #dumped_states = Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_East").getPersistence("jdbc").getAllStatesBetween(start, end)
+        #dumped_states = Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_East").getPersistence("jdbc").getAllStatesBetween(start, end)
         #for dumped_state in dumped_states:
         #    total += dumped_state.getState().doubleValue()
         #    print(dumped_state.getTimestamp(), dumped_state.getState().doubleValue())
@@ -156,9 +156,9 @@ class ExpectedSolar:
         #print(total_expected)
 
         if persist:
-            Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_East").getPersistence("jdbc").persist(states["east"])
-            Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_South").getPersistence("jdbc").persist(states["south"])
-            Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_West").getPersistence("jdbc").persist(states["west"])
+            Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_East").getPersistence("jdbc").persist(states["east"])
+            Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_South").getPersistence("jdbc").persist(states["south"])
+            Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_West").getPersistence("jdbc").persist(states["west"])
 
         logger.info("TOTAL EXPECTED: {} - START: {}, END: {}".format(total_expected, start, end))
 
@@ -176,7 +176,7 @@ class ExpectedSolar:
 )
 class CustomerPrices:
     def __init__(self):
-        last_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
+        last_price = Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
         self.last_date = last_price.getTimestamp() if last_price else None
         self.fetch(logger)
 
@@ -252,7 +252,7 @@ class CustomerPrices:
             logger.warn("Customer prices: no slots received")
             return
 
-        Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persist(series)
+        Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc").persist(series)
 
         logger.info("Customer prices updated. COUNT: {}".format(series.size()))
 
@@ -329,7 +329,7 @@ class StockPrices:
         #    #for slot, value in values.items():
         #    #    print( str(slot) + " " + str(value))
 
-        last_price = Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
+        last_price = Registry.getItem("pGF_Garage_Solar_State_Stock_Price").getPersistence("jdbc").persistedState(datetime.now().astimezone() + timedelta(days=2))
         self.last_date = last_price.getTimestamp() if last_price else None
 
         self.fetch(logger)
@@ -382,7 +382,7 @@ class StockPrices:
             timeslot = datetime.fromtimestamp(timeslots[i]).astimezone().replace(microsecond=0)
             series.add(timeslot, round(price / 1000, 7))
 
-        Registry.getItem("pGF_Utilityroom_Electricity_Stock_Price").getPersistence("jdbc").persist(series)
+        Registry.getItem("pGF_Garage_Solar_State_Stock_Price").getPersistence("jdbc").persist(series)
         logger.info("Epexspot prices updated. COUNT: {}".format(series.size()))
 
         self.last_date = datetime.fromtimestamp(timeslots[-1]).astimezone().replace(microsecond=0)

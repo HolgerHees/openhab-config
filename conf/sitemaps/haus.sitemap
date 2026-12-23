@@ -1122,11 +1122,11 @@ sitemap haus label="Main Menu"
                 }
             }
             Frame label="Versorgung" {
-                Group item=pGF_Utilityroom_Electricity_State_Daily_Consumption label="Strom [%.1f kWh]" icon=selfenergy {
+                Group item=pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption label="Strom [%.1f kWh]" icon=selfenergy {
                     Frame label="Verbrauch" {
-                        Text item=pGF_Utilityroom_Electricity_State_Autarky
-                        Text item=pGF_Utilityroom_Electricity_State_Ratio
-                        Group item=pGF_Utilityroom_Electricity_State_Consumption_Msg {
+                        Text item=pGF_Garage_Solar_State_Autarky
+                        Text item=pGF_Garage_Solar_State_Ratio
+                        Group item=pGF_Garage_Solar_State_Consumption_Msg {
                             Frame label="Gesamt" {
                                 Text item=pGF_Garage_Solar_Inverter_ConsumptionActivePower label="Aktuell [%d W]" {
                                     Frame label="Details" {
@@ -1135,33 +1135,33 @@ sitemap haus label="Main Menu"
                                         Text item=pGF_Garage_Solar_Inverter_ConsumptionActivePowerL3 label="Aktuell L3 [%d W]"
                                     }
                                 }
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_Consumption label="Heute [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption label="Heute [%.1f kWh]"
                             }
                             Frame label="Haus" {
-                                Text item=pGF_Utilityroom_Electricity_State_House_ActivePower label="Aktuell [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_House_Daily_Consumption label="Heute [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_House_Meter_ActivePower label="Aktuell [%d W]"
+                                Text item=pGF_Utilityroom_Electricity_House_Meter_Daily_Consumption label="Heute [%.1f kWh]"
                             }
                             Frame label="Lüftung / Klima" {
-                                Text item=pGF_Utilityroom_Electricity_State_Comfoair_ActivePower label="Aktuell [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Comfoair_Daily_Consumption label="Heute [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Comfoair_Meter_ActivePower label="Aktuell [%d W]"
+                                Text item=pGF_Utilityroom_Electricity_Comfoair_Meter_Daily_Consumption label="Heute [%.1f kWh]"
                             }
                             Frame label="Wärmepumpe" {
-                                Text item=pGF_Utilityroom_Electricity_State_Heatpump_ActivePower label="Aktuell [%d W]" {
+                                Text item=pGF_Utilityroom_Electricity_Heatpump_Meter_ActivePower label="Aktuell [%d W]" {
                                     Frame label="Heizen" {
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Heating_Total_Consumption label="Gesamt [%.1f kWh]"
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Heating_Daily_Consumption label="Heute [%.1f kWh]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Total_Consumption label="Gesamt [%.1f kWh]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Daily_Consumption label="Heute [%.1f kWh]"
                                     }
                                     Frame label="Warmwasser" {
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption label="Gesamt [%.1f kWh]"
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Water_Daily_Consumption label="Heute [%.1f kWh]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption label="Gesamt [%.1f kWh]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Daily_Consumption label="Heute [%.1f kWh]"
                                     }
                                     Frame label="Details" {
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Main_ActivePower label="Gerät Aktuell [%d W]"
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Compressor_ActivePower label="Compressor Aktuell [%d W]"
-                                        Text item=pGF_Utilityroom_Electricity_State_Heatpump_Electric_ActivePower label="Electric Aktuell [%d W]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Main_Meter_ActivePower label="Gerät Aktuell [%d W]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_ActivePower label="Compressor Aktuell [%d W]"
+                                        Text item=pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_ActivePower label="Electric Aktuell [%d W]"
                                     }
                                 }
-                                Text item=pGF_Utilityroom_Electricity_State_Heatpump_Daily_Consumption label="Heute [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Heatpump_Meter_Daily_Consumption label="Heute [%.1f kWh]"
                             }
                             Frame label="Auswertung" {
                                 Selection item=Chart_From mappings=[HOUR="Stunde", DAY="Tag", WEEK="Woche", MONTH="Monat", YEAR="Jahr", 5YEARS="5 Jahre"]
@@ -1170,13 +1170,13 @@ sitemap haus label="Main Menu"
                         }
                     }
                     Frame label="Details" {
-                        Group item=pGF_Utilityroom_Electricity_State_Demand_Msg {
+                        Group item=pGF_Garage_Solar_State_Demand_Msg {
                             Frame label="Daten" {
                                 Text item=pGF_Garage_Solar_Inverter_BuyFromGridPower label="Aktuell [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_Demand label="Heute [%.1f kWh]"
-                                Text item=pGF_Utilityroom_Electricity_State_Annual_Demand_Current label="Dieses Jahr [%.1f kWh]"
-                                Text item=pGF_Utilityroom_Electricity_State_Annual_Demand_Last label="Letztes Jahr [%.1f kWh]"
-                                Text item=pGF_Utilityroom_Electricity_State_Annual_Demand_Forecast label="Hochrechnung [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Daily_Demand label="Heute [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Annual_Demand_Current label="Dieses Jahr [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Annual_Demand_Last label="Letztes Jahr [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Annual_Demand_Forecast label="Hochrechnung [%.1f kWh]"
                             }
                             Frame label="Zähler" {
                                 Text item=pGF_Utilityroom_Electricity_Meter_Demand label="Zählerstand [%.1f kWh]"
@@ -1186,13 +1186,13 @@ sitemap haus label="Main Menu"
                                 Webview url="/static/custom/grafana/energy_demand.html?fromItem=Chart_From" icon="none" height=18
                             }
                         }
-                        Group item=pGF_Utilityroom_Electricity_State_Supply_Msg {
+                        Group item=pGF_Garage_Solar_State_Supply_Msg {
                             Frame label="Daten" {
                                 Text item=pGF_Garage_Solar_Inverter_SellToGridPower label="Aktuell [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_Supply label="Heute [%.1f kWh]"
-                                Text item=pGF_Utilityroom_Electricity_State_Annual_Supply_Current label="Dieses Jahr [%.1f kWh]"
-                                Text item=pGF_Utilityroom_Electricity_State_Annual_Supply_Last label="Letztes Jahr [%.1f kWh]"
-                                Text item=pGF_Utilityroom_Electricity_State_Annual_Supply_Forecast label="Hochrechnung [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Daily_Supply label="Heute [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Annual_Supply_Current label="Dieses Jahr [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Annual_Supply_Last label="Letztes Jahr [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Meter_Annual_Supply_Forecast label="Hochrechnung [%.1f kWh]"
                             }
                             Frame label="Zähler" {
                                 Text item=pGF_Utilityroom_Electricity_Meter_Supply label="Zählerstand [%.1f kWh]"
@@ -1202,26 +1202,26 @@ sitemap haus label="Main Menu"
                                 Webview url="/static/custom/grafana/energy_supply.html?fromItem=Chart_From" icon="none" height=18
                             }
                         }
-                        Group item=pGF_Utilityroom_Electricity_State_Production_Msg {
+                        Group item=pGF_Garage_Solar_State_Production_Msg {
                             Frame label="Gesamt" {
                                 Text item=pGF_Garage_Solar_Inverter_ProductionActivePower label="Leistung [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_Production label="Erzeugung (Heute) [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Production label="Erzeugung (Heute) [%.1f kWh]"
                             }
                             Frame label="Ost (Strasse)" {
                                 Text item=pGF_Garage_Solar_Inverter_ChargerEastActualPower label="Leistung [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_East_Production label="Erzeugung (Heute) [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Inverter_Meter_Daily_East_Production label="Erzeugung (Heute) [%.1f kWh]"
                                 Text item=pGF_Garage_Solar_Inverter_ChargerEastVoltage
                                 Text item=pGF_Garage_Solar_Inverter_ChargerEastCurrent
                             }
                             Frame label="Süd (Garage)" {
                                 Text item=pGF_Garage_Solar_Inverter_ChargerSouthActualPower label="Leistung [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_South_Production label="Erzeugung (Heute) [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Inverter_Meter_Daily_South_Production label="Erzeugung (Heute) [%.1f kWh]"
                                 Text item=pGF_Garage_Solar_Inverter_ChargerSouthVoltage
                                 Text item=pGF_Garage_Solar_Inverter_ChargerSouthCurrent
                             }
                             Frame label="West (Garten)" {
                                 Text item=pGF_Garage_Solar_Inverter_ChargerWestActualPower label="Leistung [%d W]"
-                                Text item=pGF_Utilityroom_Electricity_State_Daily_West_Production label="Erzeugung (Heute) [%.1f kWh]"
+                                Text item=pGF_Utilityroom_Electricity_Inverter_Meter_Daily_West_Production label="Erzeugung (Heute) [%.1f kWh]"
                                 Text item=pGF_Garage_Solar_Inverter_ChargerWestVoltage
                                 Text item=pGF_Garage_Solar_Inverter_ChargerWestCurrent
                             }
@@ -1230,7 +1230,7 @@ sitemap haus label="Main Menu"
                                 Webview url="/static/custom/grafana/solar_energy.html?fromItem=Chart_From" icon="none" height=24
                             }
                         }
-                        Group item=pGF_Utilityroom_Electricity_State_Battery_Msg {
+                        Group item=pGF_Garage_Solar_State_Battery_Msg {
                             Frame label="Daten" {
                                 Text item=pGF_Garage_Solar_Storage_ChargerPower
                                 Text item=pGF_Garage_Solar_Storage_DischargerPower
@@ -1238,10 +1238,10 @@ sitemap haus label="Main Menu"
                                 Text item=pGF_Garage_Solar_Storage_EnergySoc
                             }
                             Frame label="Grid Control" {
-                                Text item=pGF_Utilityroom_Electricity_Storage_Solar_Soc
-                                Text item=pGF_Utilityroom_Electricity_Storage_Grid_Soc
-                                Text item=pGF_Utilityroom_Electricity_Storage_Price
-                                Text item=pGF_Utilityroom_Electricity_Stock_Price
+                                Text item=pGF_Garage_Solar_State_Storage_Solar_Soc
+                                Text item=pGF_Garage_Solar_State_Storage_Grid_Soc
+                                Text item=pGF_Garage_Solar_State_Storage_Price
+                                Text item=pGF_Garage_Solar_State_Stock_Price
                             }
                             Frame label="Batterie Turm" {
                                 Text item=pGF_Garage_Solar_Storage_BattTowerVoltage
@@ -1264,13 +1264,13 @@ sitemap haus label="Main Menu"
                         }
                     }
                     Frame label="Wechselrichter" {
-                        Text item=pGF_Utilityroom_Electricity_State_Message valuecolor=[=="Alles ok"="#6bc305",!="Alles ok"="#d72a2a"]
+                        Text item=pGF_Garage_Solar_State_Message valuecolor=[=="Alles ok"="#6bc305",!="Alles ok"="#d72a2a"]
                         Text item=pGF_Garage_Solar_Inverter_GridEnabled valuecolor=[!="2"="#6bc305",=="2"="#d72a2a"]
                         Text item=pGF_Garage_Solar_Inverter_InverterAirTemp
                         Text item=pGF_Garage_Solar_Inverter_BmsBoxTemp
                     }
                     Frame label="Energy Control" {
-                        Selection item=pGF_Utilityroom_Electricity_Charge_Offset mappings=[0="0 kWh", 5="5 kWh", 10="10 kWh", 15="15 kWh", 20="20 kWh", 100="Voll"]
+                        Selection item=pGF_Garage_Solar_State_Charge_Offset mappings=[0="0 kWh", 5="5 kWh", 10="10 kWh", 15="15 kWh", 20="20 kWh", 100="Voll"]
                         Text item=pGF_Garage_Solar_Storage_ActivePowerEqual
                         Group item=pGF_Garage_Solar_Storage_Summary_Details {
                             Frame label="Grid Charge" {

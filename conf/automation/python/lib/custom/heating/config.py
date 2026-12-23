@@ -154,7 +154,7 @@ sf_pos_bottom_fitnessroom    = sf_pos_top_fitnessroom + 4.372
 
 def deviceHeatingHeatpump(room, room_state, building_state, registry):
     # Electricity consumption from the device itself. Not from the compressor. Is 1:1 directly converted to heating energy
-    power = registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Main_ActivePower").intValue()
+    power = registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Power").intValue()
     #if item_states['pGF_Utilityroom_Heatpump_WP_Leistungsanforderung'] > 0:
     #    power += 50.0
     #    if item_states['pGF_Utilityroom_Heatpump_WP_Vorlauftemperatur'] > 40:

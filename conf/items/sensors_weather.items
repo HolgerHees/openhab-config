@@ -1,77 +1,78 @@
 // **** WEATHER FORECAST ****
-Group eOutdoor_WeatherService                 "Wettervorhersage"                  <selfinfo> (lOutdoor) ["WeatherService"]
+Group eOutdoor_WeatherService                                   "Wettervorhersage"                                      <selfinfo> (lOutdoor) ["WeatherService"]
 
-Number pOutdoor_WeatherService_Temperature    "Garten (Vorhersage) [%.1f °C]" <selftemperature> (eOutdoor_WeatherService,gPersistence_Forecast,gPersistence_Chart) ["Forecast","Temperature"]
-//Number pOutdoor_WeatherService_Temperature_Perceived     "Gefühlt [%.1f] °C"       <selftemperature> (eOutdoor_WeatherService,gPersistence_Forecast) ["Point"]
-Number pOutdoor_WeatherService_Humidity        "Luftfeuchtigkeit [%.1f %%]"        <humidity> (eOutdoor_WeatherService,gPersistence_Forecast,gPersistence_Chart) ["Forecast","Humidity"]
-Number pOutdoor_WeatherService_Cloud_Cover    "Wolken (Vorhersage) [%.1f]"     <selfrain> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"]
-Number pOutdoor_WeatherService_Sunshine_Duration "Sonnenlicht Dauer (Vorhersage) [%.1f]"     <selfruntime> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"]
-Number pOutdoor_WeatherService_Direct_Radiation "Direkte Sonneneinstrahlung (Vorhersage) [%.1f]"     <selfruntime> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"]
-Number pOutdoor_WeatherService_Diffuse_Radiation "Diffuse Sonneneinstrahlung (Vorhersage) [%.1f]"     <selfruntime> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"]
+Number:Temperature  pOutdoor_WeatherService_Temperature         "Außentemperatur (Vorhersage) [%.1f %unit%]"            <selftemperature> (eOutdoor_WeatherService,gPersistence_Forecast,gPersistence_Chart) ["Forecast","Temperature"] {unit="°C"}
+//Number            pOutdoor_WeatherService_Temperature_Perceived     "Gefühlt [%.1f] °C"       <selftemperature> (eOutdoor_WeatherService,gPersistence_Forecast) ["Point"]
+Number:Dimensionless pOutdoor_WeatherService_Humidity           "Luftfeuchtigkeit (Vorhersage) [%.1f %unit%]"           <humidity> (eOutdoor_WeatherService,gPersistence_Forecast,gPersistence_Chart) ["Forecast","Humidity"] {unit="%"}
+Number              pOutdoor_WeatherService_Cloud_Cover         "Bewölkung (Vorhersage) [%.1f Okta]"                    <selfrain> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"]
+Number:Time         pOutdoor_WeatherService_Sunshine_Duration   "Sonnenscheindauer (Vorhersage) [%.0f %unit%]"          <selfruntime> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"] {unit="min"}
+Number:Intensity    pOutdoor_WeatherService_Direct_Radiation    "Direkte Sonneneinstrahlung (Vorhersage) [%.0f %unit%]" <selfsun> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"] {unit="W/m²"}
+Number:Intensity    pOutdoor_WeatherService_Diffuse_Radiation   "Diffuse Sonneneinstrahlung (Vorhersage) [%.0f %unit%]" <selfsun> (eOutdoor_WeatherService,gPersistence_Forecast) ["Forecast"] {unit="W/m²"}
 
 // **** WEATHERSTATION ****
-Group gWeatherstationInputValues                     "Wetterstation Input" {autoupdate="false"}
+Group               gWeatherstationInputValues                  "Wetterstation Input" {autoupdate="false"}
 
-Group eOutdoor_WeatherStation                        "Wetterstation" <selfinfo> (lOutdoor) ["WeatherStation"]
+Group               eOutdoor_WeatherStation                     "Wetterstation"                                         <selfinfo> (lOutdoor) ["WeatherStation"]
 
-String pOutdoor_WeatherStation_State_Device_Info     "Device Status [%s]" <selfplant> (eOutdoor_WeatherStation) ["Status","Info"]
+String              pOutdoor_WeatherStation_State_Device_Info   "Gerätestatus [%s]"                                     <selfinfo> (eOutdoor_WeatherStation) ["Status","Info"]
 
-String pOutdoor_WeatherStation_Update_Message        "Letzte Änderung [%s]" <selfclock> (eOutdoor_WeatherStation) ["Status","Info"]
-Switch pOutdoor_WeatherStation_Is_Working            "Aktiv [%s]" <selfclock> (eOutdoor_WeatherStation) ["Status"]
+String              pOutdoor_WeatherStation_Update_Message      "Letzte Änderung [%s]"                                  <selfclock> (eOutdoor_WeatherStation) ["Status","Info"]
+Switch              pOutdoor_WeatherStation_Is_Working          "Daten aktuell [%s]"                                    <selfclock> (eOutdoor_WeatherStation) ["Status"]
 
-Number pOutdoor_WeatherStation_Cloud_Cover           "Bewölkung [%.1f okta]" <selfrain> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement"] {channel="mqtt:topic:cloud:weatherstation:cloudCoverInOcta"[profile="system:follow"]}
+Number              pOutdoor_WeatherStation_Cloud_Cover         "Bewölkung (berechnet) [%.1f Okta]"                     <selfrain> (eOutdoor_WeatherStation,gPersistence_Chart) ["Calculation"] {channel="mqtt:topic:cloud:weatherstation:cloudCoverInOcta"[profile="system:follow"]}
 
-String pOutdoor_WeatherStation_Rain_State_Message    "Status [%s]" <selfrain> (eOutdoor_WeatherStation) ["Status","Info"]
-String pOutdoor_WeatherStation_Rain_Message          "Regen [%s]" <selfrain> (eOutdoor_WeatherStation) ["Status","Info"]
-Number pOutdoor_WeatherStation_Rain_State            "Status Numerisch [%d]" <selfrain> (eOutdoor_WeatherStation) ["Status","Rain"] {channel="mqtt:topic:cloud:weatherstation:precipitationLevel"[profile="system:follow"]}
+String              pOutdoor_WeatherStation_Rain_State_Message  "Regenstatus [%s]"                                      <selfrain> (eOutdoor_WeatherStation) ["Status","Info"]
+String              pOutdoor_WeatherStation_Rain_Message        "Regen Zusammenfassung [%s]"                            <selfrain> (eOutdoor_WeatherStation) ["Status","Info"]
+Number              pOutdoor_WeatherStation_Rain_State          "Regenstufe (Code) [%d]"                                <selfrain> (eOutdoor_WeatherStation) ["Status","Rain"] {channel="mqtt:topic:cloud:weatherstation:precipitationLevel"[profile="system:follow"]}
 
-Number pOutdoor_WeatherStation_Lightning_Count "Anzahl [%d]" <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement"] { channel="fineoffsetweatherstation:gateway:default:lightning-counter" }
-Number:Length pOutdoor_WeatherStation_Lightning_Distance "Entfernung [%d km]" <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement"] { channel="fineoffsetweatherstation:gateway:default:lightning-distance" }
+Number              pOutdoor_WeatherStation_Lightning_Count     "Blitze Anzahl [%d]"                                    <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement"] { channel="fineoffsetweatherstation:gateway:default:lightning-counter" }
+Number:Length       pOutdoor_WeatherStation_Lightning_Distance  "Blitz Entfernung [%d %unit%]"                          <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement"] { channel="fineoffsetweatherstation:gateway:default:lightning-distance",unit="km"}
+DateTime            pOutdoor_WeatherStation_Lightning_Last      "Letzter Blitzschlag [%1$tH:%1$tM %1$td.%1$tm.%1$tY]"   <selfclock> (eOutdoor_WeatherStation) ["Status","Timestamp"] {channel="fineoffsetweatherstation:gateway:default:lightning-time"}
 
-Number:Length pOutdoor_WeatherStation_Rain_Daily     "Heute [%.1f mm]" <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Rain"] { channel="fineoffsetweatherstation:gateway:default:rain-day",channel="mqtt:topic:cloud:weatherstation:precipitationDailyInMillimeter"[profile="system:follow"],unit="mm"}
-Number:Length pOutdoor_WeatherStation_Rain_Hourly    "Letzte Stunde [%.1f mm]" <chart> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement","Rain"] { channel="mqtt:topic:cloud:weatherstation:precipitationAmountInMillimeter"[profile="system:follow"],unit="mm"}
-Number:Speed pOutdoor_WeatherStation_Rain_Rate       "Aktuell [%.1f mm/h]" <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gWeatherstationInputValues) ["Measurement","Rain"] {channel="fineoffsetweatherstation:gateway:default:rain-rate",channel="mqtt:topic:cloud:weatherstation:precipitationRateInMillimeterPerHour"[profile="system:follow"],unit="mm/h"}
+Number:Length       pOutdoor_WeatherStation_Rain_Daily          "Regen heute [%.1f %unit%]"                             <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Rain"] { channel="fineoffsetweatherstation:gateway:default:rain-day",channel="mqtt:topic:cloud:weatherstation:precipitationDailyInMillimeter"[profile="system:follow"],unit="mm"}
+Number:Length       pOutdoor_WeatherStation_Rain_Hourly         "Regen letzte Stunde [%.1f %unit%]"                     <chart> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement","Rain"] { channel="mqtt:topic:cloud:weatherstation:precipitationAmountInMillimeter"[profile="system:follow"],unit="mm"}
+Number:Speed        pOutdoor_WeatherStation_Rain_Rate           "Regenrate [%.1f %unit%]"                               <chart> (eOutdoor_WeatherStation,gPersistence_Chart,gWeatherstationInputValues) ["Measurement","Rain"] {channel="fineoffsetweatherstation:gateway:default:rain-rate",channel="mqtt:topic:cloud:weatherstation:precipitationRateInMillimeterPerHour"[profile="system:follow"],unit="mm/h"}
 
-Number:Angle pOutdoor_WeatherStation_Wind_Direction  "Richtung [%d °]" <wind> (eOutdoor_WeatherStation,gWeatherstationInputValues) ["Measurement","Wind"] {channel="fineoffsetweatherstation:gateway:default:direction-wind", channel="mqtt:topic:cloud:weatherstation:windDirectionInDegree"[profile="system:follow"]}
-String pOutdoor_WeatherStation_Wind_Direction_Short  "Richtung Kurz [%s]" <wind> (eOutdoor_WeatherStation) ["Status","Wind"]
-String pOutdoor_WeatherStation_Wind_Direction_Long   "Richtung Lang [%s]" <wind> (eOutdoor_WeatherStation) ["Status","Wind"]
-String pOutdoor_WeatherStation_Wind_Message          "Wind [%s]" <wind> (eOutdoor_WeatherStation) ["Status","Info"]
+Number:Angle pOutdoor_WeatherStation_Wind_Direction             "Windrichtung [%d %unit%]"                              <wind> (eOutdoor_WeatherStation,gWeatherstationInputValues) ["Measurement","Wind"] {channel="fineoffsetweatherstation:gateway:default:direction-wind", channel="mqtt:topic:cloud:weatherstation:windDirectionInDegree"[profile="system:follow"], unit="°"}
+String pOutdoor_WeatherStation_Wind_Direction_Short             "Windrichtung kurz [%s]"                                <wind> (eOutdoor_WeatherStation) ["Status","Wind"]
+String pOutdoor_WeatherStation_Wind_Direction_Long              "Windrichtung lang [%s]"                                <wind> (eOutdoor_WeatherStation) ["Status","Wind"]
+String pOutdoor_WeatherStation_Wind_Message                     "Wind [%s]"                                             <wind> (eOutdoor_WeatherStation) ["Status","Info"]
 
-Number:Speed pOutdoor_WeatherStation_Wind_Speed            "Geschwindigkeit [%.1f km/h]" <wind> (eOutdoor_WeatherStation,gPersistence_History,gWeatherstationInputValues) ["Measurement","Wind"] {channel="fineoffsetweatherstation:gateway:default:speed-wind",channel="mqtt:topic:cloud:weatherstation:windSpeedInKilometerPerHour"[profile="system:follow"],unit="km/h"}
-Number:Speed pOutdoor_WeatherStation_Wind_Gust             "Böe [%.1f km/h]" <wind> (eOutdoor_WeatherStation,gPersistence_History,gWeatherstationInputValues) ["Measurement","Wind"] {channel="fineoffsetweatherstation:gateway:default:speed-gust",channel="mqtt:topic:cloud:weatherstation:windGustInKilometerPerHour"[profile="system:follow"],unit="km/h"}
-Number:Speed pOutdoor_WeatherStation_Wind_Speed_15Min      "Geschwindigkeit (15min). [%.1f km/h]" <wind> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement","Wind"] {unit="km/h"}
-Number:Speed pOutdoor_WeatherStation_Wind_Gust_15Min       "Böe (15min). [%.1f km/h]" <wind> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement","Wind"] {unit="km/h"}
-Number:Speed pOutdoor_WeatherStation_Wind_Speed_1h         "Geschwindigkeit (1h). [%.1f km/h]" <wind> (eOutdoor_WeatherStation) ["Measurement","Wind"] {unit="km/h"}
-Number:Speed pOutdoor_WeatherStation_Wind_Gust_1h          "Böe (1h). [%.1f km/h]" <wind> (eOutdoor_WeatherStation) ["Measurement","Wind"] {unit="km/h"}
+Number:Speed pOutdoor_WeatherStation_Wind_Speed                 "Windgeschwindigkeit [%.1f %unit%]"                     <wind> (eOutdoor_WeatherStation,gPersistence_History,gWeatherstationInputValues) ["Measurement","Wind"] {channel="fineoffsetweatherstation:gateway:default:speed-wind",channel="mqtt:topic:cloud:weatherstation:windSpeedInKilometerPerHour"[profile="system:follow"],unit="km/h"}
+Number:Speed pOutdoor_WeatherStation_Wind_Gust                  "Windböe [%.1f %unit%]"                                 <wind> (eOutdoor_WeatherStation,gPersistence_History,gWeatherstationInputValues) ["Measurement","Wind"] {channel="fineoffsetweatherstation:gateway:default:speed-gust",channel="mqtt:topic:cloud:weatherstation:windGustInKilometerPerHour"[profile="system:follow"],unit="km/h"}
+Number:Speed pOutdoor_WeatherStation_Wind_Speed_15Min           "Windgeschwindigkeit (15min) [%.1f %unit%]"             <wind> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement","Wind"] {unit="km/h"}
+Number:Speed pOutdoor_WeatherStation_Wind_Gust_15Min            "Windböe (15min) [%.1f %unit%]"                         <wind> (eOutdoor_WeatherStation,gPersistence_Chart) ["Measurement","Wind"] {unit="km/h"}
+Number:Speed pOutdoor_WeatherStation_Wind_Speed_1h              "Windgeschwindigkeit (1h) [%.1f %unit%]"                <wind> (eOutdoor_WeatherStation) ["Measurement","Wind"] {unit="km/h"}
+Number:Speed pOutdoor_WeatherStation_Wind_Gust_1h               "Windböe (1h) [%.1f %unit%]"                            <wind> (eOutdoor_WeatherStation) ["Measurement","Wind"] {unit="km/h"}
 
-Number:Temperature pOutdoor_WeatherStation_Dewpoint              "Taupunkt [%.1f °C]" <selftemperature> (eOutdoor_WeatherStation) ["Calculation","Temperature"] {channel="mqtt:topic:cloud:weatherstation:dewpointInCelsius"[profile="system:follow"]}
-Number:Temperature pOutdoor_WeatherStation_Temperature           "Garten [%.1f °C]" <selftemperature> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Temperature"] {channel="fineoffsetweatherstation:gateway:default:temperature-outdoor", channel="mqtt:topic:cloud:weatherstation:airTemperatureInCelsius"[profile="system:follow"]}
-Number:Dimensionless pOutdoor_WeatherStation_Humidity              "Garten [%.1f %%]" <humidity> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Humidity"] {channel="fineoffsetweatherstation:gateway:default:humidity-outdoor", channel="mqtt:topic:cloud:weatherstation:relativeHumidityInPercent"[profile="system:follow"], unit="%"}
-String pOutdoor_WeatherStation_Air_Message           "Luft [%s]" <selftemperature> (eOutdoor_WeatherStation) ["Status","Info"]
+Number:Temperature pOutdoor_WeatherStation_Dewpoint             "Taupunkt [%.1f %unit%]"                                <selftemperature> (eOutdoor_WeatherStation) ["Calculation","Temperature"] {channel="mqtt:topic:cloud:weatherstation:dewpointInCelsius"[profile="system:follow"],unit="°C"}
+Number:Temperature pOutdoor_WeatherStation_Temperature          "Außentemperatur [%.1f %unit%]"                         <selftemperature> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Temperature"] {channel="fineoffsetweatherstation:gateway:default:temperature-outdoor", channel="mqtt:topic:cloud:weatherstation:airTemperatureInCelsius"[profile="system:follow"], unit="°C"}
+Number:Dimensionless pOutdoor_WeatherStation_Humidity           "Luftfeuchtigkeit [%.1f %unit%]"                        <humidity> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Humidity"] {channel="fineoffsetweatherstation:gateway:default:humidity-outdoor", channel="mqtt:topic:cloud:weatherstation:relativeHumidityInPercent"[profile="system:follow"], unit="%"}
+String pOutdoor_WeatherStation_Air_Message                      "Außenklima [%s]"                                       <selftemperature> (eOutdoor_WeatherStation) ["Status","Info"]
 
-Number pOutdoor_WeatherStation_Temperature_Perceived "Gefühlt [%.1f °C]" <selftemperature> (eOutdoor_WeatherStation,gPersistence_Chart) ["Calculation","Temperature"] {channel="mqtt:topic:cloud:weatherstation:feelsLikeTemperatureInCelsius"[profile="system:follow"]}
+Number:Temperature pOutdoor_WeatherStation_Temperature_Perceived "Gefühlt [%.1f %unit%]"                                <selftemperature> (eOutdoor_WeatherStation,gPersistence_Chart) ["Calculation","Temperature"] {channel="mqtt:topic:cloud:weatherstation:feelsLikeTemperatureInCelsius"[profile="system:follow"], unit="°C"}
 
-Number pOutdoor_WeatherStation_Pressure              "Luftdruck [%.1f hPa]" <selfruntime> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Pressure"] {channel="fineoffsetweatherstation:gateway:default:pressure-relative",channel="mqtt:topic:cloud:weatherstation:pressureInHectopascals"[profile="system:follow"]}
+Number:Pressure pOutdoor_WeatherStation_Pressure                "Luftdruck [%.1f %unit%]"                               <selfruntime> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Pressure"] {channel="fineoffsetweatherstation:gateway:default:pressure-relative",channel="mqtt:topic:cloud:weatherstation:pressureInHectopascals"[profile="system:follow"], unit="hPa"}
 
-Number:Intensity pOutdoor_WeatherStation_Solar_Power           "Sonnenkraft [%.1f Watt/m²]" <selfsun> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement"] {channel="mqtt:topic:mosquitto:weatherstation:solarRadiation", channel="mqtt:topic:cloud:weatherstation:solarRadiationInWatt"[profile="system:follow"]}
-Number:Intensity pOutdoor_WeatherStation_Solar_Power_Test      "UV Strahlung [%.1f]" <selfsun> (eOutdoor_WeatherStation) ["Measurement","Ultraviolet"] {channel="fineoffsetweatherstation:gateway:default:irradiation-uv"}
+Number:Intensity pOutdoor_WeatherStation_Solar_Power            "Sonneneinstrahlung [%.1f %unit%]"                      <selfsun> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement"] {channel="mqtt:topic:mosquitto:weatherstation:solarRadiation", channel="mqtt:topic:cloud:weatherstation:solarRadiationInWatt"[profile="system:follow"], unit="W/m²"}
+Number:Intensity pOutdoor_WeatherStation_Solar_Power_Test       "UV-Strahlungsstärke (intern) [%.1f %unit%]"            <selfsun> (gInternal_Applications) {channel="fineoffsetweatherstation:gateway:default:irradiation-uv",unit="W/m²"}
 
 
-Number:Illuminance pOutdoor_WeatherStation_Light_Level           "Helligkeit [%.0f lux]" <selfsun> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History) ["Measurement","Illuminance"] {channel="fineoffsetweatherstation:gateway:default:illumination",channel="mqtt:topic:cloud:weatherstation:lightLevelInLux"[profile="system:follow"]}
+Number:Illuminance pOutdoor_WeatherStation_Light_Level          "Helligkeit [%.0f %unit%]"                              <selfsun> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History) ["Measurement","Illuminance"] {channel="fineoffsetweatherstation:gateway:default:illumination",channel="mqtt:topic:cloud:weatherstation:lightLevelInLux"[profile="system:follow"],unit="lx"}
 
-Number pOutdoor_WeatherStation_UV_Index              "UV Index [%.1f]" <selfsun> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Ultraviolet"] {channel="fineoffsetweatherstation:gateway:default:uv-index", channel="mqtt:topic:cloud:weatherstation:uvIndex"[profile="system:follow"]}
+Number pOutdoor_WeatherStation_UV_Index                         "UV-Index [%.1f]"                                       <selfsun> (eOutdoor_WeatherStation,gPersistence_Chart,gPersistence_History,gWeatherstationInputValues) ["Measurement","Ultraviolet"] {channel="fineoffsetweatherstation:gateway:default:uv-index", channel="mqtt:topic:cloud:weatherstation:uvIndex"[profile="system:follow"]}
 
-Number pOutdoor_WeatherStation_MainSensor_Signal           "Wetterstation Signal [%d]" <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH90:signal"}
+Number pOutdoor_WeatherStation_MainSensor_Signal                "Wetterstation Signal [%d]"                             <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH90:signal"}
 //Number:ElectricPotential pOutdoor_WeatherStation_MainSensor_Battery_Voltage "Wetterstation Spannung [%.2f V]" <selfinfo> (eOutdoor_WeatherStation) ["Measurement"] {channel="fineoffsetweatherstation:sensor:default:WH90:batteryVoltage"}
-Switch pOutdoor_WeatherStation_MainSensor_Battery_Low      "Wetterstation Batterie niedrig [%s]" <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH90:lowBattery"}
+Switch pOutdoor_WeatherStation_MainSensor_Battery_Low           "Wetterstation Batterie niedrig [%s]"                   <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH90:lowBattery"}
 
-Number pOutdoor_WeatherStation_TemperatureSensor_Signal      "Temperatursensor Signal [%d]" <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH26:signal"}
-Switch pOutdoor_WeatherStation_TemperatureSensor_Battery_Low "Temperatursensor Batterie niedrig [%s]" <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH26:lowBattery"}
+Number pOutdoor_WeatherStation_TemperatureSensor_Signal         "Temperatursensor Signal [%d]"                          <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH26:signal"}
+Switch pOutdoor_WeatherStation_TemperatureSensor_Battery_Low    "Temperatursensor Batterie niedrig [%s]"                <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH26:lowBattery"}
 
-Number pOutdoor_WeatherStation_LightningSensor_Signal      "Blitzsensor Signal [%d]" <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH57:signal"}
+Number pOutdoor_WeatherStation_LightningSensor_Signal           "Blitzsensor Signal [%d]"                               <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH57:signal"}
 //Number pOutdoor_WeatherStation_LightningSensor_Battery_Level "Blitzsensor Batteriestand [%d]" <network> (eOutdoor_WeatherStation) ["Measurement"] {channel="fineoffsetweatherstation:sensor:default:WH57:signal"}
-Switch pOutdoor_WeatherStation_LightningSensor_Battery_Low "Blitzsensor Batterie niedrig [%s]" <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH57:lowBattery"}
+Switch pOutdoor_WeatherStation_LightningSensor_Battery_Low      "Blitzsensor Batterie niedrig [%s]"                     <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH57:lowBattery"}
 
-Number pOutdoor_WeatherStation_RainSensor_Signal      "Regensensor Signal [%d]" <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH40:signal"}
+Number pOutdoor_WeatherStation_RainSensor_Signal                "Regensensor Signal [%d]"                               <network> (eOutdoor_WeatherStation) ["Measurement","SignalStrength"] {channel="fineoffsetweatherstation:sensor:default:WH40:signal"}
 //Number:ElectricPotential pOutdoor_WeatherStation_RainSensor_Battery_Voltage "Regensensor Spannung [%.2f V]" <selfinfo> (eOutdoor_WeatherStation) ["Measurement"] {channel="fineoffsetweatherstation:sensor:default:WH40:batteryVoltage"}
-Switch pOutdoor_WeatherStation_RainSensor_Battery_Low "Regensensor Batterie niedrig [%s]" <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH40:lowBattery"}
+Switch pOutdoor_WeatherStation_RainSensor_Battery_Low           "Regensensor Batterie niedrig [%s]"                     <selfinfo> (eOutdoor_WeatherStation) ["Status","LowBattery"] {channel="fineoffsetweatherstation:sensor:default:WH40:lowBattery"}

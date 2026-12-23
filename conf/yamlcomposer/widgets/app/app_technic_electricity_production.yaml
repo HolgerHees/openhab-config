@@ -10,9 +10,9 @@ vars:
         title: Gesamt
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Leistung", item: "pGF_Garage_Solar_Inverter_ProductionActivePower", icon: "oh:selfenergy_solar"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Heute", item: "pGF_Utilityroom_Electricity_State_Daily_Production", icon: "oh:selfenergy_solar"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Dieses Jahr", item: "pGF_Utilityroom_Electricity_State_Annual_Production_Msg", icon: "oh:selfenergy_grid_in"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Letztes Jahr", item: "pGF_Utilityroom_Electricity_State_Annual_Production_Last", icon: "oh:selfenergy_grid_in"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Heute", item: "pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Production", icon: "oh:selfenergy_solar"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Dieses Jahr", item: "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Msg", icon: "oh:selfenergy_grid_in"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Letztes Jahr", item: "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Last", icon: "oh:selfenergy_grid_in"}}
 
     - !include
       file: ../layout/box.inc.yaml
@@ -20,7 +20,7 @@ vars:
         title: Ost (Strasse)
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Leistung", item: "pGF_Garage_Solar_Inverter_ChargerEastActualPower", icon: "oh:selfenergy_solar"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Erzeugung (Heute)", item: "pGF_Utilityroom_Electricity_State_Daily_East_Production", icon: "oh:selfenergy_solar"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Erzeugung (Heute)", item: "pGF_Utilityroom_Electricity_Inverter_Meter_Daily_East_Production", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Spannung", item: "pGF_Garage_Solar_Inverter_ChargerEastVoltage", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Strom", item: "pGF_Garage_Solar_Inverter_ChargerEastCurrent", icon: "oh:selfenergy_solar"}}
 
@@ -30,7 +30,7 @@ vars:
         title: Süd (Garage)
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Leistung", item: "pGF_Garage_Solar_Inverter_ChargerSouthActualPower", icon: "oh:selfenergy_solar"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Erzeugung (Heute)", item: "pGF_Utilityroom_Electricity_State_Daily_South_Production", icon: "oh:selfenergy_solar"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Erzeugung (Heute)", item: "pGF_Utilityroom_Electricity_Inverter_Meter_Daily_South_Production", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Spannung", item: "pGF_Garage_Solar_Inverter_ChargerSouthVoltage", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Strom", item: "pGF_Garage_Solar_Inverter_ChargerSouthCurrent", icon: "oh:selfenergy_solar"}}
 
@@ -40,7 +40,7 @@ vars:
         title: West (Garten)
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Leistung", item: "pGF_Garage_Solar_Inverter_ChargerWestActualPower", icon: "oh:selfenergy_solar"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Erzeugung (Heute)", item: "pGF_Utilityroom_Electricity_State_Daily_West_Production", icon: "oh:selfenergy_solar"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Erzeugung (Heute)", item: "pGF_Utilityroom_Electricity_Inverter_Meter_Daily_West_Production", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Spannung", item: "pGF_Garage_Solar_Inverter_ChargerWestVoltage", icon: "oh:selfenergy_solar"}}
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Strom", item: "pGF_Garage_Solar_Inverter_ChargerWestCurrent", icon: "oh:selfenergy_solar"}}
 

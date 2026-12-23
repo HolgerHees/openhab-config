@@ -11,19 +11,19 @@ widgets:
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Electricity_Customer_Price
+          default: pGF_Garage_Solar_State_Customer_Price
           label: Grid Price
           name: item_grid_price
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Electricity_Storage_Price
+          default: pGF_Garage_Solar_State_Storage_Price
           label: Storage Price
           name: item_storage_price
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Electricity_Storage_Solar_Soc
+          default: pGF_Garage_Solar_State_Storage_Solar_Soc
           label: Storage Solar Soc
           name: item_storage_solar_soc
           required: false

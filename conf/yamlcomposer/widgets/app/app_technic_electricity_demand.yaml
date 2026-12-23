@@ -10,9 +10,9 @@ vars:
         title: Daten
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Aktuell", item: "pGF_Garage_Solar_Inverter_BuyFromGridPower", icon: "oh:selfenergy_grid_in"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Heute", item: "pGF_Utilityroom_Electricity_State_Daily_Demand", icon: "oh:selfenergy_grid_in"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Dieses Jahr", item: "pGF_Utilityroom_Electricity_State_Annual_Demand_Msg", icon: "oh:selfenergy_grid_in"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Letztes Jahr", item: "pGF_Utilityroom_Electricity_State_Annual_Demand_Last", icon: "oh:selfenergy_grid_in"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Heute", item: "pGF_Utilityroom_Electricity_Meter_Daily_Demand", icon: "oh:selfenergy_grid_in"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Dieses Jahr", item: "pGF_Utilityroom_Electricity_Meter_Annual_Demand_Msg", icon: "oh:selfenergy_grid_in"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Letztes Jahr", item: "pGF_Utilityroom_Electricity_Meter_Annual_Demand_Last", icon: "oh:selfenergy_grid_in"}}
 
     - !include
       file: ../layout/box.inc.yaml
@@ -20,7 +20,7 @@ vars:
         title: Zähler
         slots:
           - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Zählerstand", item: "pGF_Utilityroom_Electricity_Meter_Demand", icon: "oh:selfenergy_meter"}}
-          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Kosten (Heute)", item: "pGF_Utilityroom_Electricity_State_Daily_Demand_Cost", icon: "oh:selfenergy_meter"}}
+          - !include { file: ../layout/item_text.inc.yaml, vars: {title: "Kosten (Heute)", item: "pGF_Utilityroom_Electricity_Meter_Daily_Demand_Cost", icon: "oh:selfenergy_meter"}}
 
     - !include
       file: ../layout/box.inc.yaml

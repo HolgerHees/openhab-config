@@ -1,48 +1,48 @@
 // **** MOTION DETECTORS ****
-Group:Contact:OR(OPEN, CLOSED) gSensor_Outdoor              "Aussen [MAP(motion.map):%s]" <selfmotion> {autoupdate="false"}
-Group:Contact:OR(OPEN, CLOSED) gSensor_Indoor               "EG [MAP(motion.map):%s]" <selfmotion> {autoupdate="false"}
+Group:Contact:OR(OPEN, CLOSED) gSensor_Outdoor              "Außen [MAP(motion.map):%s]"    <selfmotion> {autoupdate="false"}
+Group:Contact:OR(OPEN, CLOSED) gSensor_Indoor               "Innen [MAP(motion.map):%s]"    <selfmotion> {autoupdate="false"}
 
 // **** GF CORRIDOR ****
-Group  eGF_Corridor_Motiondetector                          "Bewegungsmelder" <selfinfo> (lGF_Corridor) ["MotionDetector"]
-Contact pGF_Corridor_Motiondetector_State                   "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eGF_Corridor_Motiondetector,gPersistence_History,gSensor_Indoor) ["Status","Motion"] { channel="knx:device:bridge:motion_indoor:ffFloor" }
+Group  eGF_Corridor_Motiondetector                          "Bewegungsmelder"               <selfinfo> (lGF_Corridor)                                                         ["MotionDetector"]
+Contact pGF_Corridor_Motiondetector_State                   "Bewegung [MAP(motion.map):%s]" <selfmotion> (eGF_Corridor_Motiondetector,gPersistence_History,gSensor_Indoor)    ["Status","Motion"] { channel="knx:device:bridge:motion_indoor:ffFloor" }
 
 // **** GF LIVINGROOM ****
-Group  eGF_Livingroom_Motiondetector                        "Bewegungsmelder" <selfinfo> (lGF_Livingroom) ["MotionDetector"]
-Contact pGF_Livingroom_Motiondetector_State                 "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eGF_Livingroom_Motiondetector,gPersistence_History,gSensor_Indoor) ["Status","Motion"] { channel="knx:device:bridge:motion_indoor:livingroom" }
+Group  eGF_Livingroom_Motiondetector                        "Bewegungsmelder"               <selfinfo> (lGF_Livingroom)                                                       ["MotionDetector"]
+Contact pGF_Livingroom_Motiondetector_State                 "Bewegung [MAP(motion.map):%s]" <selfmotion> (eGF_Livingroom_Motiondetector,gPersistence_History,gSensor_Indoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_indoor:livingroom" }
 
 // **** FF CORRIDOR ****
-Group  eFF_Corridor_Motiondetector                          "Bewegungsmelder" <selfinfo> (lFF_Corridor) ["MotionDetector"]
-Contact pFF_Corridor_Motiondetector_State                   "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eFF_Corridor_Motiondetector,gPersistence_History,gSensor_Indoor) ["Status","Motion"] { channel="knx:device:bridge:motion_indoor:sfFloor" }
+Group  eFF_Corridor_Motiondetector                          "Bewegungsmelder"               <selfinfo> (lFF_Corridor)                                                         ["MotionDetector"]
+Contact pFF_Corridor_Motiondetector_State                   "Bewegung [MAP(motion.map):%s]" <selfmotion> (eFF_Corridor_Motiondetector,gPersistence_History,gSensor_Indoor)    ["Status","Motion"] { channel="knx:device:bridge:motion_indoor:sfFloor" }
 
 // **** OUTDOOR GARAGE STREEDSIDE ****
-Group  eOutdoor_Streetside_Garage_Motiondetector            "Bewegungsmelder" <selfinfo> (lOutdoor_Streetside) ["MotionDetector"] {synonyms="Schuppen"}
-Contact pOutdoor_Streetside_Garage_Motiondetector_State     "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Streetside_Garage_Motiondetector, gSensor_Outdoor) ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:garageStreetside" }
+Group  eOutdoor_Streetside_Garage_Motiondetector            "Bewegungsmelder"               <selfinfo> (lOutdoor_Garage_Streetside)                                           ["MotionDetector"]
+Contact pOutdoor_Streetside_Garage_Motiondetector_State     "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Streetside_Garage_Motiondetector, gSensor_Outdoor)         ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:garageStreetside" }
 
 // **** OUTDOOR FRONTDOOR ****
-Group  eOutdoor_Streetside_Frontdoor_Motiondetector         "Bewegungsmelder" <selfinfo> (lOutdoor_Frontdoor) ["MotionDetector"] {synonyms="Haustür"}
-Contact pOutdoor_Streetside_Frontdoor_Motiondetector_State  "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Streetside_Frontdoor_Motiondetector, gSensor_Outdoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:frontdoor" }
+Group  eOutdoor_Streetside_Frontdoor_Motiondetector         "Bewegungsmelder"               <selfinfo> (lOutdoor_Frontdoor)                                                   ["MotionDetector"]
+Contact pOutdoor_Streetside_Frontdoor_Motiondetector_State  "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Streetside_Frontdoor_Motiondetector, gSensor_Outdoor)      ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:frontdoor" }
 
 // **** OUTDOOR CARPORT ****
-Group  eOutdoor_Carport_Motiondetector                      "Bewegungsmelder" <selfinfo> (lOutdoor_Carport) ["MotionDetector"]
-Contact pOutdoor_Carport_Motiondetector_State               "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Carport_Motiondetector, gSensor_Outdoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:carport" }
+Group  eOutdoor_Carport_Motiondetector                      "Bewegungsmelder"               <selfinfo> (lOutdoor_Carport)                                                     ["MotionDetector"]
+Contact pOutdoor_Carport_Motiondetector_State               "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Carport_Motiondetector, gSensor_Outdoor)                   ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:carport" }
 
 // **** OUTDOOR TERRACE ****
-Group  eOutdoor_Terrace_Motiondetector                      "Bewegungsmelder" <selfinfo> (lOutdoor_Terrace) ["MotionDetector"]
-Contact pOutdoor_Terrace_Motiondetector_State1              "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Terrace_Motiondetector, gSensor_Outdoor) ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:terrace1" }
-Contact pOutdoor_Terrace_Motiondetector_State2              "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Terrace_Motiondetector, gSensor_Outdoor) ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:terrace2" }
+Group  eOutdoor_Terrace_Motiondetector                      "Bewegungsmelder"               <selfinfo> (lOutdoor_Terrace)                                                     ["MotionDetector"]
+Contact pOutdoor_Terrace_Motiondetector_State1              "Bewegung links [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Terrace_Motiondetector, gSensor_Outdoor)             ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:terrace1" }
+Contact pOutdoor_Terrace_Motiondetector_State2              "Bewegung rechts [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Terrace_Motiondetector, gSensor_Outdoor)            ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:terrace2" }
 
 // **** OUTDOOR GARAGE GARDENSIDE ****
-Group  eOutdoor_Garden_Garage_Motiondetector                "Bewegungsmelder" <selfinfo> (lOutdoor_Gardenside) ["MotionDetector"] {synonyms="Werkstatt"}
-Contact pOutdoor_Garden_Garage_Motiondetector_State         "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Garden_Garage_Motiondetector, gSensor_Outdoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:garageGardenside" }
+Group  eOutdoor_Garden_Garage_Motiondetector                "Bewegungsmelder"               <selfinfo> (lOutdoor_Garage_Gardenside)                                           ["MotionDetector"]
+Contact pOutdoor_Garden_Garage_Motiondetector_State         "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Garden_Garage_Motiondetector, gSensor_Outdoor)             ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:garageGardenside" }
 
 // **** OUTDOOR GARDENHOUSE RIGHT ****
-Group  eOutdoor_Toolshed_Right_Motiondetector            "Bewegungsmelder" <selfinfo> (lOutdoor_Toolshed) ["MotionDetector"] {synonyms="Geräteschuppen"}
-Contact pOutdoor_Toolshed_Right_Motiondetector_State     "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Toolshed_Right_Motiondetector, gSensor_Outdoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:toolshedRight" }
+Group  eOutdoor_Toolshed_Right_Motiondetector               "Bewegungsmelder"               <selfinfo> (lOutdoor_Toolshed)                                                    ["MotionDetector"]
+Contact pOutdoor_Toolshed_Right_Motiondetector_State        "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Toolshed_Right_Motiondetector, gSensor_Outdoor)            ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:toolshedRight" }
 
 // **** OUTDOOR GARDENHOUSE BEHIND ****
 //Group  eOutdoor_Toolshed_Behind_Motiondetector            "Bewegungsmelder" <selfinfo> (lOutdoor) ["MotionDetector"] {synonyms="Gartenhaus"}
-//Contact pOutdoor_Toolshed_Behind_Motiondetector_State     "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Toolshed_Behind_Motiondetector, gSensor_Outdoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:toolshedBehind" }
+//Contact pOutdoor_Toolshed_Behind_Motiondetector_State     "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Toolshed_Behind_Motiondetector, gSensor_Outdoor)           ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:toolshedBehind" }
 
 // **** OUTDOOR GARDENHOUSE LEFT ****
-//Group  eOutdoor_Toolshed_Left_Motiondetector            "Bewegungsmelder" <selfinfo> (lOutdoor) ["MotionDetector"] {synonyms="Gartenhaus"}
-//Contact pOutdoor_Toolshed_Left_Motiondetector_State     "Bewegungsmelder [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Toolshed_Left_Motiondetector, gSensor_Outdoor)  ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:toolshedLeft" }
+//Group  eOutdoor_Toolshed_Left_Motiondetector              "Bewegungsmelder" <selfinfo> (lOutdoor) ["MotionDetector"] {synonyms="Gartenhaus"}
+//Contact pOutdoor_Toolshed_Left_Motiondetector_State       "Bewegung [MAP(motion.map):%s]" <selfmotion> (eOutdoor_Toolshed_Left_Motiondetector, gSensor_Outdoor)             ["Status","Motion"] { channel="knx:device:bridge:motion_outdoor:toolshedLeft" }

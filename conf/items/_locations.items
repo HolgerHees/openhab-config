@@ -1,6 +1,7 @@
-Group lIndoor           "Haus"       <group>                           ["House"]        { synonyms="drinnen,innen,überall,komplett,alle"}
+// **** HAUS incl. Garage****
+Group lHouse            "Haus"          <group>                        ["House"]        { synonyms="drinnen,innen,überall,komplett,alle"}
 
-Group lGroundFloor      "Erdgeschoss"   <groundfloor>   (lIndoor)      ["GroundFloor"]
+Group lGroundFloor      "Erdgeschoss"   <groundfloor>   (lHouse)       ["GroundFloor"]
 Group lGF_Guesttoilet   "Gäste WC"      <bath>          (lGroundFloor) ["Room"]         { synonyms="Gäste Toilette,Gäste Bad,Gästeklo"}
 Group lGF_Utilityroom   "HWR"           <energy>        (lGroundFloor) ["BoilerRoom"]   { synonyms="Hauswirtschaft"}
 Group lGF_Boxroom       "Abstellkammer" <office>        (lGroundFloor) ["Room"]         { synonyms="Kammer,Vorrat"}
@@ -10,7 +11,7 @@ Group lGF_Workroom      "Arbeitszimmer" <office>        (lGroundFloor) ["Office"
 Group lGF_Corridor      "Flur EG"       <corridor>      (lGroundFloor) ["Corridor"]     { synonyms="unten"}
 Group lGF_Garage        "Werkstatt"     <corridor>      (lGroundFloor) ["Room"]         { synonyms="Garage"}
 
-Group lFirstFloor       "Obergeschoss"  <firstfloor>    (lIndoor)      ["FirstFloor"]
+Group lFirstFloor       "Obergeschoss"  <firstfloor>    (lHouse)       ["FirstFloor"]
 Group lFF_Bathroom      "Badezimmer"    <bath>          (lFirstFloor)  ["Bathroom"]     { synonyms="Bad"}
 Group lFF_Dressingroom  "Ankleide"      <wardrobe>      (lFirstFloor)  ["Room"]
 Group lFF_Bedroom       "Schlafzimmer"  <bedroom>       (lFirstFloor)  ["Bedroom"]
@@ -18,23 +19,21 @@ Group lFF_Fitnessroom   "Sportzimmer"   <boy_2>         (lFirstFloor)  ["Room"] 
 Group lFF_Makeuproom    "Schminkzimmer" <girl_3>        (lFirstFloor)  ["Room"]         { synonyms="Trocken,Schmink,Kind 2"}
 Group lFF_Corridor      "Flur OG"       <corridor>      (lFirstFloor)  ["Corridor"]     { synonyms="oben"}
 
-Group lFF_Attic         "Dachboden"     <attic>         (lIndoor)      ["Attic"]
+Group lFF_Attic         "Dachboden"     <attic>         (lHouse)       ["Attic"]
 
-Group lToolshed         "Geräteschuppen" <group>        (lOutdoor)     ["Shed"]         { synonyms="Gartenlaube,Gartenhaus,Schuppen"}
+// **** SCHUPPEN ****
+Group lToolshed         "Geräteschuppen innen" <group>                 ["Shed"]         { synonyms="Gartenlaube,Gartenhaus,Schuppen"}
 
-Group lOutdoor          "Draußen"      <garden>                         ["Outdoor"]      { synonyms="draussen,aussen"}
+// **** AREAS ****
+Group lOutdoor          "Draußen"       <garden>                       ["Outdoor"]      { synonyms="draussen,aussen"}
+Group lOutdoor_Garden   "Garten"        <group>         (lOutdoor)     ["Garden"]
+Group lOutdoor_Garage_Gardenside "Werkstatt außen Gartenseite" <group> (lOutdoor_Garden) ["Location"] { synonyms="Garage Gartenseite"}
+Group lOutdoor_Garage_Streetside "Werkstatt außen Straßenseite" <group> (lOutdoor_Streetside) ["Location"] { synonyms="Garage Straßenseite"}
+Group lOutdoor_Streetside "Straßenseite" <group>        (lOutdoor)     ["Driveway"]
+Group lOutdoor_Terrace   "Terrasse"     <group>         (lOutdoor)     ["Terrace"]
+Group lOutdoor_Carport   "Carport"      <group>         (lOutdoor)     ["Carport"]
+Group lOutdoor_Frontdoor "Eingangsbereich" <group> (lOutdoor)          ["Porch"]        { synonyms="Hauseingang" }
 
-Group lOutdoor_Terrace  "Terrasse"     <group>          (lOutdoor) ["Terrace"]
-Group lOutdoor_Carport    "Carport"     <group>         (lOutdoor) ["Carport"]
-Group lOutdoor_Streetside "Straßenseite"     <group>    (lOutdoor) ["Driveway"]
-Group lOutdoor_Frontdoor  "Haustür"     <group>         (lOutdoor) ["Porch"]
+Group lOutdoor_Toolshed "Geräteschuppen außen" <group>  (lOutdoor)     ["Location"]
 
-// BEWUSST SO: Gartenseite und Schuppenseite sind Bereiche im Garten ohne passenden
-// Standard-Tag (Garden/Shed sind schon durch lOutdoor_Garden und lToolshed belegt),
-// daher nur das generische Tag "Location".
-Group lOutdoor_Gardenside "Gartenseite" <group>         (lOutdoor) ["Location"]
-Group lOutdoor_Toolshed "Schuppenseite" <group>         (lOutdoor) ["Location"]
-
-Group lOutdoor_Garden   "Garten"     <group>            (lOutdoor) ["Garden"]
-
-Group lOther            "Sonstiges"     <group>                    ["Location"]
+Group lOther            "Sonstiges"     <group>                        ["Location"]

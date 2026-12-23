@@ -16,6 +16,11 @@ start_electricity_meter_offset = 0
 #electric = Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Consumption").doubleValue()
 #print(compressor, electric)
 
+
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Meter_Total_Consumption").postUpdateIfDifferent(989.555)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Total_Consumption").postUpdateIfDifferent(595.945)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption").postUpdateIfDifferent(196.045)
+
 @rule(
    triggers = [
        GenericCronTrigger("0 0 0 * * ?"),
@@ -39,32 +44,32 @@ class MeterConsumption:
         electric = Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Consumption").doubleValue()
 
         consumption_new = main + compressor + electric
-        consumption_saved = Registry.getItemState("pGF_Utilityroom_Electricity_State_Heatpump_Total_Consumption").doubleValue()
+        consumption_saved = Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Meter_Total_Consumption").doubleValue()
 
         EnergyHelper.calculateStats(
           logger                = self.logger,
           meter_value           = consumption_new,
           meter_offset          = start_electricity_meter_offset,
-          total_item            = "pGF_Utilityroom_Electricity_State_Heatpump_Total_Consumption",
-          daily_item            = "pGF_Utilityroom_Electricity_State_Heatpump_Daily_Consumption",
-          annual_current_item   = "pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption",
-          annual_forecast_item  = "pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Forecast",
-          annual_last_year_item = "pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Last",
-          annual_message_item   = "pGF_Utilityroom_Electricity_State_Heatpump_Annual_Consumption_Msg"
+          total_item            = "pGF_Utilityroom_Electricity_Heatpump_Meter_Total_Consumption",
+          daily_item            = "pGF_Utilityroom_Electricity_Heatpump_Meter_Daily_Consumption",
+          annual_current_item   = "pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption",
+          annual_forecast_item  = "pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Forecast",
+          annual_last_year_item = "pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Last",
+          annual_message_item   = "pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Msg"
         )
 
         if input['event'].getType() == "TimerEvent":
-            Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Heating_Daily_Consumption").postUpdateIfDifferent(0)
-            Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Water_Daily_Consumption").postUpdateIfDifferent(0)
+            Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Daily_Consumption").postUpdateIfDifferent(0)
+            Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Daily_Consumption").postUpdateIfDifferent(0)
         else:
             if Registry.getItemState("pGF_Utilityroom_Heatpump_HW_State") == scope.ON:
-                total_item = "pGF_Utilityroom_Electricity_State_Heatpump_Heating_Total_Consumption"
-                daily_item = "pGF_Utilityroom_Electricity_State_Heatpump_Heating_Daily_Consumption"
-                annual_item = "pGF_Utilityroom_Electricity_State_Heatpump_Heating_Annual_Consumption"
+                total_item = "pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Total_Consumption"
+                daily_item = "pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Daily_Consumption"
+                annual_item = "pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Annual_Consumption"
             elif Registry.getItemState("pGF_Utilityroom_Heatpump_WW_State") == scope.ON:
-                total_item = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption"
-                daily_item = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Daily_Consumption"
-                annual_item = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption"
+                total_item = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption"
+                daily_item = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Daily_Consumption"
+                annual_item = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption"
             else:
                 return
 
@@ -80,41 +85,41 @@ class MeterConsumption:
               annual_message_item   = "{}_Msg".format(annual_item)
             )
 
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption").postUpdateIfDifferent(35.684)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption").postUpdateIfDifferent(35.684)
 
 #EnergyHelper.calculateStats(
 #  logger                = logger,
-#  meter_value           = Registry.getItemState("pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption").doubleValue(),
+#  meter_value           = Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption").doubleValue(),
 #  meter_offset          = 0,
-#  total_item            = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption",
-#  daily_item            = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Daily_Consumption",
-#  annual_current_item   = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption",
-#  annual_forecast_item  = "{}_Forecast".format("pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption"),
-#  annual_last_year_item = "{}_Last".format("pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption"),
-#  annual_message_item   = "{}_Msg".format("pGF_Utilityroom_Electricity_State_Heatpump_Water_Annual_Consumption")
+#  total_item            = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption",
+#  daily_item            = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Daily_Consumption",
+#  annual_current_item   = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption",
+#  annual_forecast_item  = "{}_Forecast".format("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption"),
+#  annual_last_year_item = "{}_Last".format("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption"),
+#  annual_message_item   = "{}_Msg".format("pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption")
 #)
 
 @rule(
     triggers = [
        #GenericCronTrigger("*/15 * * * * ?"),
        GenericCronTrigger("0 */5 * * * ?"),
-       ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Heatpump_Main_ActivePower"),
-       ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Heatpump_Compressor_ActivePower"),
-       ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Heatpump_Electric_ActivePower"),
+       ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Power"),
+       ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Power"),
+       ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Power"),
     ]
 )
 class CompressorMeterActivePower:
     def execute(self, module, input):
-        main_power = max(Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Main_ActivePower").doubleValue(), 0)
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Main_ActivePower").postUpdate(main_power)
+        main_power = max(Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Power").doubleValue(), 0)
+        Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Main_Meter_ActivePower").postUpdate(main_power)
 
-        compressor_power = max(Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Compressor_ActivePower").doubleValue(), 0)
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Compressor_ActivePower").postUpdate(compressor_power)
+        compressor_power = max(Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Power").doubleValue(), 0)
+        Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_ActivePower").postUpdate(compressor_power)
 
-        electric_power = max(Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Electric_ActivePower").doubleValue(), 0)
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Electric_ActivePower").postUpdate(electric_power)
+        electric_power = max(Registry.getItemState("pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Power").doubleValue(), 0)
+        Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_ActivePower").postUpdate(electric_power)
 
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_ActivePower").postUpdate(main_power + compressor_power + electric_power)
+        Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Meter_ActivePower").postUpdate(main_power + compressor_power + electric_power)
 
 @rule(
     triggers = [
@@ -155,7 +160,7 @@ class HeatpumpStatsThermalProduction:
             logger              = self.logger,
             thermal_value       = total_production,
             thermal_item        = "pGF_Utilityroom_Heatpump_Statistik_Total_Production",
-            electric_item       = "pGF_Utilityroom_Electricity_State_Heatpump_Total_Consumption",
+            electric_item       = "pGF_Utilityroom_Electricity_Heatpump_Meter_Total_Consumption",
             jaz_item            = "pGF_Utilityroom_Heatpump_Statistik_JAZ",
             cop_item            = "pGF_Utilityroom_Heatpump_Statistik_COP",
             efficiency_message_item = "pGF_Utilityroom_Heatpump_Statistik_Efficiency_Msg"
@@ -177,7 +182,7 @@ class HeatpumpStatsThermalProduction:
             logger              = self.logger,
             thermal_value       = total_heating_production,
             thermal_item        = "pGF_Utilityroom_Heatpump_Statistik_Heizen_Total_Production",
-            electric_item       = "pGF_Utilityroom_Electricity_State_Heatpump_Heating_Total_Consumption",
+            electric_item       = "pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Total_Consumption",
             jaz_item            = "pGF_Utilityroom_Heatpump_Statistik_Heizen_JAZ",
             cop_item            = "pGF_Utilityroom_Heatpump_Statistik_Heizen_COP",
             efficiency_message_item = "pGF_Utilityroom_Heatpump_Statistik_Heizen_Efficiency_Msg"
@@ -199,7 +204,7 @@ class HeatpumpStatsThermalProduction:
             logger              = self.logger,
             thermal_value       = total_ww_production,
             thermal_item        = "pGF_Utilityroom_Heatpump_Statistik_WW_Total_Production",
-            electric_item       = "pGF_Utilityroom_Electricity_State_Heatpump_Water_Total_Consumption",
+            electric_item       = "pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Total_Consumption",
             jaz_item            = "pGF_Utilityroom_Heatpump_Statistik_WW_JAZ",
             cop_item            = "pGF_Utilityroom_Heatpump_Statistik_WW_COP",
             efficiency_message_item = "pGF_Utilityroom_Heatpump_Statistik_WW_Efficiency_Msg"

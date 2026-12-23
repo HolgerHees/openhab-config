@@ -9,7 +9,7 @@ from shared.notification import NotificationHelper
         SystemStartlevelTrigger(80),
         GenericCronTrigger("0 */5 * * * ?"),
         ItemStateChangeTrigger("pGF_Utilityroom_Ventilation_State_Message"),
-        ItemStateChangeTrigger("pGF_Utilityroom_Electricity_State_Message"),
+        ItemStateChangeTrigger("pGF_Garage_Solar_State_Message"),
         ItemStateChangeTrigger("pGF_Corridor_Lock_State_Device_Info")
     ]
 )
@@ -23,7 +23,7 @@ class Main:
         if ventilation_state != "Alles ok":
             active.append("Lüftungsanlage {}".format( ventilation_state ))
 
-        electricity_state = Registry.getItemState("pGF_Utilityroom_Electricity_State_Message").toString()
+        electricity_state = Registry.getItemState("pGF_Garage_Solar_State_Message").toString()
         if electricity_state != "Alles ok":
             active.append("Solaranlage {}".format( electricity_state ))
 

@@ -50,11 +50,16 @@ class StateMessage:
             active.append("Alles ok")
 
         msg = ", ".join(active)
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Message").postUpdate(msg)
+        Registry.getItem("pGF_Garage_Solar_State_Message").postUpdate(msg)
 
 #start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-#zaehler_stand_current = Registry.getItemState("pGF_Utilityroom_Electricity_State_Total_Consumption").doubleValue()
-#zaehler_stand_old = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Consumption", start_of_the_day).doubleValue()
+#zaehler_stand_current = Registry.getItemState("pGF_Utilityroom_Electricity_Inverter_Meter_Total_Consumption").doubleValue()
+
+#for item in ["pGF_Utilityroom_Electricity_Inverter_Meter_Total_Consumption","pGF_Utilityroom_Electricity_Inverter_Meter_Total_Production"]:
+#    zaehler_stand_old = ToolboxHelper.getPersistedState(item, datetime.now()).doubleValue()
+#    #Registry.getItem(item).postUpdateIfDifferent(zaehler_stand_old)
+#    print(item, zaehler_stand_old, Registry.getItemState(item))
+
 #logger.info("CONSUMPTION: {} => {}, SUM: {}".format(zaehler_stand_old, zaehler_stand_current, zaehler_stand_current - zaehler_stand_old))
 
 @rule(
@@ -69,12 +74,12 @@ class DailyConsumptionTotalCalculation:
           logger                = self.logger,
           meter_value           = Registry.getItemState("pGF_Garage_Solar_Inverter_ConsumptionTotalEnergy").doubleValue(),
           meter_offset          = start_electricity_meter_consumption_offset,
-          total_item            = "pGF_Utilityroom_Electricity_State_Total_Consumption",
-          daily_item            = "pGF_Utilityroom_Electricity_State_Daily_Consumption",
-          annual_current_item   = "pGF_Utilityroom_Electricity_State_Annual_Consumption",
-          annual_forecast_item  = "pGF_Utilityroom_Electricity_State_Annual_Consumption_Forecast",
-          annual_last_year_item = "pGF_Utilityroom_Electricity_State_Annual_Consumption_Last",
-          annual_message_item   = "pGF_Utilityroom_Electricity_State_Annual_Consumption_Msg"
+          total_item            = "pGF_Utilityroom_Electricity_Inverter_Meter_Total_Consumption",
+          daily_item            = "pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption",
+          annual_current_item   = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption",
+          annual_forecast_item  = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Forecast",
+          annual_last_year_item = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Last",
+          annual_message_item   = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Msg"
         )
 
 @rule(
@@ -89,34 +94,34 @@ class DailyProductionTotalCalculation:
           logger                = self.logger,
           meter_value           = Registry.getItemState("pGF_Garage_Solar_Inverter_ProductionTotalEnergy").doubleValue(),
           meter_offset          = start_electricity_meter_production_offset,
-          total_item            = "pGF_Utilityroom_Electricity_State_Total_Production",
-          daily_item            = "pGF_Utilityroom_Electricity_State_Daily_Production",
-          annual_current_item   = "pGF_Utilityroom_Electricity_State_Annual_Production",
-          annual_forecast_item  = "pGF_Utilityroom_Electricity_State_Annual_Production_Forecast",
-          annual_last_year_item = "pGF_Utilityroom_Electricity_State_Annual_Production_Last",
-          annual_message_item   = "pGF_Utilityroom_Electricity_State_Annual_Production_Msg"
+          total_item            = "pGF_Utilityroom_Electricity_Inverter_Meter_Total_Production",
+          daily_item            = "pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Production",
+          annual_current_item   = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production",
+          annual_forecast_item  = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Forecast",
+          annual_last_year_item = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Last",
+          annual_message_item   = "pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Msg"
         )
 
 @rule(
     triggers = [
-      ItemStateChangeTrigger("pGF_Utilityroom_Electricity_State_Daily_Demand"),
-      ItemStateChangeTrigger("pGF_Utilityroom_Electricity_State_Daily_Consumption")
+      ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Meter_Daily_Demand"),
+      ItemStateChangeTrigger("pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption")
     ]
 )
 class AutarkyCalculation:
     def execute(self, module, input):
-        daily_demand = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Demand").floatValue()
-        daily_consumption = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Consumption").floatValue()
+        daily_demand = Registry.getItemState("pGF_Utilityroom_Electricity_Meter_Daily_Demand").floatValue()
+        daily_consumption = Registry.getItemState("pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption").floatValue()
         autarky = round((100 - ((daily_demand * 100) / daily_consumption)) if daily_consumption > 0 else 100, 0)
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Autarky").postUpdate(autarky)
+        Registry.getItem("pGF_Garage_Solar_State_Autarky").postUpdate(autarky)
 
 @rule
 class DailyProductionChargerCalculation:
     def __init__(self):
         self.mapping = {
-            'pGF_Garage_Solar_Inverter_ChargerEastActualPower': [ 'pGF_Utilityroom_Electricity_State_Total_East_Production', 'pGF_Utilityroom_Electricity_State_Daily_East_Production' ],
-            'pGF_Garage_Solar_Inverter_ChargerSouthActualPower': [ 'pGF_Utilityroom_Electricity_State_Total_South_Production', 'pGF_Utilityroom_Electricity_State_Daily_South_Production' ],
-            'pGF_Garage_Solar_Inverter_ChargerWestActualPower': [ 'pGF_Utilityroom_Electricity_State_Total_West_Production', 'pGF_Utilityroom_Electricity_State_Daily_West_Production' ]
+            'pGF_Garage_Solar_Inverter_ChargerEastActualPower': [ 'pGF_Utilityroom_Electricity_Inverter_Meter_Total_East_Production', 'pGF_Utilityroom_Electricity_Inverter_Meter_Daily_East_Production' ],
+            'pGF_Garage_Solar_Inverter_ChargerSouthActualPower': [ 'pGF_Utilityroom_Electricity_Inverter_Meter_Total_South_Production', 'pGF_Utilityroom_Electricity_Inverter_Meter_Daily_South_Production' ],
+            'pGF_Garage_Solar_Inverter_ChargerWestActualPower': [ 'pGF_Utilityroom_Electricity_Inverter_Meter_Total_West_Production', 'pGF_Utilityroom_Electricity_Inverter_Meter_Daily_West_Production' ]
         }
         self.total_value = {}
         for key, value in self.mapping.items():
@@ -174,7 +179,7 @@ class RatioCalculation:
             ratio = production * 100 / consumption
             if ratio > 100:
                 ratio = 100
-            Registry.getItem("pGF_Utilityroom_Electricity_State_Ratio").postUpdate(ratio)
+            Registry.getItem("pGF_Garage_Solar_State_Ratio").postUpdate(ratio)
 
 @rule(
     runtime_measurement = False,
@@ -222,7 +227,7 @@ class StorageCalculation:
         else:
             energy_soc = Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").floatValue()
 
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Battery_Msg").postUpdate(u"{} W ({} % • {} kWh)".format(power, percent, FormatHelper.format(energy_soc, 1)))
+        Registry.getItem("pGF_Garage_Solar_State_Battery_Msg").postUpdate(u"{} W ({} % • {} kWh)".format(power, percent, FormatHelper.format(energy_soc, 1)))
 
 
 @rule(
@@ -231,10 +236,10 @@ class StorageCalculation:
 class InfoMsg:
     def __init__(self):
         self.mapping = {
-            "FromGrid": [ 'pGF_Garage_Solar_Inverter_BuyFromGridPower', 'pGF_Utilityroom_Electricity_State_Daily_Demand', 'pGF_Utilityroom_Electricity_State_Demand_Msg'],
-            "ToGrid": [ 'pGF_Garage_Solar_Inverter_SellToGridPower', 'pGF_Utilityroom_Electricity_State_Daily_Supply', 'pGF_Utilityroom_Electricity_State_Supply_Msg'],
-            "production": [ 'pGF_Garage_Solar_Inverter_ProductionActivePower', 'pGF_Utilityroom_Electricity_State_Daily_Production', 'pGF_Utilityroom_Electricity_State_Production_Msg'],
-            "consumption": [ 'pGF_Garage_Solar_Inverter_ConsumptionActivePower', 'pGF_Utilityroom_Electricity_State_Daily_Consumption', 'pGF_Utilityroom_Electricity_State_Consumption_Msg'],
+            "FromGrid": [ 'pGF_Garage_Solar_Inverter_BuyFromGridPower', 'pGF_Utilityroom_Electricity_Meter_Daily_Demand', 'pGF_Garage_Solar_State_Demand_Msg'],
+            "ToGrid": [ 'pGF_Garage_Solar_Inverter_SellToGridPower', 'pGF_Utilityroom_Electricity_Meter_Daily_Supply', 'pGF_Garage_Solar_State_Supply_Msg'],
+            "production": [ 'pGF_Garage_Solar_Inverter_ProductionActivePower', 'pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Production', 'pGF_Garage_Solar_State_Production_Msg'],
+            "consumption": [ 'pGF_Garage_Solar_Inverter_ConsumptionActivePower', 'pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption', 'pGF_Garage_Solar_State_Consumption_Msg'],
         }
 
         self.lookupMap = {}
@@ -252,6 +257,8 @@ class InfoMsg:
     def execute(self, module, input):
         mappingType = self.lookupMap[input['event'].getItemName()]
         mapping = self.mapping[mappingType]
+
+        #print(mapping)
 
         current = Registry.getItemState(mapping[0]).intValue()
         daily = Registry.getItemState(mapping[1]).floatValue()

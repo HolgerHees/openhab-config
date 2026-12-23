@@ -190,35 +190,35 @@ class StorageCost:
     #    self.calculate(start,  end)
 
     def calculate(self, start, end):
-        total_cost = total_cost_ref = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persistedState(start).getState().doubleValue()
+        total_cost = total_cost_ref = Registry.getItem("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost").getPersistence("jdbc").persistedState(start).getState().doubleValue()
         slot_start = start
         slot_end = slot_start + timedelta(minutes=15)
         while slot_end < end:
-            _customer_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(slot_start)
+            _customer_price = Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc").persistedState(slot_start)
             if _customer_price is not None:
                 _slot_price = _customer_price.getState().doubleValue()
             else:
-                _slot_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(slot_start).getState().doubleValue() + 0.15
+                _slot_price = Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc").persistedState(slot_start).getState().doubleValue() + 0.15
 
-            _slot_begin_demand = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand").getPersistence("jdbc").persistedState(slot_start).getState().doubleValue()
-            _slot_end_demand = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand").getPersistence("jdbc").persistedState(slot_end).getState().doubleValue()
+            _slot_begin_demand = Registry.getItem("pGF_Utilityroom_Electricity_Meter_Total_Demand").getPersistence("jdbc").persistedState(slot_start).getState().doubleValue()
+            _slot_end_demand = Registry.getItem("pGF_Utilityroom_Electricity_Meter_Total_Demand").getPersistence("jdbc").persistedState(slot_end).getState().doubleValue()
             _slot_demand = (_slot_end_demand - _slot_begin_demand)
 
             total_cost += _slot_price * _slot_demand
 
-            Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persist(slot_end, total_cost)
+            Registry.getItem("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost").getPersistence("jdbc").persist(slot_end, total_cost)
 
             slot_start = slot_end
             slot_end = slot_start + timedelta(minutes=15)
 
         start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-        today_morning_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Demand_Cost", start_of_the_day).doubleValue()
+        today_morning_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost", start_of_the_day).doubleValue()
 
-        Registry.getItem("pGF_Utilityroom_Electricity_State_Daily_Demand_Cost").postUpdate(total_cost - today_morning_cost)
+        Registry.getItem("pGF_Utilityroom_Electricity_Meter_Daily_Demand_Cost").postUpdate(total_cost - today_morning_cost)
 
     def execute(self, module, input):
         end = datetime.now().astimezone()
-        cost_history_entry = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persistedState(end)
+        cost_history_entry = Registry.getItem("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost").getPersistence("jdbc").persistedState(end)
 
         #_last_cost = cost_history_entry.getState().doubleValue()
         _last_date = cost_history_entry.getTimestamp()
@@ -226,8 +226,8 @@ class StorageCost:
         self.calculate(_last_date, end)
 
 #start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-#today_morning_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Demand_Cost", start_of_the_day).doubleValue()
-#total_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_State_Total_Demand_Cost", datetime.now().astimezone()).doubleValue()
+#today_morning_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost", start_of_the_day).doubleValue()
+#total_cost = ToolboxHelper.getPersistedState("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost", datetime.now().astimezone()).doubleValue()
 
 @rule(
     triggers = [
@@ -246,7 +246,7 @@ class StorageInfo:
 
     def __init__(self):
         self.initialized = False
-        state = Registry.getItemState("pGF_Utilityroom_Electricity_Cached_Inverter_Energy_State")
+        state = Registry.getItemState("pGF_Garage_Solar_State_Cached_Inverter_Energy_State")
         if not isinstance(state, scope.UnDefType):
             try:
                 state = json.loads(state.toString())
@@ -281,7 +281,7 @@ class StorageInfo:
         last_change = Registry.getItem("pGF_Garage_Solar_Storage_EnergySoc").getLastStateChange() or datetime.now().astimezone()
 
         state = {"demand": demand, "supply": supply, "production": production, "consumption": consumption, "soc": soc, "last_change": last_change.isoformat()}
-        Registry.getItem("pGF_Utilityroom_Electricity_Cached_Inverter_Energy_State").postUpdate(json.dumps(state))
+        Registry.getItem("pGF_Garage_Solar_State_Cached_Inverter_Energy_State").postUpdate(json.dumps(state))
 
         return [demand, supply, production, consumption, soc, last_change]
 
@@ -317,9 +317,9 @@ class StorageInfo:
         return [demand_diff, supply_diff, production_diff, consumption_diff, storage_diff, previous_change]
 
     def calculate(self, current_battery_energy_soc):
-        price_state = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Price")
-        solar_state = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Solar_Soc")
-        grid_state = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Grid_Soc")
+        price_state = Registry.getItemState("pGF_Garage_Solar_State_Storage_Price")
+        solar_state = Registry.getItemState("pGF_Garage_Solar_State_Storage_Solar_Soc")
+        grid_state = Registry.getItemState("pGF_Garage_Solar_State_Storage_Grid_Soc")
         if any(isinstance(s, scope.UnDefType) for s in (price_state, solar_state, grid_state)):
             self.logger.warn("StorageInfo skipped, storage price/soc items not available")
             return
@@ -387,7 +387,7 @@ class StorageInfo:
 
         # *** STEP 4: Update values and calculate new grid price
         if current_solar_energy_soc != new_solar_energy_soc:
-            Registry.getItem("pGF_Utilityroom_Electricity_Storage_Solar_Soc").postUpdate(new_solar_energy_soc)
+            Registry.getItem("pGF_Garage_Solar_State_Storage_Solar_Soc").postUpdate(new_solar_energy_soc)
 
         if current_grid_energy_soc != new_grid_energy_soc:
             # calculate new grid price
@@ -395,14 +395,14 @@ class StorageInfo:
                 grid_charge = new_grid_energy_soc - current_grid_energy_soc
 
                 ratio = grid_charge  / new_grid_energy_soc
-                current_stock_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").averageSince(previous_change).doubleValue()
-                self.logger.info("STOCK PRICE: JDBC: {} DIRECT: {}".format(current_stock_price, Registry.getItemState("pGF_Utilityroom_Electricity_Customer_Price").doubleValue()))
+                current_stock_price = Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc").averageSince(previous_change).doubleValue()
+                self.logger.info("STOCK PRICE: JDBC: {} DIRECT: {}".format(current_stock_price, Registry.getItemState("pGF_Garage_Solar_State_Customer_Price").doubleValue()))
 
                 new_battery_price = round(( current_battery_price * (1.0 - ratio) ) + ( current_stock_price * ratio ), 7)
                 if current_battery_price != new_battery_price:
-                    Registry.getItem("pGF_Utilityroom_Electricity_Storage_Price").postUpdate(new_battery_price)
+                    Registry.getItem("pGF_Garage_Solar_State_Storage_Price").postUpdate(new_battery_price)
 
-            Registry.getItem("pGF_Utilityroom_Electricity_Storage_Grid_Soc").postUpdate(new_grid_energy_soc)
+            Registry.getItem("pGF_Garage_Solar_State_Storage_Grid_Soc").postUpdate(new_grid_energy_soc)
 
     def execute(self, module, input):
         if not Config.ensure():
@@ -421,12 +421,14 @@ class StorageInfo:
 
         self.calculate(input['event'].getItemState().doubleValue())
 
-#start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Total_Demand_Cost").getPersistence("jdbc").persist(start_of_the_day, 0)
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Daily_Demand_Cost").getPersistence("jdbc").persist(start_of_the_day, 0)
+#Registry.getItem("pGF_Garage_Solar_State_Storage_Grid_Soc").postUpdate(44.9)
 
-#Registry.getItem("pGF_Utilityroom_Electricity_Storage_Grid_Soc").postUpdate(Config.STORAGE_EMERGENCY_ENERGY_SOC)
-#Registry.getItem("pGF_Utilityroom_Electricity_Storage_Solar_Soc").postUpdate(Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").doubleValue() - Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Grid_Soc").doubleValue())
+#start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+#Registry.getItem("pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost").getPersistence("jdbc").persist(start_of_the_day, 0)
+#Registry.getItem("pGF_Utilityroom_Electricity_Meter_Daily_Demand_Cost").getPersistence("jdbc").persist(start_of_the_day, 0)
+
+#Registry.getItem("pGF_Garage_Solar_State_Storage_Grid_Soc").postUpdate(Config.STORAGE_EMERGENCY_ENERGY_SOC)
+#Registry.getItem("pGF_Garage_Solar_State_Storage_Solar_Soc").postUpdate(Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").doubleValue() - Registry.getItemState("pGF_Garage_Solar_State_Storage_Grid_Soc").doubleValue())
 
 @rule(
     triggers = [
@@ -448,7 +450,7 @@ class StoragePower:
         self.cache_date = self.next_cache_calculation = datetime.now().astimezone()
         self.expected_solar_productions = None
 
-        self.charging_helper = ChargingHelper(Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc"))
+        self.charging_helper = ChargingHelper(Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc"))
 
     def initStorageCache(self, now, sunrise):
         if now >= self.next_temperature_calculation:
@@ -480,9 +482,9 @@ class StoragePower:
             snow_check_timespan_end = now
             snow_check_timespan_start = now - timedelta(days=2)
 
-            east = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_East_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
-            south = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_South_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
-            west = Registry.getItem("pGF_Utilityroom_Electricity_State_Total_West_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
+            east = Registry.getItem("pGF_Utilityroom_Electricity_Inverter_Meter_Total_East_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
+            south = Registry.getItem("pGF_Utilityroom_Electricity_Inverter_Meter_Total_South_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
+            west = Registry.getItem("pGF_Utilityroom_Electricity_Inverter_Meter_Total_West_Production").getPersistence("jdbc").deltaBetween(snow_check_timespan_start, snow_check_timespan_end).doubleValue()
 
             # TODO camera based snow detection
             if self.max_temperature_past < 0 and self.max_temperature_today < 0 and east < 2.0 and south < 1.2 and west < 1.6:
@@ -496,7 +498,7 @@ class StoragePower:
 
                 forecast_end = forecast_end - timedelta(microseconds=1) # needed to exclude ending slot from the upcomming day
 
-                dumped_states = Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_East").getPersistence("jdbc").getAllStatesBetween(forecast_start, forecast_end)
+                dumped_states = Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_East").getPersistence("jdbc").getAllStatesBetween(forecast_start, forecast_end)
                 for dumped_state in dumped_states:
                     timestamp = dumped_state.getTimestamp()
                     value = dumped_state.getState().doubleValue()
@@ -512,7 +514,7 @@ class StoragePower:
 
                     expected_solar_productions[diff][timestamp.timestamp()]["total"] += value
 
-                dumped_states = Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_South").getPersistence("jdbc").getAllStatesBetween(forecast_start, forecast_end)
+                dumped_states = Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_South").getPersistence("jdbc").getAllStatesBetween(forecast_start, forecast_end)
                 for dumped_state in dumped_states:
                     timestamp = dumped_state.getTimestamp()
                     value = dumped_state.getState().doubleValue()
@@ -528,7 +530,7 @@ class StoragePower:
 
                     expected_solar_productions[diff][timestamp.timestamp()]["total"] += value
 
-                dumped_states = Registry.getItem("pGF_Utilityroom_Electricity_Expected_Solar_West").getPersistence("jdbc").getAllStatesBetween(forecast_start, forecast_end)
+                dumped_states = Registry.getItem("pGF_Garage_Solar_State_Expected_Solar_West").getPersistence("jdbc").getAllStatesBetween(forecast_start, forecast_end)
                 for dumped_state in dumped_states:
                     timestamp = dumped_state.getTimestamp()
                     value = dumped_state.getState().doubleValue()
@@ -779,7 +781,7 @@ class StoragePower:
 
         if current_battery_soc <= emergency_battery_soc:
             is_allowed, msg = [None, "no energy"] # EMERGENCY IS LIMITED BY INVERTER
-        elif Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Solar_Soc").doubleValue() > 0:
+        elif Registry.getItemState("pGF_Garage_Solar_State_Storage_Solar_Soc").doubleValue() > 0:
             is_allowed, msg = [True, "solar energy"]
         elif stock_price > battery_price:
             is_allowed, msg = [True, "storage cheaper"]
@@ -953,16 +955,16 @@ class StoragePower:
             grid_charge_state_msg = max_solar_charge_info = "wrong time"
             grid_charge_next_state_msg = grid_charge_details_msg = None
 
-            stock_price = Registry.getItem("pGF_Utilityroom_Electricity_Customer_Price").getPersistence("jdbc").persistedState(now).getState().doubleValue()
-            battery_price = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Price").doubleValue()
+            stock_price = Registry.getItem("pGF_Garage_Solar_State_Customer_Price").getPersistence("jdbc").persistedState(now).getState().doubleValue()
+            battery_price = Registry.getItemState("pGF_Garage_Solar_State_Storage_Price").doubleValue()
 
-            solar_battery_soc = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Solar_Soc").doubleValue()
-            grid_battery_soc = Registry.getItemState("pGF_Utilityroom_Electricity_Storage_Grid_Soc").doubleValue()
+            solar_battery_soc = Registry.getItemState("pGF_Garage_Solar_State_Storage_Solar_Soc").doubleValue()
+            grid_battery_soc = Registry.getItemState("pGF_Garage_Solar_State_Storage_Grid_Soc").doubleValue()
             current_battery_soc = Registry.getItemState("pGF_Garage_Solar_Storage_EnergySoc").doubleValue()
             current_battery_percent = Registry.getItemState("pGF_Garage_Solar_Storage_EssSoc").intValue()
 
-            #today_consumption = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Consumption").doubleValue()
-            today_production = Registry.getItemState("pGF_Utilityroom_Electricity_State_Daily_Production").doubleValue()
+            #today_consumption = Registry.getItemState("pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Consumption").doubleValue()
+            today_production = Registry.getItemState("pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Production").doubleValue()
 
             # Charging disabled
             if Registry.getItemState("pGF_Garage_Solar_Inverter_Charge_Control") != scope.ON:
@@ -1012,7 +1014,7 @@ class StoragePower:
                 # ********************************************************************
 
                 # *** FORCED CHARGING ************************************************
-                charge_offset = Registry.getItemState("pGF_Utilityroom_Electricity_Charge_Offset").intValue()
+                charge_offset = Registry.getItemState("pGF_Garage_Solar_State_Charge_Offset").intValue()
                 if charge_offset > 0:
                   expected_total_demand += charge_offset
 

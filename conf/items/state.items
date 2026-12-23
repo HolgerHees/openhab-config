@@ -1,95 +1,92 @@
 // **** PRESENCE ****
-Group  eOther_Presence                          "Präsenz"         <selfinfo> (lOther) ["Application"]
-
-Number pOther_Presence_State                    "Präsenz [MAP(state_presence.map):%d]"         <selfinfo> (eOther_Presence) ["Status","Presence"]
-Number pOther_Presence_Arrive_State             "Ankunft"         <selfinfo> (eOther_Presence) ["Status","Presence"]
-
-Group:Switch:OR(ON, OFF) gOther_Presence_State_Raw "Präsenz"      <selflight>
+Group:Switch:OR(ON, OFF) gOther_Presence_State_Raw            "Präsenz Raw"                           <selflight>
 // BEWUSST SO: Rohwerte der Handy-Anwesenheit, nur Eingang für die Aggregation.
 // Die ausgewerteten Items (pOther_Presence_*_State) tragen die Tags.
-Switch pOther_Presence_Holger_State_Raw         "Holger anwesend (RAW)" <selfinfo> (gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_hhees", expire="20m,state=OFF" }
-Switch pOther_Presence_Sandra_State_Raw         "Sandra anwesend (RAW)" <selfinfo> (gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_sandra", expire="20m,state=OFF" }
+Switch pOther_Presence_Holger_State_Raw                       "Holger anwesend Raw"                   <selfinfo>  (gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_hhees", expire="20m,state=OFF" }
+Switch pOther_Presence_Sandra_State_Raw                       "Sandra anwesend Raw"                   <selfinfo>  (gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_sandra", expire="20m,state=OFF" }
 
-Group:Switch:OR(ON, OFF) gOther_Presence_State  "Präsenz"         <selflight>
-Switch pOther_Presence_Holger_State             "Holger anwesend" <selfinfo> (eOther_Presence,gOther_Presence_State) ["Status","Presence"]
-Switch pOther_Presence_Sandra_State             "Sandra anwesend" <selfinfo> (eOther_Presence,gOther_Presence_State) ["Status","Presence"]
+Group  eOther_Presence                                        "Präsenz"                               <selfinfo>  (lOther)                                              ["Application"]
+Number pOther_Presence_State                                  "Präsenz [MAP(state_presence.map):%d]"  <selfinfo>  (eOther_Presence)                                     ["Status","Presence"]
+Number pOther_Presence_Arrive_State                           "Präsenz Ankunft Counter [%d]"          <selfinfo>  (eOther_Presence)                                     ["Status","Info"]
+
+Group:Switch:OR(ON, OFF) gOther_Presence_State                "Präsenz"                               <selflight>
+Switch pOther_Presence_Holger_State                           "Holger anwesend"                       <selfinfo>  (eOther_Presence,gOther_Presence_State)               ["Status","Presence"]
+Switch pOther_Presence_Sandra_State                           "Sandra anwesend"                       <selfinfo>  (eOther_Presence,gOther_Presence_State)               ["Status","Presence"]
 
 // **** GARDEN DOOR ****
-Group  eOutdoor_Streetside_Gardendoor           "Gartentür"       <selfinfo> (lOutdoor_Streetside) ["Gate"]
-Contact pOutdoor_Streetside_Gardendoor_Bell_State "Klingel"                                              (eOutdoor_Streetside_Gardendoor) ["Status"]                                                                                                  { channel="knx:device:bridge:other:switchBell" }
-DateTime pOutdoor_Streetside_Gardendoor_Bell_Last_Change "Letztes Klingeln [%1$tH:%1$tM:%1$tS, %1$td.%1$tm]"    <selfbell> (eOutdoor_Streetside_Gardendoor) ["Status","Timestamp"]
-Switch   pOutdoor_Streetside_Gardendoor_Opener_Powered "Türöffner"                                 <selfdoor> (eOutdoor_Streetside_Gardendoor) 	["Switch","Opening"] { channel="knx:device:bridge:other:switchDooropener" }
-Switch   pOutdoor_Streetside_Gardendoor_Opener_Timer "Türöffner Timer"                                 <selfdoor> (eOutdoor_Streetside_Gardendoor) ["Switch"]
+Group  eOutdoor_Streetside_Gardendoor                         "Gartentür"                             <selfinfo>  (lOutdoor_Streetside)                                 ["Gate"]
+Contact pOutdoor_Streetside_Gardendoor_Bell_State             "Klingel gedrückt [%s]"                             (eOutdoor_Streetside_Gardendoor)                      ["Status"]  { channel="knx:device:bridge:other:switchBell" }
+DateTime pOutdoor_Streetside_Gardendoor_Bell_Last_Change      "Letztes Klingeln [%1$tH:%1$tM:%1$tS, %1$td.%1$tm]" <selfbell> (eOutdoor_Streetside_Gardendoor)           ["Status","Timestamp"]
+Switch   pOutdoor_Streetside_Gardendoor_Opener_Powered        "Türöffner"                             <selfdoor>  (gInternal_Applications) { channel="knx:device:bridge:other:switchDooropener" }
+Switch   pOutdoor_Streetside_Gardendoor_Opener_Timer          "Türöffner Timer"                       <selfdoor>  (gInternal_Applications)
 
 //####### GF LIVINGROOM RECEIVER ########
-Group   eGF_Livingroom_Receiver                 "Receiver"        <selfinfo> (lGF_Livingroom) ["Receiver"]
-Contact pGF_Livingroom_Receiver_State           "Receiver Status" <selfinfo> (eGF_Livingroom_Receiver) ["Status"] { channel="knx:device:bridge:other:receiverState" }
+Group   eGF_Livingroom_Receiver                               "AV-Receiver"                           <selfinfo> (lGF_Livingroom)                                       ["Receiver"]
+Contact pGF_Livingroom_Receiver_State                         "AV-Receiver eingeschaltet [%s]"        <selfinfo> (eGF_Livingroom_Receiver)                              ["Status","Power"] { channel="knx:device:bridge:other:receiverState" }
 
 //####### SMOKE DETECTOR ########
-Group   eOther_Smoke_Detector                   "Rauchmelder"     <selfinfo> (lIndoor) ["SmokeDetector"]
-Contact pOther_Smoke_Detector_State             "Rauchmelder [MAP(smoke_detector.map):%s]" <smoke> (eOther_Smoke_Detector) ["Alarm","Smoke"] { channel="knx:device:bridge:other:smokeDetector" }
+Group   eOther_Smoke_Detector                                 "Rauchmelder"                           <selfinfo> (lHouse)                                               ["SmokeDetector"]
+Contact pOther_Smoke_Detector_State                           "Rauchmelder [MAP(smoke_detector.map):%s]" <smoke> (eOther_Smoke_Detector)                                ["Alarm","Smoke"] { channel="knx:device:bridge:other:smokeDetector" }
 
 //####### ALARM SIRENE ########
-Group   eOther_Alarm_Siren                      "Alarmsirene"     <selfalarm> (lIndoor) ["Siren"]
-Switch  pOther_Alarm_Siren_Powered              "Alarmsirene"     <selfalarm> (eOther_Alarm_Siren) ["Switch"] { channel="knx:device:bridge:other:alarmSiren" }
+Group   eOther_Alarm_Siren                                    "Alarmsirene"                           <selfalarm> (lHouse)                                              ["Siren"]
+Switch  pOther_Alarm_Siren_Powered                            "Eingeschaltet [%s]"                    <selfalarm> (eOther_Alarm_Siren)                                  ["Status"] { channel="knx:device:bridge:other:alarmSiren" }
 
 //####### HELPER SWITCH STATES ######
-Group  eFF_Bedroom_Switches_Long_Pressed        "Schalter"        <selfinfo> (lFF_Bedroom) ["WallSwitch"]
-Switch pFF_Bedroom_Switches_Long_Pressed_Left_State "Schlafz. Bett Fenster (lang)" (eFF_Bedroom_Switches_Long_Pressed) ["Switch"] { channel="knx:device:bridge:other:bedroomLeftLongPressed" }
-Switch pFF_Bedroom_Switches_Long_Pressed_Right_State "Schlafz. Bett Wand (lang)" (eFF_Bedroom_Switches_Long_Pressed) ["Switch"] { channel="knx:device:bridge:other:bedroomRightLongPressed" }
+Switch pFF_Bedroom_Switches_Long_Pressed_Left_State           "Schlafz. Bett Fenster (lang)"                      (gInternal_Applications) { channel="knx:device:bridge:other:bedroomLeftLongPressed" }
+Switch pFF_Bedroom_Switches_Long_Pressed_Right_State          "Schlafz. Bett Wand (lang)"                         (gInternal_Applications) { channel="knx:device:bridge:other:bedroomRightLongPressed" }
 
 //####### MANUAL STATE FLAGS #######
-Group  eOther_Manual_States                     "Aktive Features" <selfinfo> (lOther) ["Application"]
+Group  eOther_Manual_States                                   "Aktive Features"                       <selfinfo> (lOther)                                               ["Application"]
 
-Switch pOther_Manual_State_Security_Notify      "Sicherheitsbenachrichtigung" <selfnotification> (eOther_Manual_States) ["Switch","Enabled"] { channel="knx:device:bridge:other:stateNotify" }
-Number pOther_Manual_State_Air_Thoroughly_Notify "Lüftungshinweise [MAP(state_notify.map):%s]"<selfnotification> (eOther_Manual_States) ["Control","Mode"]
-Number pOther_Manual_State_Calendar_Event_Notify "Kalenderbenachrichtigung [MAP(state_notify.map):%s]" <selfnotification> (eOther_Manual_States) ["Control","Mode"]
+Switch pOther_Manual_State_Security_Notify                    "Sicherheitsbenachrichtigung"           <selfnotification> (eOther_Manual_States)                         ["Status","Enabled"] { channel="knx:device:bridge:other:stateNotify" }
+Number pOther_Manual_State_Air_Thoroughly_Notify              "Lüftungshinweise [MAP(state_notify.map):%s]"<selfnotification> (eOther_Manual_States)                    ["Status","Mode"]
+Number pOther_Manual_State_Calendar_Event_Notify              "Kalenderbenachrichtigung [MAP(state_notify.map):%s]" <selfnotification> (eOther_Manual_States)           ["Status","Mode"]
 
-Switch pOther_Manual_State_Traveling            "Verreist"    <selfshield> (eOther_Manual_States) ["Switch","Mode"]
-Number pOther_Manual_State_Heating              "Heizungsmodus"     <selfshield> (eOther_Manual_States) ["Control","Mode"]
+Switch pOther_Manual_State_Traveling                          "Verreist"                              <selfshield> (eOther_Manual_States)                               ["Status","Mode"]
+Number pOther_Manual_State_Heating                            "Heizungsmodus"                         <selfshield> (eOther_Manual_States)                               ["Status","Mode"]
 
-Number pOther_Manual_State_Auto_Attic_Light     "Mode [%d]"       <selfautomode> (eOther_Manual_States) ["Control","Mode"]
-Switch pOther_Manual_State_Auto_Christmas       "Weihnachtsmodus" <selfautomode> (eOther_Manual_States) ["Switch","Mode"]
-Switch pOther_Manual_State_Auto_Lighting        "Beleuchtung Automatik" <selfautomode> (eOther_Manual_States) ["Switch","Mode"]
-Number pOther_Manual_State_Auto_Rollershutter   "Rollläden Automatik [MAP(state_rollershutter.map):%s]" <selfautomode> (eOther_Manual_States) ["Control","Mode"]
+Number pOther_Manual_State_Auto_Attic_Light                   "Dachboden Licht Automatik [%d]"        <selfautomode> (eOther_Manual_States)                             ["Status","Mode"]
+Switch pOther_Manual_State_Auto_Christmas                     "Weihnachtsmodus"                       <selfautomode> (eOther_Manual_States)                             ["Status","Mode"]
+Switch pOther_Manual_State_Auto_Lighting                      "Beleuchtung Automatik"                 <selfautomode> (eOther_Manual_States)                             ["Status","Mode"]
+Number pOther_Manual_State_Auto_Rollershutter                 "Rollläden Automatik [MAP(state_rollershutter.map):%s]" <selfautomode> (eOther_Manual_States)             ["Status","Mode"]
 
 //####### AUTOMATIC STATE FLAGS #######
-Group  eOther_Automatic_States                  "Auto Features"   <selfinfo> (lOther) ["Application"]
-Switch pOther_Automatic_State_Outdoorlights     "Aussenbeleuchtung Aktiv" <selflight> (eOther_Automatic_States) ["Status"]
-Number pOther_Automatic_State_Rollershutter     "Rollläden geschlossen [MAP(state_auto_rollershutter.map):%s]" <selfrollershutter> (eOther_Automatic_States) ["Status"]
-DateTime pOther_Automatic_State_Rollershutter_Up "Rollläden hoch [%1$tH:%1$tM]" <selfrollershutter> (eOther_Automatic_States) ["Calculation","Timestamp"]
-DateTime pOther_Automatic_State_Rollershutter_Down "Rollläden runter [%1$tH:%1$tM]" <selfrollershutter> (eOther_Automatic_States) ["Calculation","Timestamp"]
-Switch pOther_Automatic_State_Sunprotection_Attic "Rollladen Dachboden geschlossen" <selfrollershutter> (eOther_Automatic_States) ["Status"]
-Switch pOther_Automatic_State_Sunprotection_Bathroom "Rollladen Badezimmer geschlossen" <selfrollershutter> (eOther_Automatic_States) ["Status"]
-Switch pOther_Automatic_State_Sunprotection_Dressingroom "Rollladen Ankleide geschlossen" <selfrollershutter> (eOther_Automatic_States) ["Status"]
-Switch pOther_Automatic_State_Sunprotection_Bedroom "Rollladen Schlafzimmer geschlossen" <selfrollershutter> (eOther_Automatic_States) ["Status"]
-Switch pOther_Automatic_State_Sunprotection_Livingroom "Rollläden Wohnzimmer geschlossen" <selfrollershutter> (eOther_Automatic_States) ["Status"]
-Number pOther_Automatic_State_Sunprotection_Terrace "Terrasse geschlossen [MAP(state_auto_terrace.map):%s]" <selfrollershutter> (eOther_Automatic_States) ["Status"]
+Group  eOther_Automatic_States                                "Auto Features"                         <selfinfo> (lOther)                                               ["Application"]
+Switch pOther_Automatic_State_Outdoorlights                   "Aussenbeleuchtung Aktiv"               <selflight> (eOther_Automatic_States)                             ["Status","Info"]
+Number pOther_Automatic_State_Rollershutter                   "Rollläden geschlossen [MAP(state_auto_rollershutter.map):%s]" <selfrollershutter> (eOther_Automatic_States) ["Status","Info"]
+DateTime pOther_Automatic_State_Rollershutter_Up              "Rollläden hoch [%1$tH:%1$tM]"          <selfrollershutter> (eOther_Automatic_States)                     ["Calculation","Timestamp"]
+DateTime pOther_Automatic_State_Rollershutter_Down            "Rollläden runter [%1$tH:%1$tM]"        <selfrollershutter> (eOther_Automatic_States)                     ["Calculation","Timestamp"]
+Switch pOther_Automatic_State_Sunprotection_Attic             "Rollladen Dachboden geschlossen"       <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
+Switch pOther_Automatic_State_Sunprotection_Bathroom          "Rollladen Badezimmer geschlossen"      <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
+Switch pOther_Automatic_State_Sunprotection_Dressingroom      "Rollladen Ankleide geschlossen"        <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
+Switch pOther_Automatic_State_Sunprotection_Bedroom           "Rollladen Schlafzimmer geschlossen"    <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
+Switch pOther_Automatic_State_Sunprotection_Livingroom        "Rollläden Wohnzimmer geschlossen"      <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
+Number pOther_Automatic_State_Sunprotection_Terrace           "Beschattung Terrasse geschlossen [MAP(state_auto_terrace.map):%s]" <selfrollershutter> (eOther_Automatic_States) ["Status","Info"]
 
 //####### STATE MESSAGES #######
-Group  eOther_State_Messages                    "Status Nachrichten" <selfinfo> (lOther) ["Application"]
-String pOther_State_Message_Garden              "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // garden state
-String pOther_State_Message_Devices             "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // summerized device state
-String pOther_State_Message_Notifications       "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // notifications
-String pOther_State_Message_Auto                "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // auto programs
-String pOther_State_Message_Security            "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // security state
-String pOther_State_Message_Sensors             "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // sensors state
-String pOther_State_Details_Sensors             "[%s]" <selferror> (eOther_State_Messages) ["Status","Info"] // sensors state details
-String pOther_State_Message_Main                "Status [%s]" <selfinfo> (eOther_State_Messages) ["Status","Info"] // main (utilityroom) state
+Group  eOther_State_Messages                                  "Status Nachrichten"                    <selfinfo> (lOther)                                               ["Application"]
+String pOther_State_Message_Garden                            "Status Garten [%s]"                    <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // garden state
+String pOther_State_Message_Devices                           "Status Geräte [%s]"                    <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // summerized device state
+String pOther_State_Message_Notifications                     "Status Benachrichtigungen [%s]"        <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // notifications
+String pOther_State_Message_Auto                              "Status Automatik [%s]"                 <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // auto programs
+String pOther_State_Message_Security                          "Status Sicherheit [%s]"                <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // security state
+String pOther_State_Message_Sensors                           "Status Sensoren [%s]"                  <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // sensors state
+String pOther_State_Details_Sensors                           "Details Sensoren [%s]"                 <selferror> (eOther_State_Messages)                               ["Status","Info"] // sensors state details
+String pOther_State_Message_Main                              "Status Hauswirtschaftsraum [%s]"       <selfinfo> (eOther_State_Messages)                                ["Status","Info"] // main (utilityroom) state
 
 //####### SCENES #######
-Group  eOther_Scenes                            "Szenen" <selfinfo> (lOther) ["Application"]
-Switch pOther_Scene1                            "Scene 1" <selfautomode> (eOther_Scenes) ["Switch"]
-Switch pOther_Scene2                            "Scene 2" <selfautomode> (eOther_Scenes) ["Switch"]
-Switch pOther_Scene3                            "Scene 3" <selfautomode> (eOther_Scenes) ["Switch"]
-Switch pOther_Scene4                            "Scene 4" <selfautomode> (eOther_Scenes) ["Switch"] { autoupdate="false", synonyms="Gute Nacht", answer="Gute Nacht" }
-Switch pOther_Scene5                            "Scene 5" <selfautomode> (eOther_Scenes) ["Switch"] { autoupdate="false", synonyms="Ich geh raus,Ich bin draussen" }
-Switch pOther_Scene6                            "Scene 6" <selfautomode> (eOther_Scenes) ["Switch"]
-Switch pOther_Scene7                            "Scene 7" <selfautomode> (eOther_Scenes) ["Switch"]
-Switch pOther_Scene8                            "Scene 8" <selfautomode> (eOther_Scenes) ["Switch"]
-Switch pOther_Scene9                            "Scene 9" <selfautomode> (eOther_Scenes) ["Switch"]
+Group  eOther_Scenes                                          "Szenen"                                <selfinfo> (lOther)                                               ["Application"]
+Switch pOther_Scene1                                          "Scene 1"                               <selfautomode> (gInternal_Applications)
+Switch pOther_Scene2                                          "Scene 2"                               <selfautomode> (gInternal_Applications)
+Switch pOther_Scene3                                          "Scene 3"                               <selfautomode> (gInternal_Applications)
+Switch pOther_Scene4                                          "Szene Gute Nacht"                      <selfautomode> (eOther_Scenes)                                    ["Status","Info"] { autoupdate="false" }
+Switch pOther_Scene5                                          "Szene Ich gehe raus"                   <selfautomode> (eOther_Scenes)                                    ["Status","Info"] { autoupdate="false" }
+Switch pOther_Scene6                                          "Scene 6"                               <selfautomode> (gInternal_Applications)
+Switch pOther_Scene7                                          "Scene 7"                               <selfautomode> (gInternal_Applications)
+Switch pOther_Scene8                                          "Scene 8"                               <selfautomode> (gInternal_Applications)
+Switch pOther_Scene9                                          "Scene 9"                               <selfautomode> (gInternal_Applications)
 
 //####### SCENES #######
-Group  eOther_Helper                            "Helper" <selfinfo> (lOther) ["Application"]
-String Chart_From                               "Zeitraum" <selfcalendar> (eOther_Helper) ["Control"]
-String HabpanelViewer_Control_Cmd               "Habpanel Command" <selfautomode> (eOther_Helper) ["Control"]
+String Chart_From                                             "Zeitraum"                              <selfcalendar> (gInternal_Applications)
+String HabpanelViewer_Control_Cmd                             "Habpanel Command"                      <selfautomode> (gInternal_Applications)

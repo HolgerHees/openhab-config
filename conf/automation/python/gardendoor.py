@@ -17,7 +17,8 @@ import scope
 )
 class BellNotification:
     def execute(self, module, input):
-        if Registry.getItemState("pOutdoor_Streetside_Gardendoor_Bell_Last_Change").getZonedDateTime() < ( datetime.now().astimezone() - timedelta(seconds=30) ):
+        state = Registry.getItemState("pOutdoor_Streetside_Gardendoor_Bell_Last_Change")
+        if isinstance(state, scope.UnDefType) or state.getZonedDateTime() < ( datetime.now().astimezone() - timedelta(seconds=30) ):
             NotificationHelper.sendNotification(NotificationHelper.PRIORITY_NOTICE, "Klingel", "Es klingelt", FrigateHelper.getLatestSnapshotUrl("streedside") )
 
         Registry.getItem("pOutdoor_Streetside_Gardendoor_Bell_Last_Change").postUpdate(datetime.now().astimezone())

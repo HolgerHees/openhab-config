@@ -114,9 +114,9 @@ class EnergyHelper:
 
         Registry.getItem(efficiency_message_item).postUpdateIfDifferent("{} / {}".format(cop_value, jaz_value))
 #start_of_the_day = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Total_Consumption").getPersistence("jdbc").persist(start_of_the_day, 0)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Meter_Total_Consumption").getPersistence("jdbc").persist(start_of_the_day, 0)
 
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Compressor_ActivePower").postUpdate(0)
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Electric_ActivePower").postUpdate(0)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_ActivePower").postUpdate(0)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_ActivePower").postUpdate(0)
 
-#Registry.getItem("pGF_Utilityroom_Electricity_State_Heatpump_Heating_Total_Consumption").getPersistence("jdbc").persist(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0), 0)
+#Registry.getItem("pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Total_Consumption").getPersistence("jdbc").persist(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0), 0)

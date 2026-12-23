@@ -66,7 +66,7 @@ class AutoStateEvent:
 @rule
 class WindowContact:
     def buildTriggers(self):
-        triggers = []
+        triggers = [ItemStateChangeTrigger("pGF_Livingroom_Openingcontact_Window_Terrace_State")]
         for item in Registry.getItem("gGF_Sensor_Window").getAllMembers():
             triggers.append(ItemStateChangeTrigger(item.getName()))
         for item in Registry.getItem("gFF_Sensor_Window").getAllMembers():

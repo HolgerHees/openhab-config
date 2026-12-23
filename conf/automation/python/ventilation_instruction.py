@@ -35,7 +35,7 @@ class Notification:
         #self.process(None, 3)
         #VoiceAssistentHelper.sendTTSTest(self.logger,"test", header = "Lüftungshinweiss")
         
-    def getOpenState(self,window_group_item_name,excludedItems=[]):
+    def getOpenState(self, window_group_item_name, excludedItems=[]):
         isOpen = False
         windows = Registry.getItem(window_group_item_name).getAllMembers()
         for item in windows:
@@ -107,7 +107,7 @@ class Notification:
             self.logger.info("GARDEN - Temp0: {}, Temp0Max: {}, Temp15: {}, Temp45: {}".format(gardenTemp0, gardenTemp0Max, gardenTemp15, gardenTemp45))
 
         gfShouldOpen = self.getOpenRequest(gardenTemp0, gardenTemp0Max, direction,"pGF_Livingroom_Air_Sensor_Temperature_Value", self.lastGFShouldOpen)
-        gfIsOpen = self.getOpenState("gGF_Sensor_Window",["pGF_Livingroom_Openingcontact_Window_Terrace_State"])
+        gfIsOpen = self.getOpenState("gGF_Sensor_Window")
 
         ffShouldOpen = self.getOpenRequest(gardenTemp0, gardenTemp0Max, direction,"pFF_Bedroom_Air_Sensor_Temperature_Value", self.lastFFShouldOpen)
         ffIsOpen = self.getOpenState("gFF_Sensor_Window")

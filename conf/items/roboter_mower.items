@@ -1,21 +1,23 @@
 // **** MOWER ****
-Group    eOutdoor_Mower                      "Rasenmäher"                                        <selfinfo>     (lOutdoor_Garden) ["LawnMower"]
-String   pOutdoor_Mower_Name                 "Name [%s]"                                                        (eOutdoor_Mower) ["Status","Info"] {channel="robonect:mower:automower:name"}
-Number   pOutdoor_Mower_Battery              "Batterie [%d %%]"                                  <selfbattery>  (eOutdoor_Mower) ["Measurement","StateOfCharge"] {channel="robonect:mower:automower:battery"}
-Number   pOutdoor_Mower_Hours                "Betriebsstunden [%d h]"                            <selfclock>    (eOutdoor_Mower) ["Measurement","Duration"] {channel="robonect:mower:automower:mowing-hours"}
-Number   pOutdoor_Mower_Duration             "Aktueller Modus [%s Sekunden]"                     <selfclock>    (eOutdoor_Mower) ["Status","Duration"] {channel="robonect:mower:automower:status-duration"}
-String   pOutdoor_Mower_Mode                 "Modus"                                             <selfautomode> (eOutdoor_Mower) ["Control","Mode"] {channel="robonect:mower:automower:mode"}
-Number   pOutdoor_Mower_Status               "Status [MAP(robonect_status.map):%s]"              <selfinfo>     (eOutdoor_Mower,gPersistence_History) ["Status"] {channel="robonect:mower:automower:status"}
-String   pOutdoor_Mower_StatusFormatted      "Status [%s]"                                       <selfinfo>     (eOutdoor_Mower) ["Status"]
-Switch   pOutdoor_Mower_Started              "Mähen [MAP(robonect_started.map):%s]"              <selfswitch>   (eOutdoor_Mower) ["Switch"] {channel="robonect:mower:automower:start"}
-String   pOutdoor_Mower_TimerStatus          "Timer Status [MAP(robonect_timer_status.map):%s]"  <selfinfo>     (eOutdoor_Mower) ["Status"] {channel="robonect:mower:automower:timer-status"}
-String   pOutdoor_Mower_TimerStatusFormatted "Timer [%s]"                                        <selfinfo>     (eOutdoor_Mower) ["Status","Info"]
-DateTime pOutdoor_Mower_NextTimer            "Nächster Start [%1$td.%1$tm %1$tH:%1$tM]"          <selfcalendar> (eOutdoor_Mower) ["Status","Timestamp"] {channel="robonect:mower:automower:timer-next"}
-Number   pOutdoor_Mower_WlanSignal           "WLAN Signal [%d dB]"                               <selfnetwork>  (eOutdoor_Mower) ["Measurement","SignalStrength"] {channel="robonect:mower:automower:wlan-signal"}
-Number   pOutdoor_Mower_ErrorCode            "Fehlercode [%s]"                                   <selfshield>   (eOutdoor_Mower) ["Alarm"] {channel="robonect:mower:automower:error-code"}
-String   pOutdoor_Mower_ErrorMessage         "Fehlermeldung [%s]"                                <selfshield>   (eOutdoor_Mower) 	["Status","Info"] {channel="robonect:mower:automower:error-message"}
-DateTime pOutdoor_Mower_ErrorDate            "Fehlerdatum [%1$td.%1$tm %1$tH:%1$tM]"             <selfcalendar> (eOutdoor_Mower) ["Status","Timestamp"] {channel="robonect:mower:automower:error-date"}
+Group                eOutdoor_Mower                      "Rasenmäher"                                        <selfinfo>     (lOutdoor_Garden) ["LawnMower"]
+String               pOutdoor_Mower_Name                 "Name [%s]"                                                        (eOutdoor_Mower) ["Status","Info"] {channel="robonect:mower:automower:name"}
 
-Switch   pOutdoor_Mower_Winter_Mode          "Winter Modus"                                      <selfswitch>   (eOutdoor_Mower) ["Switch","Mode"]
+Number:Dimensionless pOutdoor_Mower_Battery              "Batterie [%d %unit%]"                              <selfbattery>  (eOutdoor_Mower) ["Measurement","StateOfCharge"] {channel="robonect:mower:automower:battery", unit="%"}
+Number:Time          pOutdoor_Mower_Hours                "Betriebsstunden [%d %unit%]"                       <selfclock>    (eOutdoor_Mower) ["Measurement","Duration"] {channel="robonect:mower:automower:mowing-hours", unit="h"}
+Number:Time          pOutdoor_Mower_Duration             "Dauer aktueller Status [%.0f min]"                 <selfclock>    (eOutdoor_Mower) ["Status","Duration"] {channel="robonect:mower:automower:status-duration", unit="s"}
 
-String   pOutdoor_Mower_State_Message        "Status [%s]" <selfinfo> (eOutdoor_Mower) ["Status","Info"]
+String               pOutdoor_Mower_Mode                 "Modus [%s]"                                        <selfautomode> (eOutdoor_Mower) ["Control","Mode"] {channel="robonect:mower:automower:mode"}
+Number               pOutdoor_Mower_Status               "Statuscode [MAP(robonect_status.map):%s]"          <selfinfo>     (eOutdoor_Mower,gPersistence_History) ["Status","Info"] {channel="robonect:mower:automower:status"}
+String               pOutdoor_Mower_StatusFormatted      "Status [%s]"                                       <selfinfo>     (eOutdoor_Mower) ["Status","Info"]
+Switch               pOutdoor_Mower_Started              "Mähen [MAP(robonect_started.map):%s]"              <selfswitch>   (eOutdoor_Mower) ["Switch"] {channel="robonect:mower:automower:start"}
+String               pOutdoor_Mower_TimerStatus          "Timerstatus [MAP(robonect_timer_status.map):%s]"   <selfinfo>     (eOutdoor_Mower) ["Status","Info"] {channel="robonect:mower:automower:timer-status"}
+String               pOutdoor_Mower_TimerStatusFormatted "Zeitplan [%s]"                                     <selfinfo>     (eOutdoor_Mower) ["Status","Info"]
+DateTime             pOutdoor_Mower_NextTimer            "Nächster Start [%1$td.%1$tm %1$tH:%1$tM]"          <selfcalendar> (eOutdoor_Mower) ["Status","Timestamp"] {channel="robonect:mower:automower:timer-next"}
+Number               pOutdoor_Mower_WlanSignal           "WLAN Signal [%d dB]"                               <selfnetwork>  (eOutdoor_Mower) ["Measurement","SignalStrength"] {channel="robonect:mower:automower:wlan-signal"}
+Number               pOutdoor_Mower_ErrorCode            "Fehlercode [%s]"                                   <selfshield>   (eOutdoor_Mower) ["Alarm"] {channel="robonect:mower:automower:error-code"}
+String               pOutdoor_Mower_ErrorMessage         "Fehlermeldung [%s]"                                <selfshield>   (eOutdoor_Mower) ["Status","Info"] {channel="robonect:mower:automower:error-message"}
+DateTime             pOutdoor_Mower_ErrorDate            "Fehlerdatum [%1$td.%1$tm %1$tH:%1$tM]"             <selfcalendar> (eOutdoor_Mower) ["Status","Timestamp"] {channel="robonect:mower:automower:error-date"}
+
+Switch               pOutdoor_Mower_Winter_Mode          "Winter Modus"                                      <selfswitch>   (eOutdoor_Mower) ["Switch","Mode"]
+
+String               pOutdoor_Mower_State_Message        "Zusammenfassung [%s]"                              <selfinfo>     (eOutdoor_Mower) ["Status","Info"]

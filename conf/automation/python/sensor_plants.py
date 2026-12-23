@@ -23,7 +23,7 @@ class BatteryDetail:
 
     def buildTriggers(self):
         triggers = [SystemStartlevelTrigger(80)]
-        for item in Registry.getItem("eOther_Plant_Sensor_Devices").getMembers():
+        for item in Registry.getItem("gOther_Plant_Sensor_Devices").getMembers():
             name = item.getName()[1:]
             triggers.append(ItemStateChangeTrigger( "p" + name + "_Battery_Level"))
             self.sensor_device_map["p" + name + "_Battery_Level"] = name
@@ -52,7 +52,7 @@ class MessagesDetail:
 
     def buildTriggers(self):
         triggers = [SystemStartlevelTrigger(80)]
-        for item in Registry.getItem("eOther_Plant_Sensor_Devices").getMembers():
+        for item in Registry.getItem("gOther_Plant_Sensor_Devices").getMembers():
             name = item.getName()[1:]
             for item_suffix in ["_Switch","_Soil_Temperature","_Soil_Humidity", '_Thresholds']:
                 triggers.append(ItemStateChangeTrigger( "p" + name + item_suffix))

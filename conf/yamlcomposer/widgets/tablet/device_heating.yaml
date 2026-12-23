@@ -19,7 +19,7 @@ widgets:
           required: false
           type: TEXT
         - context: item
-          default: pGF_Utilityroom_Electricity_State_Heatpump_ActivePower
+          default: pGF_Utilityroom_Electricity_Heatpump_Meter_ActivePower
           label: Verbrauch
           name: item_power_consumption
           required: false

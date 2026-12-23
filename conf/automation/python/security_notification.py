@@ -40,14 +40,16 @@ class AwayAlerts:
         item = Registry.getItem(item_name)
         isOpen = input['event'].getItemState() == scope.OPEN
 
-        if "pToolshed_Openingcontact_Door_State" == item_name:
-            msg = "Tür der Gartenlaube {}".format( "offen" if isOpen else "geschlossen" )
+        if "pGF_Livingroom_Openingcontact_Window_Terrace_State" == item_name:
+            msg = "Terrassentür {}".format( "offen" if isOpen else "geschlossen" )
+        elif "pToolshed_Openingcontact_Door_State" == item_name:
+            msg = "Schuppentür {}".format( "offen" if isOpen else "geschlossen" )
         elif "pToolshed_Openingcontact_Window_State" == item_name:
-            msg = "Fenster der Gartenlaube {}".format( "offen" if isOpen else "geschlossen" )
+            msg = "Schuppenfenster {}".format( "offen" if isOpen else "geschlossen" )
         elif "pGF_Garage_Openingcontact_Door_Garden_State" == item_name:
-            msg = "Garagentür zum Garten {}".format( "offen" if isOpen else "geschlossen" )
+            msg = "Werkstatttür zum Garten {}".format( "offen" if isOpen else "geschlossen" )
         elif ToolboxHelper.isMember(item_name, "gGF_Sensor_Window"):
-            msg = "Fenster im Ergeschoss {}".format( "offen" if isOpen else "geschlossen" )
+            msg = "Fenster im Erdgeschoss {}".format( "offen" if isOpen else "geschlossen" )
         elif ToolboxHelper.isMember(item_name, "gFF_Sensor_Window"):
             msg = "Fenster im Obergeschoss {}".format( "offen" if isOpen else "geschlossen" )
         elif ToolboxHelper.isMember(item_name, "gSensor_Indoor"):
@@ -60,10 +62,10 @@ class AwayAlerts:
             elif item_name == "pGF_Livingroom_Motiondetector_State":
                 msg = "Bewegung im Wohnzimmer erkannt"
             else:
-                msg = "Unbekannter Motions detector {}".format(item_name)
+                msg = "Unbekannter Bewegungsmelder {}".format(item_name)
         else:
             msg = "{} {}".format(item.getLabel(), "offen" if isOpen else "geschlossen")
-            self.logger.warn("Unerwartes Item Event {}".format(item_name))
+            self.logger.warn("Unerwartetes Item Event {}".format(item_name))
 
         now = datetime.now().astimezone()
         key = (item_name, isOpen)
@@ -96,20 +98,22 @@ class SleepAlerts:
 
         if item_name == "pGF_Corridor_Openingcontact_Door_State":
             msg = "Die Haustür wurde unerwartet geöffnet"
+        elif "pGF_Livingroom_Openingcontact_Window_Terrace_State" == item_name:
+            msg = "Die Terrassentür wurde unerwartet geöffnet"
         elif item_name == "pGF_Garage_Openingcontact_Door_Streetside_State":
-            msg = "Die Schuppentür zur Straße wurde unerwartet geöffnet"
+            msg = "Die Werkstatttür zur Straße wurde unerwartet geöffnet"
         elif item_name == "pGF_Garage_Openingcontact_Door_Garden_State":
-            msg = "Die Schuppentür zum Garten wurde unerwartet geöffnet"
+            msg = "Die Werkstatttür zum Garten wurde unerwartet geöffnet"
         elif item_name == "pToolshed_Openingcontact_Door_State":
-            msg = "Es wurde die Tür des Geräteschuppens unerwartet geöffnet"
+            msg = "Schuppentür wurde unerwartet geöffnet"
         elif item_name == "pToolshed_Openingcontact_Window_State":
-            msg = "Es wurde das Fenster des Geräteschuppens unerwartet geöffnet"
+            msg = "Schuppenfenster wurde unerwartet geöffnet"
         elif ToolboxHelper.isMember(item_name, "gGF_Sensor_Window"):
-            msg = "Es wurde ein Fenster im Erdgeschoss unerwartet geöffnet"
+            msg = "Fenster im Erdgeschoss unerwartet geöffnet"
         elif ToolboxHelper.isMember(item_name, "gFF_Sensor_Window"):
-            msg = "Es wurde ein Fenster im Obergeschoss unerwartet geöffnet"
+            msg = "Fenster im Obergeschoss unerwartet geöffnet"
         else:
-            msg = "Unbekannter Fenster oder Tür Kontakt unerwartet geöffnet"
+            msg = "Unbekanntes Fenster oder Tür unerwartet geöffnet"
             self.logger.error("{}: {}".format(msg, item_name))
 
         # Push zuerst – darf nicht an einem TTS-Fehler scheitern

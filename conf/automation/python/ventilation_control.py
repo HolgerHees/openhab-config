@@ -406,7 +406,7 @@ class ComfoInitializer:
         Registry.getItem("pGF_Utilityroom_Ventilation_Target_Mode").sendCommandIfDifferent(2) # External Setpoint
         Registry.getItem("pGF_Utilityroom_Ventilation_Target_Temperature").sendCommandIfDifferent(max_temperature + season_offset)
 
-        offset = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Offset").intValue()
+        offset = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Offset").doubleValue()
         Registry.getItem("pGF_Utilityroom_Ventilation_Clime_Target_Temperature").sendCommandIfDifferent(max_temperature + season_offset + offset)
 
 @rule(
@@ -417,7 +417,7 @@ class ComfoInitializer:
 class ComfoOffsetControl:
     def execute(self, module, input):
         target = Registry.getItemState("pGF_Utilityroom_Ventilation_Target_Temperature").doubleValue()
-        offset = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Offset").intValue()
+        offset = Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Offset").doubleValue()
 
         Registry.getItem("pGF_Utilityroom_Ventilation_Clime_Target_Temperature").sendCommandIfDifferent(target + offset)
 
@@ -451,6 +451,10 @@ class ComfoMode:
         Registry.getItem("pGF_Utilityroom_Ventilation_Mode").sendCommandIfDifferent(VentilationHelper.STATE_MODE_VENTILATING)
 
 
+#print(Registry.getItemState("pGF_Utilityroom_Ventilation_Target_Temperature"))
+#Registry.getItem("pGF_Utilityroom_Ventilation_Target_Temperature").sendCommandIfDifferent(25)
 
+#print(Registry.getItemState("pGF_Utilityroom_Ventilation_Clime_Target_Temperature"))
+#Registry.getItem("pGF_Utilityroom_Ventilation_Clime_Target_Temperature").sendCommandIfDifferent(26)
 
 
