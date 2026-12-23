@@ -89,11 +89,11 @@ String              pGF_Utilityroom_Heatpump_WP_Summary_Message             "Wä
 
 Switch              pGF_Utilityroom_Heatpump_HW_State                       "Heizwasser Aktiv [%s]"               <selfsettings> (eGF_Utilityroom_Heatpump,gPersistence_Chart,gPersistence_History) ["Status","Heating"]
 Number:Power        pGF_Utilityroom_Heatpump_HW_Power                       "Heizwasser Heizleistung [%.1f %unit%]" <selfenergy> (eGF_Utilityroom_Heatpump,gPersistence_Chart,gPersistence_History) ["Measurement","Power"] {unit="kW"}
-String              pGF_Utilityroom_Heatpump_HW_State_Info                  "Heizwasser Wärmezufuhr [%s]"         <selftemperature> (eGF_Utilityroom_Heatpump) ["Status","Info"]
+String              pGF_Utilityroom_Heatpump_HW_State_Info                  "Heizwasser Wärmezufuhr [%s]"         <selftemperature> (eGF_Utilityroom_Heatpump) ["Status","Heating"]
 
 Switch              pGF_Utilityroom_Heatpump_WW_State                       "Warmwasser Aktiv [%s]"               <selfsettings> (eGF_Utilityroom_Heatpump_WW,gPersistence_Chart,gPersistence_History) ["Status","Heating"]
 Number:Power        pGF_Utilityroom_Heatpump_WW_Power                       "Warmwasser Heizleistung [%.1f %unit%]" <selfenergy> (eGF_Utilityroom_Heatpump_WW,gPersistence_Chart,gPersistence_History) ["Measurement","Power"] {unit="kW"}
-String              pGF_Utilityroom_Heatpump_WW_State_Info                  "Warmwasser Wärmezufuhr [%s]"         <selftemperature> (eGF_Utilityroom_Heatpump_WW) ["Status","Info"]
+String              pGF_Utilityroom_Heatpump_WW_State_Info                  "Warmwasser Wärmezufuhr [%s]"         <selftemperature> (eGF_Utilityroom_Heatpump_WW) ["Status","Heating"]
 
 Switch              pGF_Utilityroom_Heatpump_WW_Reduced                     "Warmwasser abgesenkt [%s]"           <selfautomode> (eGF_Utilityroom_Heatpump_WW) ["Status","Heating"] {channel="knx:device:bridge:heatpump:wpDE1Input"}
 Switch              pGF_Utilityroom_Heatpump_HK_Reduced                     "Heizkreis abgesenkt [%s]"            <selfautomode> (eGF_Utilityroom_Heatpump_HK2) ["Status","Heating"] {channel="knx:device:bridge:heatpump:wpDE2Input"}
@@ -143,11 +143,11 @@ Number:VolumetricFlowRate pGF_Utilityroom_Heatpump_WP_VolumenstromHeizen    "Vol
 Number:VolumetricFlowRate pGF_Utilityroom_Heatpump_WP_VolumenstromWarmwasser "Volumenstrom Warmwasser [%.2f %unit%]" <selfsettings> (eGF_Utilityroom_Heatpump_WP ) ["Status","Water"] {channel="modbus:data:heatpump:heatpump_wp_holding:WP_VolumenstromWarmwasser:number" [ profile="modbus:gainOffset", gain="0.01 m³/h", pre-gain-offset="0" ], unit="m³/h"}
 
 // **** 2. WZ ****
-Number              pGF_Utilityroom_Heatpump_WEZ2_Status                    "Status [%s]"                            <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_Status2WEZ:number"}
+Number              pGF_Utilityroom_Heatpump_WEZ2_Status                    "Status [%s]"                            <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status","Heating"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_Status2WEZ:number"}
 Number:Time         pGF_Utilityroom_Heatpump_WEZ2_Betriebsstunden2WEZ       "Betriebsstunden [%d %unit%]"            <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Measurement","Duration"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_Betriebsstunden2WEZ:number", unit="h"}
 Number              pGF_Utilityroom_Heatpump_WEZ2_Schaltspiele2WEZ          "Schaltspiele [%s]"                      <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Measurement"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_Schaltspiele2WEZ:number"}
-Number              pGF_Utilityroom_Heatpump_WEZ2_StatusEHeizung1           "Status EHeizung 1 [%s]"                 <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_StatusEHeizung1:number"}
-Number              pGF_Utilityroom_Heatpump_WEZ2_StatusEHeizung2           "Status EHeizung 2 [%s]"                 <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_StatusEHeizung2:number"}
+Number              pGF_Utilityroom_Heatpump_WEZ2_StatusEHeizung1           "Status EHeizung 1 [%s]"                 <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status","Heating"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_StatusEHeizung1:number"}
+Number              pGF_Utilityroom_Heatpump_WEZ2_StatusEHeizung2           "Status EHeizung 2 [%s]"                 <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status","Heating"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_StatusEHeizung2:number"}
 Number:Time         pGF_Utilityroom_Heatpump_WEZ2_BetriebsstundenE1         "Betriebsstunden E1 [%d %unit%]"         <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Measurement","Duration"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_BetriebsstundenE1:number", unit="h"}
 Number:Time         pGF_Utilityroom_Heatpump_WEZ2_BetriebsstundenE2         "Betriebsstunden E2 [%d %unit%]"         <selfsettings> (eGF_Utilityroom_Heatpump_WEZ2 ) ["Measurement","Duration"] {channel="modbus:data:heatpump:heatpump_2wez_input:WEZ2_BetriebsstundenE2:number", unit="h"}
 Number              pGF_Utilityroom_Heatpump_WEZ2_Konfiguration             "Konfiguration [%s]"                     <selfsettings>  (eGF_Utilityroom_Heatpump_WEZ2 ) ["Status","Mode"] {channel="modbus:data:heatpump:heatpump_2wez_holding:WEZ2_Konfiguration:number"}

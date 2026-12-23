@@ -140,22 +140,22 @@ Group:Number:SUM gOutdoor_Automatic_Switch_Counter "Automatik [MAP(motiondetecto
 // **** OUTDOOR GARAGE STREETSIDE ****
 Group  eOutdoor_Streetside_Garage_Light         "Werkstattlampe"      <selflight> (lOutdoor_Garage_Streetside)                           ["WallLight"]
 Switch pOutdoor_Streetside_Garage_Light_Powered "Licht"               <selflight> (eOutdoor_Streetside_Garage_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:garageStreetside" }
-Switch pOutdoor_Streetside_Garage_Automatic_Switch "Automatik"        <selflight> (eOutdoor_Streetside_Garage_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+Switch pOutdoor_Streetside_Garage_Automatic_Switch "Automatik"        <selflight> (eOutdoor_Streetside_Garage_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 // **** OUTDOOR FRONT ****
 Group  eOutdoor_Streetside_Frontdoor_Light      "Haustürlampe"        <selflight> (lOutdoor_Frontdoor)                                   ["WallLight"]
 Switch pOutdoor_Streetside_Frontdoor_Light_Powered "Licht"            <selflight> (eOutdoor_Streetside_Frontdoor_Light,gOutdoor_Lights,gOutdoor_Lights_Count)  ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:frontdoor" }
-Switch pOutdoor_Streetside_Frontdoor_Automatic_Switch "Automatik"     <selflight> (eOutdoor_Streetside_Frontdoor_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+Switch pOutdoor_Streetside_Frontdoor_Automatic_Switch "Automatik"     <selflight> (eOutdoor_Streetside_Frontdoor_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 // **** OUTDOOR CARPORT ****
 Group  eOutdoor_Carport_Light                   "Carportlampe"        <selflight> (lOutdoor_Carport)                                     ["WallLight"]
 Switch pOutdoor_Carport_Light_Powered           "Licht"               <selflight> (eOutdoor_Carport_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:carport" }
-Switch pOutdoor_Carport_Automatic_Switch        "Automatik"           <selflight> (eOutdoor_Carport_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+Switch pOutdoor_Carport_Automatic_Switch        "Automatik"           <selflight> (eOutdoor_Carport_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 // **** OUTDOOR TERRACE ****
 Group  eOutdoor_Terrace_Light                   "Terrassenlampen"     <selflight> (lOutdoor_Terrace)                                     ["WallLight"]
 Dimmer pOutdoor_Terrace_Light_Brightness        "Licht [%d %%]"       <selflight> (eOutdoor_Terrace_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Control","Brightness"] { channel="knx:device:bridge:lights_outdoor:outdoorTerrace"}
-Switch pOutdoor_Terrace_Automatic_Switch        "Automatik"           <selflight> (eOutdoor_Terrace_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+Switch pOutdoor_Terrace_Automatic_Switch        "Automatik"           <selflight> (eOutdoor_Terrace_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 Group:Color:MAX  gOutdoor_Terrace_Light_Hue_Color "Farbe"             <colorwheel> {autoupdate="false"}
 
@@ -170,23 +170,23 @@ Dimmer pOutdoor_Terrace_Light_Hue_Right_Temperature "Farbtemperatur [%d %%]" <se
 // **** OUTDOOR GARAGE GARDEN ****
 Group  eOutdoor_Garden_Garage_Light             "Werkstattlampe"      <selflight> (lOutdoor_Garage_Gardenside)                    ["WallLight"]
 Switch pOutdoor_Garden_Garage_Light_Powered     "Licht"               <selflight> (eOutdoor_Garden_Garage_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:garageGardenside" }
-Switch pOutdoor_Garden_Garage_Automatic_Switch	"Automatik"           <selflight> (eOutdoor_Garden_Garage_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+Switch pOutdoor_Garden_Garage_Automatic_Switch	"Automatik"           <selflight> (eOutdoor_Garden_Garage_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 // **** OUTDOOR GARDENHOUSE FRONT ****
 Group  eOutdoor_Toolshed_Right_Light            "Außenlampe"          <selflight> (lOutdoor_Toolshed)                    ["WallLight"]
 Switch pOutdoor_Toolshed_Right_Light_Powered    "Licht"               <selflight> (eOutdoor_Toolshed_Right_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:toolshedRight" }
-Switch pOutdoor_Toolshed_Right_Automatic_Switch "Automatik"           <selflight> (eOutdoor_Toolshed_Right_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+Switch pOutdoor_Toolshed_Right_Automatic_Switch "Automatik"           <selflight> (eOutdoor_Toolshed_Right_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 // **** OUTDOOR GARDENHOUSE BEHIND ****
 //Group  eOutdoor_Toolshed_Behind_Light             "Lampe"           <selflight> (lOutdoor_Toolshed)                                    ["WallLight"]
 //Switch pOutdoor_Toolshed_Behind_Light_Powered     "Licht"           <selflight> (eOutdoor_Toolshed_Behind_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:toolshedBehind" }
-//Switch pOutdoor_Toolshed_Behind_Automatic_Switch  "Automatik"       <selflight> (eOutdoor_Toolshed_Behind_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+//Switch pOutdoor_Toolshed_Behind_Automatic_Switch  "Automatik"       <selflight> (eOutdoor_Toolshed_Behind_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 // **** OUTDOOR GARDENHOUSE LEFT ****
 //Group  eOutdoor_Toolshed_Left_Light             "Lampe"           <selflight> (lOutdoor_Toolshed)                                      ["WallLight"]
 //Switch pOutdoor_Toolshed_Left_Light_Powered     "Licht"           <selflight> (eOutdoor_Toolshed_Left_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Switch","Light"] { channel="knx:device:bridge:lights_outdoor:toolshedLeft" }
-//Switch pOutdoor_Toolshed_Left_Automatic_Switch  "Automatik"       <selflight> (eOutdoor_Toolshed_Left_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Mode"]
+//Switch pOutdoor_Toolshed_Left_Automatic_Switch  "Automatik"       <selflight> (eOutdoor_Toolshed_Left_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
 //####### OUTDOOR LIGHT LOGIC STATES ########
 Group  eOutdoor_Light_Automatic_Logic           "Außenbeleuchtung Steuerung" <selfinfo> (lOutdoor)                                      ["Application"]
-Switch pOutdoor_Light_Automatic_Main_Switch     "Außenbeleuchtung Automatik (alle)" <selfinfo> (eOutdoor_Light_Automatic_Logic)         ["Switch","Mode"] { channel="knx:device:bridge:motion_outdoor:main" }
+Switch pOutdoor_Light_Automatic_Main_Switch     "Außenbeleuchtung Automatik (alle)" <selfinfo> (eOutdoor_Light_Automatic_Logic)         ["Switch","Enabled"] { channel="knx:device:bridge:motion_outdoor:main" }

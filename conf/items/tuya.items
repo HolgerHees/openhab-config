@@ -2,7 +2,7 @@ Group                 eGF_Livingroom_Humidifier                   "Luftbefeuchte
 Switch                pGF_Livingroom_Humidifier_Online            "Online [%s]"                                   <selfinfo>      (eGF_Livingroom_Humidifier) ["Status","Info"]
 String                pGF_Livingroom_Humidifier_State_Message     "Zusammenfassung [%s]"                          <selfinfo>      (eGF_Livingroom_Humidifier) ["Status","Info"]
 
-Switch                pGF_Livingroom_Humidifier_Auto_Mode         "Automatik openHAB [%s]"                        <selfautomode>  (eGF_Livingroom_Humidifier) ["Status","Mode"]
+Switch                pGF_Livingroom_Humidifier_Auto_Mode         "Automatik openHAB [%s]"                        <selfautomode>  (eGF_Livingroom_Humidifier) ["Status","Enabled"]
 
 Switch                pGF_Livingroom_Humidifier_Power             "Eingeschaltet [%s]"                            <selfswitch>    (eGF_Livingroom_Humidifier) ["Status","Power"]      { channel="tuya:tuyaDevice:humidifier_eg:power" }
 
@@ -10,13 +10,13 @@ Number:Dimensionless  pGF_Livingroom_Humidifier_Humidity_Value    "Luftfeuchtigk
 
 Number                pGF_Livingroom_Humidifier_Fault             "Fehler [MAP(tuya_humidifier_fault.map):%d]"    <selferror>     (eGF_Livingroom_Humidifier) ["Alarm"]               { channel="tuya:tuyaDevice:humidifier_eg:fault" }
 Switch                pGF_Livingroom_Humidifier_Filter_Reset      "Filter Reset"                                  <selfinfo>      (gInternal_Applications)                            { channel="tuya:tuyaDevice:humidifier_eg:filter_reset" }
-Switch                pGF_Livingroom_Humidifier_Child_Lock        "Kindersicherung [%s]"                          <selfinfo>      (eGF_Livingroom_Humidifier) ["Status","Info"]       { channel="tuya:tuyaDevice:humidifier_eg:child_lock" }
+Switch                pGF_Livingroom_Humidifier_Child_Lock        "Kindersicherung [%s]"                          <selfinfo>      (eGF_Livingroom_Humidifier) ["Status","Enabled"]    { channel="tuya:tuyaDevice:humidifier_eg:child_lock" }
 Number:Dimensionless  pGF_Livingroom_Humidifier_Runtime           "Filter Laufzeit [%d %unit%]"                   <selfruntime>   (eGF_Livingroom_Humidifier) ["Status","Info"]       { channel="tuya:tuyaDevice:humidifier_eg:filter_life", unit="%" }
 String                pGF_Livingroom_Humidifier_Lighting          "Beleuchtung [%s]"                              <selflight>     (eGF_Livingroom_Humidifier) ["Status","Info"]       { channel="tuya:tuyaDevice:humidifier_eg:backlight_enum" }
-String                pGF_Livingroom_Humidifier_Speed             "Lüftergeschwindigkeit [MAP(tuya_humidifier_level.map):%s]" <selfairing> (eGF_Livingroom_Humidifier) ["Status","Info"] { channel="tuya:tuyaDevice:humidifier_eg:fan_speed_enum", stateDescription=""[options="level_1=Stufe 1,level_2=Stufe 2,level_3=Stufe 3,level_4=Max"] }
+String                pGF_Livingroom_Humidifier_Speed             "Lüftergeschwindigkeit [MAP(tuya_humidifier_level.map):%s]" <selfairing> (eGF_Livingroom_Humidifier) ["Status","Speed"] { channel="tuya:tuyaDevice:humidifier_eg:fan_speed_enum", stateDescription=""[options="level_1=Stufe 1,level_2=Stufe 2,level_3=Stufe 3,level_4=Max"] }
 Switch                pGF_Livingroom_Humidifier_Replace_Filter    "Filter ersetzen [%s]"                          <selfinfo>      (eGF_Livingroom_Humidifier) ["Alarm"]               { channel="tuya:tuyaDevice:humidifier_eg:replace_filter" }
 
-Switch                pGF_Livingroom_Humidifier_Device_Auto_Mode  "Automatik Gerät [%s]"                          <selfautomode>  (eGF_Livingroom_Humidifier) ["Status","Mode"]       { channel="tuya:tuyaDevice:humidifier_eg:auto" }
+Switch                pGF_Livingroom_Humidifier_Device_Auto_Mode  "Automatik Gerät [%s]"                          <selfautomode>  (eGF_Livingroom_Humidifier) ["Status","Enabled"]    { channel="tuya:tuyaDevice:humidifier_eg:auto" }
 String                pGF_Livingroom_Humidifier_Target            "Zielfeuchtigkeit [%s]"                         <humidity>      (eGF_Livingroom_Humidifier) ["Status","Humidity"]   { channel="tuya:tuyaDevice:humidifier_eg:humidity_target" }
 
 
@@ -24,7 +24,7 @@ Group                 eFF_Bedroom_Humidifier                      "Luftbefeuchte
 Switch                pFF_Bedroom_Humidifier_Online               "Online [%s]"                                   <selfinfo>      (eFF_Bedroom_Humidifier) ["Status","Info"]
 String                pFF_Bedroom_Humidifier_State_Message        "Zusammenfassung [%s]"                          <selfinfo>      (eFF_Bedroom_Humidifier) ["Status","Info"]
 
-Switch                pFF_Bedroom_Humidifier_Auto_Mode            "Automatik openHAB [%s]"                        <selfautomode>  (eFF_Bedroom_Humidifier) ["Status","Mode"]
+Switch                pFF_Bedroom_Humidifier_Auto_Mode            "Automatik openHAB [%s]"                        <selfautomode>  (eFF_Bedroom_Humidifier) ["Status","Enabled"]
 
 Switch                pFF_Bedroom_Humidifier_Power                "Eingeschaltet [%s]"                            <selfswitch>    (eFF_Bedroom_Humidifier) ["Status","Power"]         { channel="tuya:tuyaDevice:humidifier_og:power" }
 
@@ -32,13 +32,13 @@ Number:Dimensionless  pFF_Bedroom_Humidifier_Humidity_Value       "Luftfeuchtigk
 
 Number                pFF_Bedroom_Humidifier_Fault                "Fehler [MAP(tuya_humidifier_fault.map):%d]"    <selferror>     (eFF_Bedroom_Humidifier) ["Alarm"]                  { channel="tuya:tuyaDevice:humidifier_og:fault" }
 Switch                pFF_Bedroom_Humidifier_Filter_Reset         "Filter Reset"                                  <selfinfo>      (gInternal_Applications)                            { channel="tuya:tuyaDevice:humidifier_og:filter_reset" }
-Switch                pFF_Bedroom_Humidifier_Child_Lock           "Kindersicherung [%s]"                          <selfinfo>      (eFF_Bedroom_Humidifier) ["Status","Info"]          { channel="tuya:tuyaDevice:humidifier_og:child_lock" }
+Switch                pFF_Bedroom_Humidifier_Child_Lock           "Kindersicherung [%s]"                          <selfinfo>      (eFF_Bedroom_Humidifier) ["Status","Enabled"]       { channel="tuya:tuyaDevice:humidifier_og:child_lock" }
 Number:Dimensionless  pFF_Bedroom_Humidifier_Runtime              "Filter Laufzeit [%d %unit%]"                   <selfruntime>   (eFF_Bedroom_Humidifier) ["Status","Info"]          { channel="tuya:tuyaDevice:humidifier_og:filter_life", unit="%" }
 String                pFF_Bedroom_Humidifier_Lighting             "Beleuchtung [%s]"                              <selflight>     (eFF_Bedroom_Humidifier) ["Status","Info"]          { channel="tuya:tuyaDevice:humidifier_og:backlight_enum" }
-String                pFF_Bedroom_Humidifier_Speed                "Lüftergeschwindigkeit [MAP(tuya_humidifier_level.map):%s]" <selfairing> (eFF_Bedroom_Humidifier) ["Status","Info"] { channel="tuya:tuyaDevice:humidifier_og:fan_speed_enum", stateDescription=""[options="level_1=Stufe 1,level_2=Stufe 2,level_3=Stufe 3,level_4=Max"] }
+String                pFF_Bedroom_Humidifier_Speed                "Lüftergeschwindigkeit [MAP(tuya_humidifier_level.map):%s]" <selfairing> (eFF_Bedroom_Humidifier) ["Status","Speed"] { channel="tuya:tuyaDevice:humidifier_og:fan_speed_enum", stateDescription=""[options="level_1=Stufe 1,level_2=Stufe 2,level_3=Stufe 3,level_4=Max"] }
 Switch                pFF_Bedroom_Humidifier_Replace_Filter       "Filter ersetzen [%s]"                          <selfinfo>      (eFF_Bedroom_Humidifier) ["Alarm"]                  { channel="tuya:tuyaDevice:humidifier_og:replace_filter" }
 
 
-Switch                pFF_Bedroom_Humidifier_Device_Auto_Mode     "Automatik Gerät [%s]"                          <selfautomode>  (eFF_Bedroom_Humidifier) ["Status","Mode"]          { channel="tuya:tuyaDevice:humidifier_og:auto" }
+Switch                pFF_Bedroom_Humidifier_Device_Auto_Mode     "Automatik Gerät [%s]"                          <selfautomode>  (eFF_Bedroom_Humidifier) ["Status","Enabled"]       { channel="tuya:tuyaDevice:humidifier_og:auto" }
 String                pFF_Bedroom_Humidifier_Target               "Zielfeuchtigkeit [%s]"                         <humidity>      (eFF_Bedroom_Humidifier) ["Status","Humidity"]      { channel="tuya:tuyaDevice:humidifier_og:humidity_target" }
 

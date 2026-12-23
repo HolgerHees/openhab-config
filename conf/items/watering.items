@@ -3,36 +3,36 @@ Group:Switch:OR(ON, OFF) gOutdoor_Watering_Circuits "Bewässerung" <selfwater> {
 
 Group       eOutdoor_Garden_Left_Watering             "Bewässerung Rasen hinten links" <selfinfo> (lOutdoor_Garden) ["Valve"]
 Switch      pOutdoor_Garden_Left_Watering_Powered     "Eingeschaltet [%s]" <selfwater> (eOutdoor_Garden_Left_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:gardensideLawnLeft" }
-Switch      pOutdoor_Garden_Left_Watering_Auto        "Automatik [%s]"   <selfwater> (eOutdoor_Garden_Left_Watering) ["Status","Mode"]
-String      pOutdoor_Garden_Left_Watering_Info        "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Garden_Left_Watering) ["Status","Info"]
+Switch      pOutdoor_Garden_Left_Watering_Auto        "Automatik [%s]"   <selfwater> (eOutdoor_Garden_Left_Watering) ["Status","Enabled"]
+String      pOutdoor_Garden_Left_Watering_Info        "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Garden_Left_Watering) ["Status","Duration"]
 
 Group       eOutdoor_Garden_Right_Watering            "Bewässerung Rasen hinten rechts" <selfinfo> (lOutdoor_Garden) ["Valve"]
 Switch      pOutdoor_Garden_Right_Watering_Powered    "Eingeschaltet [%s]" <selfwater> (eOutdoor_Garden_Right_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:gardensideLawnRight" }
-Switch      pOutdoor_Garden_Right_Watering_Auto       "Automatik [%s]"   <selfwater> (eOutdoor_Garden_Right_Watering) ["Status","Mode"]
-String      pOutdoor_Garden_Right_Watering_Info       "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Garden_Right_Watering) ["Status","Info"]
+Switch      pOutdoor_Garden_Right_Watering_Auto       "Automatik [%s]"   <selfwater> (eOutdoor_Garden_Right_Watering) ["Status","Enabled"]
+String      pOutdoor_Garden_Right_Watering_Info       "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Garden_Right_Watering) ["Status","Duration"]
 
 Group       eOutdoor_Terrace_Watering                 "Bewässerung Terrassenbeete" <selfinfo> (lOutdoor_Terrace) ["Valve"]
 Switch      pOutdoor_Terrace_Watering_Powered         "Eingeschaltet [%s]" <selfwater> (eOutdoor_Terrace_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:gardensideBedsFront" }
-Switch      pOutdoor_Terrace_Watering_Auto            "Automatik [%s]"   <selfwater> (eOutdoor_Terrace_Watering) ["Status","Mode"]
-String      pOutdoor_Terrace_Watering_Info            "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Terrace_Watering) ["Status","Info"]
+Switch      pOutdoor_Terrace_Watering_Auto            "Automatik [%s]"   <selfwater> (eOutdoor_Terrace_Watering) ["Status","Enabled"]
+String      pOutdoor_Terrace_Watering_Info            "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Terrace_Watering) ["Status","Duration"]
 
 Group       eOutdoor_Garden_Back_Watering             "Bewässerung Brombeeren hinten" <selfinfo> (lOutdoor_Garden) ["Valve"]
 Switch      pOutdoor_Garden_Back_Watering_Powered     "Eingeschaltet [%s]" <selfwater> (eOutdoor_Garden_Back_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:gardensideBedsBack" }
-Switch      pOutdoor_Garden_Back_Watering_Auto        "Automatik [%s]"   <selfwater> (eOutdoor_Garden_Back_Watering) ["Status","Mode"]
-String      pOutdoor_Garden_Back_Watering_Info        "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Garden_Back_Watering) ["Status","Info"]
+Switch      pOutdoor_Garden_Back_Watering_Auto        "Automatik [%s]"   <selfwater> (eOutdoor_Garden_Back_Watering) ["Status","Enabled"]
+String      pOutdoor_Garden_Back_Watering_Info        "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Garden_Back_Watering) ["Status","Duration"]
 
 Group       eOutdoor_Streetside_Lawn_Watering         "Bewässerung Rasen vorne" <selfinfo> (lOutdoor_Streetside) ["Valve"]
 Switch      pOutdoor_Streetside_Lawn_Watering_Powered "Eingeschaltet [%s]" <selfwater> (eOutdoor_Streetside_Lawn_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:streetsideLawn" }
-Switch      pOutdoor_Streetside_Lawn_Watering_Auto    "Automatik [%s]"   <selfwater> (eOutdoor_Streetside_Lawn_Watering) ["Status","Mode"]
-String      pOutdoor_Streetside_Lawn_Watering_Info    "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Streetside_Lawn_Watering) ["Status","Info"]
+Switch      pOutdoor_Streetside_Lawn_Watering_Auto    "Automatik [%s]"   <selfwater> (eOutdoor_Streetside_Lawn_Watering) ["Status","Enabled"]
+String      pOutdoor_Streetside_Lawn_Watering_Info    "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Streetside_Lawn_Watering) ["Status","Duration"]
 
 Group       eOutdoor_Streetside_Beds_Watering         "Bewässerung Beete & Hecke vorne" <selfinfo> (lOutdoor_Streetside) ["Valve"]
 Switch      pOutdoor_Streetside_Beds_Watering_Powered "Eingeschaltet [%s]" <selfwater> (eOutdoor_Streetside_Beds_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:streetsideBeds" }
-Switch      pOutdoor_Streetside_Beds_Watering_Auto    "Automatik [%s]"   <selfwater> (eOutdoor_Streetside_Beds_Watering) ["Status","Mode"]
-String      pOutdoor_Streetside_Beds_Watering_Info    "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Streetside_Beds_Watering) ["Status","Info"]
+Switch      pOutdoor_Streetside_Beds_Watering_Auto    "Automatik [%s]"   <selfwater> (eOutdoor_Streetside_Beds_Watering) ["Status","Enabled"]
+String      pOutdoor_Streetside_Beds_Watering_Info    "Geplante Laufzeit [%s]"   <selfwater> (eOutdoor_Streetside_Beds_Watering) ["Status","Duration"]
 
 // **** WATERING LOGIC ****
-Group            eOutdoor_Watering_Logic              "Bewässerung Steuerung" <selfinfo> (lOutdoor) ["Application"]
+Group            eOutdoor_Watering_Logic              "Bewässerung Steuerung" <selfinfo> (lOutdoor) ["Irrigation"]
 String      pOutdoor_Watering_Logic_Program_State     "Programmstatus [%s]" <selfinfo> (eOutdoor_Watering_Logic) ["Status","Info"]
 Number:Time pOutdoor_Watering_Logic_Program_Duration  "Laufzeit pro Kreis [%d %unit%]" <selfruntime> (eOutdoor_Watering_Logic) ["Status","Duration"] {unit="min"}
 

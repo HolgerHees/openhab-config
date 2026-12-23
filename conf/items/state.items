@@ -2,8 +2,8 @@
 Group:Switch:OR(ON, OFF) gOther_Presence_State_Raw            "Präsenz Raw"                           <selflight>
 // BEWUSST SO: Rohwerte der Handy-Anwesenheit, nur Eingang für die Aggregation.
 // Die ausgewerteten Items (pOther_Presence_*_State) tragen die Tags.
-Switch pOther_Presence_Holger_State_Raw                       "Holger anwesend Raw"                   <selfinfo>  (gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_hhees", expire="20m,state=OFF" }
-Switch pOther_Presence_Sandra_State_Raw                       "Sandra anwesend Raw"                   <selfinfo>  (gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_sandra", expire="20m,state=OFF" }
+Switch pOther_Presence_Holger_State_Raw                       "Holger anwesend Raw"                   <selfinfo>  (gInternal_Applications,gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_hhees", expire="20m,state=OFF" }
+Switch pOther_Presence_Sandra_State_Raw                       "Sandra anwesend Raw"                   <selfinfo>  (gInternal_Applications,gOther_Presence_State_Raw) { channel="mqtt:topic:mosquitto:system_service:phone_sandra", expire="20m,state=OFF" }
 
 Group  eOther_Presence                                        "Präsenz"                               <selfinfo>  (lOther)                                              ["Application"]
 Number pOther_Presence_State                                  "Präsenz [MAP(state_presence.map):%d]"  <selfinfo>  (eOther_Presence)                                     ["Status","Presence"]
@@ -30,11 +30,11 @@ Contact pOther_Smoke_Detector_State                           "Rauchmelder [MAP(
 
 //####### ALARM SIRENE ########
 Group   eOther_Alarm_Siren                                    "Alarmsirene"                           <selfalarm> (lHouse)                                              ["Siren"]
-Switch  pOther_Alarm_Siren_Powered                            "Eingeschaltet [%s]"                    <selfalarm> (eOther_Alarm_Siren)                                  ["Status"] { channel="knx:device:bridge:other:alarmSiren" }
+Switch  pOther_Alarm_Siren_Powered                            "Eingeschaltet [%s]"                    <selfalarm> (eOther_Alarm_Siren)                                  ["Status","Power"] { channel="knx:device:bridge:other:alarmSiren" }
 
 //####### HELPER SWITCH STATES ######
-Switch pFF_Bedroom_Switches_Long_Pressed_Left_State           "Schlafz. Bett Fenster (lang)"                      (gInternal_Applications) { channel="knx:device:bridge:other:bedroomLeftLongPressed" }
-Switch pFF_Bedroom_Switches_Long_Pressed_Right_State          "Schlafz. Bett Wand (lang)"                         (gInternal_Applications) { channel="knx:device:bridge:other:bedroomRightLongPressed" }
+Switch pFF_Bedroom_Switches_Long_Pressed_Left_State           "Schlafz. Bett Fenster (lang)"          <selfinfo> (gInternal_Applications)                                           { channel="knx:device:bridge:other:bedroomLeftLongPressed" }
+Switch pFF_Bedroom_Switches_Long_Pressed_Right_State          "Schlafz. Bett Wand (lang)"             <selfinfo> (gInternal_Applications)                                           { channel="knx:device:bridge:other:bedroomRightLongPressed" }
 
 //####### MANUAL STATE FLAGS #######
 Group  eOther_Manual_States                                   "Aktive Features"                       <selfinfo> (lOther)                                               ["Application"]
@@ -43,12 +43,12 @@ Switch pOther_Manual_State_Security_Notify                    "Sicherheitsbenach
 Number pOther_Manual_State_Air_Thoroughly_Notify              "Lüftungshinweise [MAP(state_notify.map):%s]"<selfnotification> (eOther_Manual_States)                    ["Status","Mode"]
 Number pOther_Manual_State_Calendar_Event_Notify              "Kalenderbenachrichtigung [MAP(state_notify.map):%s]" <selfnotification> (eOther_Manual_States)           ["Status","Mode"]
 
-Switch pOther_Manual_State_Traveling                          "Verreist"                              <selfshield> (eOther_Manual_States)                               ["Status","Mode"]
+Switch pOther_Manual_State_Traveling                          "Verreist"                              <selfshield> (eOther_Manual_States)                               ["Status","Enabled"]
 Number pOther_Manual_State_Heating                            "Heizungsmodus"                         <selfshield> (eOther_Manual_States)                               ["Status","Mode"]
 
 Number pOther_Manual_State_Auto_Attic_Light                   "Dachboden Licht Automatik [%d]"        <selfautomode> (eOther_Manual_States)                             ["Status","Mode"]
-Switch pOther_Manual_State_Auto_Christmas                     "Weihnachtsmodus"                       <selfautomode> (eOther_Manual_States)                             ["Status","Mode"]
-Switch pOther_Manual_State_Auto_Lighting                      "Beleuchtung Automatik"                 <selfautomode> (eOther_Manual_States)                             ["Status","Mode"]
+Switch pOther_Manual_State_Auto_Christmas                     "Weihnachtsmodus"                       <selfautomode> (eOther_Manual_States)                             ["Status","Enabled"]
+Switch pOther_Manual_State_Auto_Lighting                      "Beleuchtung Automatik"                 <selfautomode> (eOther_Manual_States)                             ["Status","Enabled"]
 Number pOther_Manual_State_Auto_Rollershutter                 "Rollläden Automatik [MAP(state_rollershutter.map):%s]" <selfautomode> (eOther_Manual_States)             ["Status","Mode"]
 
 //####### AUTOMATIC STATE FLAGS #######

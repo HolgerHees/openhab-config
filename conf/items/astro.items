@@ -22,5 +22,5 @@ String           pOther_Astro_MoonPhase                   "Mondphase [MAP(moon.m
 DateTime         pOther_Astro_FullMoon                    "Nächster Vollmond [%1$td.%1$tm.]"                  <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:moon:local:phase#full" }
 DateTime         pOther_Astro_NewMoon                     "Nächster Neumond [%1$td.%1$tm.]"                   <selfcalendar> (eOther_Astro) ["Calculation","Timestamp"] { channel="astro:moon:local:phase#new" }
 
-Number:Illuminance pOther_Astro_Light_Level               "Helligkeit (klarer Himmel) [%.1f %unit%]"          <selfsun>      (eOther_Astro,gPersistence_Chart,gPersistence_History) ["Calculation"] { unit="lx" }
+Number:Illuminance pOther_Astro_Light_Level               "Helligkeit (klarer Himmel) [%.1f %unit%]"          <selfsun>      (eOther_Astro,gPersistence_Chart,gPersistence_History) ["Calculation","Illuminance"] { unit="lx" }
 

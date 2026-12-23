@@ -191,7 +191,7 @@ Number:Power               pGF_Garage_Solar_Storage_Requested_Max_Solar_Power   
 String                     pGF_Garage_Solar_Storage_Requested_Max_Solar_Status  "Max. Solarladung Status [%s]" <selfenergy>    (eGF_Garage_Solar_Storage)                   ["Status","Info"]
 String                     pGF_Garage_Solar_Storage_Requested_Max_Solar_Details "Max. Solarladung Details [%s]" <selfenergy>   (eGF_Garage_Solar_Storage)                   ["Status","Info"]
 
-Switch                     pGF_Garage_Solar_Storage_Discharged_Allowed          "Entladung erlaubt [%s]"    <selfenergy>       (eGF_Garage_Solar_Storage)                   ["Status"]
+Switch                     pGF_Garage_Solar_Storage_Discharged_Allowed          "Entladung erlaubt [%s]"    <selfenergy>       (eGF_Garage_Solar_Storage)                   ["Status","Enabled"]
 String                     pGF_Garage_Solar_Storage_Discharged_Status           "Entladung Status [%s]"     <selfenergy>       (eGF_Garage_Solar_Storage)                   ["Status","Info"]
 String                     pGF_Garage_Solar_Storage_Discharged_Details          "Entladung Details [%s]"    <selfenergy>       (eGF_Garage_Solar_Storage)                   ["Status","Info"]
 
@@ -223,7 +223,7 @@ Number:Power               pGF_Garage_Solar_Inverter_GridActivePower            
 Number:Power               pGF_Garage_Solar_Inverter_SellToGridPower            "Netzeinspeisung [%d %unit%]"   <selfenergy_grid_out> (eGF_Garage_Solar_Inverter)           ["Measurement","Power"] {unit="W"}
 Number:Power               pGF_Garage_Solar_Inverter_BuyFromGridPower           "Netzbezug [%d %unit%]"         <selfenergy_grid_in> (eGF_Garage_Solar_Inverter)            ["Measurement","Power"] {unit="W"}
 
-Switch                     pGF_Garage_Solar_Inverter_Charge_Control             "Energiemanagement Speicher aktiv"             (eGF_Garage_Solar_Inverter)                  ["Switch","Mode"]
+Switch                     pGF_Garage_Solar_Inverter_Charge_Control             "Energiemanagement Speicher aktiv"             (eGF_Garage_Solar_Inverter)                  ["Switch","Enabled"]
 // ************************************************
 
 // **** CAR - MODBUS ****
@@ -234,6 +234,6 @@ Number:Energy              pOutdoor_Car_Capacity                                
 Number:Energy              pOutdoor_Car_EnergySoc                               "Ladestand Energie [%.1f %unit%]" <selfenergy> (eOutdoor_Car)                               ["Measurement","Energy"] {unit="kWh"}
 Switch                     pOutdoor_Car_IsConnected                             "Angeschlossen"                                (eOutdoor_Car)                               ["Status"]
 
-Switch                     pOutdoor_Car_Charge_Control                          "Energiemanagement Auto aktiv"                 (eOutdoor_Car)                               ["Switch","Mode"]
+Switch                     pOutdoor_Car_Charge_Control                          "Energiemanagement Auto aktiv"                 (eOutdoor_Car)                               ["Switch","Enabled"]
 // ************************************************
 
