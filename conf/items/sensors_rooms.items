@@ -1,81 +1,83 @@
-Group               gRoom_Temperatur_Sensors                      "Raumsensoren"                <selftemperature> {autoupdate="false"}
-Group               gRoom_CO2_Sensors                             "CO2 Raumsensoren"            <chart> {autoupdate="false"}
+Group               gInternal_Sensor_Rooms_Helper                 "Sensor Rooms Helper Items"   <selfinfo>        (gInternal_Applications)
+
+Group               gRoom_Temperatur_Sensors                      "Raumsensoren"                <selftemperature> (gInternal_Sensor_Rooms_Helper) {autoupdate="false"}
+Group               gRoom_CO2_Sensors                             "CO2 Raumsensoren"            <chart> (gInternal_Sensor_Rooms_Helper) {autoupdate="false"}
 
 // **** AIR SENSORS ****
 Group               eGF_Guesttoilet_Air_Sensor                    "Raumsensor"                  <selfinfo>        (lGF_Guesttoilet) ["TemperatureSensor"]
 Number:Temperature  pGF_Guesttoilet_Air_Sensor_Temperature_Value  "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Guesttoilet_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureGuesttoilet"[profile="system:offset",offset="-0.1 °C"], unit="°C" } // Offset measured 23.11.2026
 Number:Dimensionless pGF_Guesttoilet_Air_Sensor_Humidity_Value    "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (eGF_Guesttoilet_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityGuesttoilet"[profile="system:offset",offset="5.6 %"], unit="%" }
-String              pGF_Guesttoilet_Air_Sensor_Message            "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Guesttoilet_Air_Sensor_Message            "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eGF_Utilityroom_Air_Sensor                    "Raumsensor"                  <selfinfo>        (lGF_Utilityroom) ["TemperatureSensor"]
 Number:Temperature  pGF_Utilityroom_Air_Sensor_Temperature_Value  "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Utilityroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureUtilityroom"[profile="system:offset",offset="-0.3 °C"], unit="°C" } // Offset measured 23.11.2026
 Number:Dimensionless pGF_Utilityroom_Air_Sensor_Humidity_Value    "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (eGF_Utilityroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityUtilityroom"[profile="system:offset",offset="8.4 %"], unit="%" }
-String              pGF_Utilityroom_Air_Sensor_Message            "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Utilityroom_Air_Sensor_Message            "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eGF_Boxroom_Air_Sensor                        "Raumsensor"                  <selfinfo>        (lGF_Boxroom) ["TemperatureSensor"]
 Number:Temperature  pGF_Boxroom_Air_Sensor_Temperature_Value      "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Boxroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureBoxroom"[profile="system:offset",offset="-0.2 °C"], unit="°C" } // Offset measured 23.11.2026
 Number:Dimensionless pGF_Boxroom_Air_Sensor_Humidity_Value        "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (eGF_Boxroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityBoxroom"[profile="system:offset",offset="9.1 %"], unit="%" }
-String              pGF_Boxroom_Air_Sensor_Message                "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Boxroom_Air_Sensor_Message                "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eGF_Livingroom_Air_Sensor                     "Raumsensor"                  <selfinfo>        (lGF_Livingroom) ["TemperatureSensor"]
 Number:Temperature  pGF_Livingroom_Air_Sensor_Temperature_Value   "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Livingroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureLivingroom"[profile="system:offset",offset="-2.11 °C"], unit="°C" } // Geeicht 27.11.26
 Number:Dimensionless pGF_Livingroom_Air_Sensor_Humidity_Value     "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eGF_Livingroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityLivingroom"[profile="system:offset",offset="10.0 %"], unit="%" }
-String              pGF_Livingroom_Air_Sensor_Message             "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Livingroom_Air_Sensor_Message             "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eGF_Workroom_Air_Sensor                       "Raumsensor"                  <selfinfo>        (lGF_Workroom) ["TemperatureSensor"]
 Number:Temperature  pGF_Workroom_Air_Sensor_Temperature_Value     "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Workroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureGuestroom"[profile="system:offset",offset="-0.4 °C"], unit="°C" } // Offset measured 23.11.2026
 Number:Dimensionless pGF_Workroom_Air_Sensor_Humidity_Value       "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eGF_Workroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityGuestroom"[profile="system:offset",offset="9.1 %"], unit="%" }
-String              pGF_Workroom_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Workroom_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eGF_Corridor_Air_Sensor                       "Raumsensor"                  <selfinfo>        (lGF_Corridor) ["TemperatureSensor"]
 Number:Temperature  pGF_Corridor_Air_Sensor_Temperature_Value     "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Corridor_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureFloor"[profile="system:offset",offset="-1.0 °C"], unit="°C" }
 Number:Dimensionless pGF_Corridor_Air_Sensor_Humidity_Value       "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eGF_Corridor_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityFloor"[profile="system:offset",offset="8.4 %"], unit="%" }
-String              pGF_Corridor_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Corridor_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eGF_Garage_Air_Sensor                         "Raumsensor"                  <selfinfo>        (lGF_Garage) ["TemperatureSensor"]
 Number:Temperature  pGF_Garage_Air_Sensor_Temperature_Value       "Temperatur [%.1f %unit%]"    <selftemperature> (eGF_Garage_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_ff:temperatureGarage"[profile="system:offset",offset="-1.8 °C"], unit="°C" }
 Number:Dimensionless pGF_Garage_Air_Sensor_Humidity_Value         "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eGF_Garage_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_ff:humidityGarage"[profile="system:offset",offset="4.0 %"], unit="%" }
-String              pGF_Garage_Air_Sensor_Message                 "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pGF_Garage_Air_Sensor_Message                 "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Bathroom_Air_Sensor                       "Raumsensor"                  <selfinfo>        (lFF_Bathroom) ["TemperatureSensor"]
 Number:Temperature  pFF_Bathroom_Air_Sensor_Temperature_Value     "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Bathroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureBathroom"[profile="system:offset",offset="-0.4 °C"], unit="°C" }
 Number:Dimensionless pFF_Bathroom_Air_Sensor_Humidity_Value       "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Bathroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityBathroom"[profile="system:offset",offset="6.4 %"], unit="%" }
-String              pFF_Bathroom_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Bathroom_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Dressingroom_Air_Sensor                   "Raumsensor"                  <selfinfo>        (lFF_Dressingroom) ["TemperatureSensor"]
 Number:Temperature  pFF_Dressingroom_Air_Sensor_Temperature_Value "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Dressingroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureDressingroom"[profile="system:offset",offset="-0.9 °C"], unit="°C" }
 Number:Dimensionless pFF_Dressingroom_Air_Sensor_Humidity_Value   "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Dressingroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityDressingroom"[profile="system:offset",offset="8.0 %"], unit="%" }
-String              pFF_Dressingroom_Air_Sensor_Message           "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Dressingroom_Air_Sensor_Message           "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Bedroom_Air_Sensor                        "Raumsensor"                  <selfinfo>        (lFF_Bedroom) ["TemperatureSensor"]
 Number:Temperature  pFF_Bedroom_Air_Sensor_Temperature_Value      "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Bedroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureBedroom"[profile="system:offset",offset="-0.4 °C"], unit="°C" }
 Number:Dimensionless pFF_Bedroom_Air_Sensor_Humidity_Value        "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Bedroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityBedroom"[profile="system:offset",offset="6.8 %"], unit="%" }
-String              pFF_Bedroom_Air_Sensor_Message                "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Bedroom_Air_Sensor_Message                "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Fitnessroom_Air_Sensor                    "Raumsensor"                  <selfinfo>        (lFF_Fitnessroom) ["TemperatureSensor"]
 Number:Temperature  pFF_Fitnessroom_Air_Sensor_Temperature_Value  "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Fitnessroom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureChild1"[profile="system:offset",offset="-1.0 °C"], unit="°C" }
 Number:Dimensionless pFF_Fitnessroom_Air_Sensor_Humidity_Value    "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Fitnessroom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityChild1"[profile="system:offset",offset="9.6 %"], unit="%" }
-String              pFF_Fitnessroom_Air_Sensor_Message            "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Fitnessroom_Air_Sensor_Message            "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Makeuproom_Air_Sensor                     "Raumsensor"                  <selfinfo>        (lFF_Makeuproom) ["TemperatureSensor"]
 Number:Temperature  pFF_Makeuproom_Air_Sensor_Temperature_Value   "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Makeuproom_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureChild2"[profile="system:offset",offset="-0.6 °C"], unit="°C" }
 Number:Dimensionless pFF_Makeuproom_Air_Sensor_Humidity_Value     "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Makeuproom_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityChild2"[profile="system:offset",offset="8.8 %"], unit="%" }
-String              pFF_Makeuproom_Air_Sensor_Message             "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Makeuproom_Air_Sensor_Message             "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Corridor_Air_Sensor                       "Raumsensor"                  <selfinfo>        (lFF_Corridor) ["TemperatureSensor"]
 Number:Temperature  pFF_Corridor_Air_Sensor_Temperature_Value     "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Corridor_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureFloor"[profile="system:offset",offset="0.2 °C"], unit="°C" }
 Number:Dimensionless pFF_Corridor_Air_Sensor_Humidity_Value       "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Corridor_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityFloor"[profile="system:offset",offset="7.1 %"], unit="%" }
-String              pFF_Corridor_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Corridor_Air_Sensor_Message               "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eFF_Attic_Air_Sensor                          "Raumsensor"                  <selfinfo>        (lFF_Attic) ["TemperatureSensor"]
 Number:Temperature  pFF_Attic_Air_Sensor_Temperature_Value        "Temperatur [%.1f %unit%]"    <selftemperature> (eFF_Attic_Air_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_sf:temperatureAttic"[profile="system:offset",offset="-0.1 °C"], unit="°C" }
 Number:Dimensionless pFF_Attic_Air_Sensor_Humidity_Value          "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eFF_Attic_Air_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_sf:humidityAttic"[profile="system:offset",offset="6.3 %"], unit="%" }
-String              pFF_Attic_Air_Sensor_Message                  "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pFF_Attic_Air_Sensor_Message                  "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 Group               eToolshed_Sensor                              "Raumsensor"                  <selfinfo>        (lToolshed) ["TemperatureSensor"]
 Number:Temperature  pToolshed_Sensor_Temperature_Value            "Temperatur [%.1f %unit%]"    <selftemperature> (eToolshed_Sensor,gPersistence_Chart,gPersistence_History,gRoom_Temperatur_Sensors) ["Measurement","Temperature"] { channel="knx:device:bridge:sensors_toolshed:temperature"[profile="system:offset",offset="0.0 °C"], unit="°C" }
 Number:Dimensionless pToolshed_Sensor_Humidity_Value              "Luftfeuchtigkeit [%.1f %unit%]"  <chart>       (eToolshed_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","Humidity"] { channel="knx:device:bridge:sensors_toolshed:humidity"[profile="system:offset",offset="0.0 %"], unit="%" }
-String              pToolshed_Sensor_Message                      "Raumklima [%s]"              <selftemperature> (gInternal_Applications)
+String              pToolshed_Sensor_Message                      "Raumklima [%s]"              <selftemperature> (gInternal_Sensor_Rooms_Helper)
 
 
 // **** CO2 SENSORS ****
@@ -87,8 +89,8 @@ Number:Dimensionless pGF_Boxroom_Air_Sensor_PM03_Count            "Partikelanzah
 Number:Dimensionless pGF_Boxroom_Air_Sensor_CO2_Value             "CO2 [%d %unit%]"             <chart>           (eGF_Boxroom_Air_Quality_Sensor,gRoom_CO2_Sensors,gPersistence_Chart,gPersistence_History) ["Measurement","CO2"] {channel="airgradient:airgradient-local:boxroom:rco2", unit="ppm"}
 Number              pGF_Boxroom_Air_Sensor_TVOC2_Value            "TVOC-Index [%d]"             <chart>           (eGF_Boxroom_Air_Quality_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","VOC"] {channel="airgradient:airgradient-local:boxroom:tvoc"}
 Number              pGF_Boxroom_Air_Sensor_RSSI                   "WLAN-Signal [%d dBm]"        <chart>           (eGF_Boxroom_Air_Quality_Sensor) ["Measurement","RSSI"] {channel="airgradient:airgradient-local:boxroom:wifi"}
-Number:Temperature  pFF_Boxroom_Air_Sensor_Temperature_Value      "Temperatur [%.1f %unit%]"    <selftemperature> (gInternal_Applications) {channel="airgradient:airgradient-local:boxroom:atmp", unit="°C"}
-Number:Dimensionless pFF_Boxroom_Air_Sensor_Humidity_Value        "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (gInternal_Applications) {channel="airgradient:airgradient-local:boxroom:rhum", unit="%"}
+Number:Temperature  pFF_Boxroom_Air_Sensor_Temperature_Value      "Temperatur [%.1f %unit%]"    <selftemperature> (gInternal_Sensor_Rooms_Helper) {channel="airgradient:airgradient-local:boxroom:atmp", unit="°C"}
+Number:Dimensionless pFF_Boxroom_Air_Sensor_Humidity_Value        "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (gInternal_Sensor_Rooms_Helper) {channel="airgradient:airgradient-local:boxroom:rhum", unit="%"}
 
 Group               eGF_Livingroom_Air_Quality_Sensor             "Luftgütesensor"              <selfinfo>        (lGF_Livingroom) ["AirQualitySensor"]
 Number:Density      pGF_Livingroom_Air_Sensor_PM1_Value           "PM1 [%.1f %unit%]"           <chart>           (eGF_Livingroom_Air_Quality_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","ParticulateMatter"] {channel="airgradient:airgradient-local:livingroom:pm01", unit="μg/m³"}
@@ -98,8 +100,8 @@ Number:Dimensionless pGF_Livingroom_Air_Sensor_PM03_Count         "Partikelanzah
 Number:Dimensionless pGF_Livingroom_Air_Sensor_CO2_Value          "CO2 [%d %unit%]"             <chart>           (eGF_Livingroom_Air_Quality_Sensor,gRoom_CO2_Sensors,gPersistence_Chart,gPersistence_History) ["Measurement","CO2"] {channel="airgradient:airgradient-local:livingroom:rco2", unit="ppm"}
 Number              pGF_Livingroom_Air_Sensor_TVOC2_Value         "TVOC-Index [%d]"             <chart>           (eGF_Livingroom_Air_Quality_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","VOC"] {channel="airgradient:airgradient-local:livingroom:tvoc"}
 Number              pGF_Livingroom_Air_Sensor_RSSI                "WLAN-Signal [%d dBm]"        <chart>           (eGF_Livingroom_Air_Quality_Sensor) ["Measurement","RSSI"] {channel="airgradient:airgradient-local:livingroom:wifi"}
-Number:Temperature  pGF_Livingroom_Airgradient_Temperature_Value  "Temperatur [%.1f %unit%]"    <selftemperature> (gInternal_Applications,gPersistence_Chart,gPersistence_History)  {channel="airgradient:airgradient-local:livingroom:atmp"[profile="system:offset",offset="-0.28 °C"], unit="°C"}
-Number:Dimensionless pGF_Livingroom_Airgradient_Humidity_Value    "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (gInternal_Applications) {channel="airgradient:airgradient-local:livingroom:rhum", unit="%"}
+Number:Temperature  pGF_Livingroom_Airgradient_Temperature_Value  "Temperatur [%.1f %unit%]"    <selftemperature> (gInternal_Sensor_Rooms_Helper,gPersistence_Chart,gPersistence_History)  {channel="airgradient:airgradient-local:livingroom:atmp"[profile="system:offset",offset="-0.28 °C"], unit="°C"}
+Number:Dimensionless pGF_Livingroom_Airgradient_Humidity_Value    "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (gInternal_Sensor_Rooms_Helper) {channel="airgradient:airgradient-local:livingroom:rhum", unit="%"}
 
 
 Group               eFF_Bedroom_Air_Quality_Sensor                "Luftgütesensor"              <selfinfo>        (lFF_Bedroom) ["AirQualitySensor"]
@@ -110,11 +112,11 @@ Number:Dimensionless pFF_Bedroom_Air_Sensor_PM03_Count            "Partikelanzah
 Number:Dimensionless pFF_Bedroom_Air_Sensor_CO2_Value             "CO2 [%d %unit%]"             <chart>           (eFF_Bedroom_Air_Quality_Sensor,gRoom_CO2_Sensors,gPersistence_Chart,gPersistence_History) ["Measurement","CO2"] {channel="airgradient:airgradient-local:bedroom:rco2", unit="ppm"}
 Number              pFF_Bedroom_Air_Sensor_TVOC2_Value            "TVOC-Index [%d]"             <chart>           (eFF_Bedroom_Air_Quality_Sensor,gPersistence_Chart,gPersistence_History) ["Measurement","VOC"] {channel="airgradient:airgradient-local:bedroom:tvoc"}
 Number              pFF_Bedroom_Air_Sensor_RSSI                   "WLAN-Signal [%d dBm]"        <chart>           (eFF_Bedroom_Air_Quality_Sensor) ["Measurement","RSSI"] {channel="airgradient:airgradient-local:bedroom:wifi"}
-Number:Temperature  pFF_Bedroom_Airgradient_Temperature_Value     "Temperatur [%.1f %unit%]"    <selftemperature> (gInternal_Applications) {channel="airgradient:airgradient-local:bedroom:atmp", unit="°C"}
-Number:Dimensionless pFF_Bedroom_Airgradient_Humidity_Value       "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (gInternal_Applications) {channel="airgradient:airgradient-local:bedroom:rhum", unit="%"}
+Number:Temperature  pFF_Bedroom_Airgradient_Temperature_Value     "Temperatur [%.1f %unit%]"    <selftemperature> (gInternal_Sensor_Rooms_Helper) {channel="airgradient:airgradient-local:bedroom:atmp", unit="°C"}
+Number:Dimensionless pFF_Bedroom_Airgradient_Humidity_Value       "Luftfeuchtigkeit [%.1f %unit%]" <chart>        (gInternal_Sensor_Rooms_Helper) {channel="airgradient:airgradient-local:bedroom:rhum", unit="%"}
 
 // **** Mobile Sensor ***
-Group  eOther_Air_Sensor                                          "Mobiler Temperatursensor"    <selfinfo>        (gInternal_Applications)
+Group  eOther_Air_Sensor                                          "Mobiler Temperatursensor"    <selfinfo>        (gInternal_Sensor_Rooms_Helper)
 // FIXME find out why offsets with units dows not eGF_Workroom_Air_Sensor
 // [WARN ] [nternal.profiles.SystemOffsetProfile] - Offset '-0.52 °C' cannot be applied to the incompatible state '23.24' sent from the binding. Returning original state.
 Number:Temperature  pGF_Mobile_Air_Sensor_Temperature_Value       "Temperatur [%.1f %unit%]"    <selftemperature> (eOther_Air_Sensor,gPersistence_Chart,gPersistence_History) {channel="mqtt:topic:mosquitto:mobile_sensor:temperature"[profile="system:offset",offset="-0.52"], unit="°C"}

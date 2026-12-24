@@ -1,33 +1,35 @@
+Group  gInternal_Ventilation_Helper                                         "Ventilation Helper Items"          <selfinfo> (gInternal_Applications)
+
 // **** VENTILATION ****
 Group  eGF_Utilityroom_Ventilation                                          "Lüftungsanlage"                    <selfinfo> (lGF_Utilityroom) ["HVAC"]
 
 Group  eGF_Utilityroom_Ventilation_Air                                      "Lüftungsteil"                      <selfinfo> (eGF_Utilityroom_Ventilation) ["HeatRecovery"]
 Number pGF_Utilityroom_Ventilation_Mode                                     "Modus [MAP(ventilation_mode.map):%s]" <selfautomode> (eGF_Utilityroom_Ventilation_Air) ["Status","Mode"]
 
-String pGF_Utilityroom_Ventilation_Summary_Message                          "Summary [%s]"                      <selfinfo> (gInternal_Applications)
-String pGF_Utilityroom_Ventilation_State_Message                            "Comfo Air [%s]"                    <selfinfo> (gInternal_Applications)
+String pGF_Utilityroom_Ventilation_Summary_Message                          "Summary [%s]"                      <selfinfo> (gInternal_Ventilation_Helper)
+String pGF_Utilityroom_Ventilation_State_Message                            "Comfo Air [%s]"                    <selfinfo> (gInternal_Ventilation_Helper)
 
-String pGF_Utilityroom_Ventilation_Airflow_Message                          "Volumenstrom [%s]"                 <selfairing> (gInternal_Applications)
-String pGF_Utilityroom_Ventilation_Target_Temperature_Message               "Zieltemperatur Info [%s]"          <selftemperature> (gInternal_Applications)
-String pGF_Utilityroom_Ventilation_Fan_Speed_Message                        "Fan Speed [%s]"                    <selfairing> (gInternal_Applications)
+String pGF_Utilityroom_Ventilation_Airflow_Message                          "Volumenstrom [%s]"                 <selfairing> (gInternal_Ventilation_Helper)
+String pGF_Utilityroom_Ventilation_Target_Temperature_Message               "Zieltemperatur Info [%s]"          <selftemperature> (gInternal_Ventilation_Helper)
+String pGF_Utilityroom_Ventilation_Fan_Speed_Message                        "Fan Speed [%s]"                    <selfairing> (gInternal_Ventilation_Helper)
 
-String pGF_Utilityroom_Ventilation_Cooling_Temperature_Message              "Kühlung [%s]"                      <selftemperature> (gInternal_Applications)
+String pGF_Utilityroom_Ventilation_Cooling_Temperature_Message              "Kühlung [%s]"                      <selftemperature> (gInternal_Ventilation_Helper)
 
-String pGF_Utilityroom_Ventilation_Outdoor_Temperature_Message              "Außen [%s]"                        <selftemperature> (gInternal_Applications)
-String pGF_Utilityroom_Ventilation_Indoor_Temperature_Message               "Innen [%s]"                        <selftemperature> (gInternal_Applications)
+String pGF_Utilityroom_Ventilation_Outdoor_Temperature_Message              "Außen [%s]"                        <selftemperature> (gInternal_Ventilation_Helper)
+String pGF_Utilityroom_Ventilation_Indoor_Temperature_Message               "Innen [%s]"                        <selftemperature> (gInternal_Ventilation_Helper)
 
 Number:Dimensionless pGF_Utilityroom_Ventilation_Bypass_Efficiency          "Effizienz [%d %unit%]"             <selfbypass> (eGF_Utilityroom_Ventilation_Air) ["Measurement"] {unit="%"}
 
 Number:Temperature pGF_Utilityroom_Ventilation_Supply_Temperature           "Zuluft Temperatur (Rohr) [%.1f %unit%]" <selftemperature> (eGF_Utilityroom_Ventilation_Air,gPersistence_Chart,gPersistence_History) ["Measurement","Temperature"] {channel="knx:device:bridge:sensors_ff:ventilationPipeOut",unit="°C"}
 Number:Temperature pGF_Utilityroom_Ventilation_Extract_Temperature          "Abluft Temperatur (Rohr) [%.1f %unit%]" <selftemperature> (eGF_Utilityroom_Ventilation_Air,gPersistence_Chart,gPersistence_History) ["Measurement","Temperature"] {channel="knx:device:bridge:sensors_ff:ventilationPipeIn",unit="°C"}
-String pGF_Utilityroom_Ventilation_Sensor_Temperature_Message               "Innen (Sensor) [%s]"               <selftemperature> (gInternal_Applications)
+String pGF_Utilityroom_Ventilation_Sensor_Temperature_Message               "Innen (Sensor) [%s]"               <selftemperature> (gInternal_Ventilation_Helper)
 
 Number pGF_Utilityroom_Ventilation_Connection_State                         "Verbindung [MAP(ventilation_connection.map):%s]" <selfinfo> (eGF_Utilityroom_Ventilation_Air) ["Status"] {channel="modbus:data:ventilation:input:comfoairq_connection_state:number"}
 
 Switch pGF_Utilityroom_Ventilation_Standby                                  "Standby [%s]"                      <selfinfo> (eGF_Utilityroom_Ventilation_Air) ["Status"] {channel="modbus:data:ventilation:discrete:comfoairq_standby:switch"}
 
 Switch pGF_Utilityroom_Ventilation_Error                                    "Fehler [%s]"                       <selfinfo> (eGF_Utilityroom_Ventilation_Air) ["Alarm"] {channel="modbus:data:ventilation:discrete:comfoairq_error:switch"}
-Switch pGF_Utilityroom_Ventilation_Error_Reset                              "Fehlerreset"                       <selfinfo> (gInternal_Applications) {channel="modbus:data:ventilation:coil:comfoairq_reset_error:switch"}
+Switch pGF_Utilityroom_Ventilation_Error_Reset                              "Fehlerreset"                       <selfinfo> (gInternal_Ventilation_Helper) {channel="modbus:data:ventilation:coil:comfoairq_reset_error:switch"}
 Number pGF_Utilityroom_Ventilation_Error_1                                  "Fehlercode 1 [%s]"                 <selfFilterintern> (eGF_Utilityroom_Ventilation_Air) ["Alarm"] {channel="modbus:data:ventilation:input:comfoairq_active_error_1:number"}
 Number pGF_Utilityroom_Ventilation_Error_2                                  "Fehlercode 2 [%s]"                 <selfFilterintern> (eGF_Utilityroom_Ventilation_Air) ["Alarm"] {channel="modbus:data:ventilation:input:comfoairq_active_error_2:number"}
 Number pGF_Utilityroom_Ventilation_Error_3                                  "Fehlercode 3 [%s]"                 <selfFilterintern> (eGF_Utilityroom_Ventilation_Air) ["Alarm"] {channel="modbus:data:ventilation:input:comfoairq_active_error_3:number"}
@@ -63,7 +65,7 @@ Number:Temperature pGF_Utilityroom_Ventilation_Clime_Target_Offset          "Zie
 Number:Temperature pGF_Utilityroom_Ventilation_Clime_Target_Temperature     "Zieltemperatur [%.1f %unit%]"      <selftemperature> (eGF_Utilityroom_Ventilation_Clime) ["Status","Temperature"] {channel="http:url:comfoairq:setPointTemperature",unit="°C"}
 Number pGF_Utilityroom_Ventilation_Clime_Season                             "Saison [MAP(ventilation_clime_season.map):%s]" <selfairing> (eGF_Utilityroom_Ventilation_Clime) ["Status","Mode"] {channel="http:url:comfoairq:season"}
 Number pGF_Utilityroom_Ventilation_Clime_Heatpump_Status                    "Betriebszustand [MAP(ventilation_clime_state.map):%s]" <selfairing> (eGF_Utilityroom_Ventilation_Clime) ["Status"] {channel="http:url:comfoairq:heatPumpStatus"}
-Switch pGF_Utilityroom_Ventilation_Clime_Reset                              "Neustart"                          <selfautomode> (gInternal_Applications) {channel="http:url:comfoairq:climeReset", autoupdate="false"}
+Switch pGF_Utilityroom_Ventilation_Clime_Reset                              "Neustart"                          <selfautomode> (gInternal_Ventilation_Helper) {channel="http:url:comfoairq:climeReset", autoupdate="false"}
 Switch pGF_Utilityroom_Ventilation_Clime_Power                              "Eingeschaltet [MAP(ventilation_clime_power.map):%s]" <selfautomode> (eGF_Utilityroom_Ventilation_Clime) ["Status","Power"] {channel="http:url:comfoairq:climePower"}
 Switch pGF_Utilityroom_Ventilation_Clime_Free_Cooling                       "Freie Kühlung [MAP(ventilation_clime_available.map):%s]" <selfairing> (eGF_Utilityroom_Ventilation_Clime) ["Status","Enabled"] {channel="http:url:comfoairq:freeCoolingEnabled"}
 Switch pGF_Utilityroom_Ventilation_Clime_CAQ_Free_Cooling                   "Freie Kühlung verfügbar [MAP(ventilation_clime_available.map):%s]" <selfairing> (eGF_Utilityroom_Ventilation_Clime) ["Status","Info"] {channel="http:url:comfoairq:caqFreeCoolingAvailable"}
@@ -75,6 +77,6 @@ Number:Dimensionless pGF_Utilityroom_Ventilation_Clime_Heatpump_Power       "Lei
 Number:VolumetricFlowRate pGF_Utilityroom_Ventilation_Clime_Outgoing_Airflow "Volumenstrom Abluft [%d %unit%]"  <selfairing> (eGF_Utilityroom_Ventilation_Clime) ["Measurement","Airflow"] {channel="http:url:comfoairq:exhaustAirFlow",unit="m³/h"}
 Number:VolumetricFlowRate pGF_Utilityroom_Ventilation_Clime_Incoming_Airflow "Volumenstrom Zuluft [%d %unit%]"  <selfairing> (eGF_Utilityroom_Ventilation_Clime) ["Measurement","Airflow"] {channel="http:url:comfoairq:supplyAirFlow",unit="m³/h"}
 
-DateTime pGF_Utilityroom_Ventilation_Clime_LastError                        "Letzter Fehler [%s]"               <selfairing> (gInternal_Applications) {channel="http:url:comfoairq:last-failure"}
-DateTime pGF_Utilityroom_Ventilation_Clime_LastSuccess                      "Letzter Erfolg [%s]"               <selfairing> (gInternal_Applications) {channel="http:url:comfoairq:last-success"}
+DateTime pGF_Utilityroom_Ventilation_Clime_LastError                        "Letzter Fehler [%s]"               <selfairing> (gInternal_Ventilation_Helper) {channel="http:url:comfoairq:last-failure"}
+DateTime pGF_Utilityroom_Ventilation_Clime_LastSuccess                      "Letzter Erfolg [%s]"               <selfairing> (gInternal_Ventilation_Helper) {channel="http:url:comfoairq:last-success"}
 

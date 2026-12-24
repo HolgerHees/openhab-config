@@ -1,5 +1,7 @@
-Group:Number:COUNT(ON) gOutdoor_Watering_Circuits_Count "Bewässerung [MAP(group_watering.map):%d]" <selfwater> {autoupdate="false"}
-Group:Switch:OR(ON, OFF) gOutdoor_Watering_Circuits "Bewässerung" <selfwater> {autoupdate="false"}
+Group       gInternal_Watering_Helper                 "Watering Helper Items" <selfinfo> (gInternal_Applications)
+
+Group:Number:COUNT(ON) gOutdoor_Watering_Circuits_Count "Bewässerung [MAP(group_watering.map):%d]" <selfwater> (gInternal_Watering_Helper) {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gOutdoor_Watering_Circuits   "Bewässerung" <selfwater> (gInternal_Watering_Helper) {autoupdate="false"}
 
 Group       eOutdoor_Garden_Left_Watering             "Bewässerung Rasen hinten links" <selfinfo> (lOutdoor_Garden) ["Valve"]
 Switch      pOutdoor_Garden_Left_Watering_Powered     "Eingeschaltet [%s]" <selfwater> (eOutdoor_Garden_Left_Watering,gOutdoor_Watering_Circuits,gOutdoor_Watering_Circuits_Count) ["Status","Water"] { channel="knx:device:bridge:watering:gardensideLawnLeft" }
@@ -38,4 +40,4 @@ Number:Time pOutdoor_Watering_Logic_Program_Duration  "Laufzeit pro Kreis [%d %u
 
 Number      pOutdoor_Watering_Logic_Program_Start     "Programm [MAP(watering_program.map):%s]" <selfautomode> (eOutdoor_Watering_Logic) ["Status"] { stateDescription=""[options="0=Aus,1=Jetzt starten,2=Früh starten,3=Abends starten"] }
 Number:Time pOutdoor_Watering_Logic_Runtime           "Gesamtlaufzeit [%d %unit%]" (eOutdoor_Watering_Logic) ["Status","Duration"] {unit="min"}
-String      pOutdoor_Watering_Logic_Info              "Gesamtlaufzeit (Details) [%s]" (gInternal_Applications)
+String      pOutdoor_Watering_Logic_Info              "Gesamtlaufzeit (Details) [%s]" (gInternal_Watering_Helper)

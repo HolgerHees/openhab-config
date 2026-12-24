@@ -1,14 +1,16 @@
-// **** OPENING CONTACTS ****
-Group:Contact:OR(OPEN, CLOSED) gOpeningcontacts            "Öffnungssensoren [MAP(de.map):%s]"      <shield> {autoupdate="false"}
-Group:Contact:OR(OPEN, CLOSED) gOpeningcontactsSecurityRelevant "Öffnungssensoren (sicherheitsrelevant) [MAP(de.map):%s]" <shield> {autoupdate="false"}
+Group  gInternal_Openingcontact_Helper                     "Openingcontact Helper Items"            <selfinfo> (gInternal_Applications)
 
-Group:Number:COUNT(OPEN) gGF_Sensor_Doors_Count            "EG Türen [MAP(group_contact.map):%d]"   <selfdoor> {autoupdate="false"}
+// **** OPENING CONTACTS ****
+Group:Contact:OR(OPEN, CLOSED) gOpeningcontacts            "Öffnungssensoren [MAP(de.map):%s]"      <shield> (gInternal_Openingcontact_Helper) {autoupdate="false"}
+Group:Contact:OR(OPEN, CLOSED) gOpeningcontactsSecurityRelevant "Öffnungssensoren (sicherheitsrelevant) [MAP(de.map):%s]" <shield>(gInternal_Openingcontact_Helper) {autoupdate="false"}
+
+Group:Number:COUNT(OPEN) gGF_Sensor_Doors_Count            "EG Türen [MAP(group_contact.map):%d]"   <selfdoor> (gInternal_Openingcontact_Helper) {autoupdate="false"}
 Group:Contact:OR(OPEN, CLOSED) gGF_Sensor_Doors            "EG Türen [MAP(de.map):%s]"              <selfdoor> (gOpeningcontacts,gOpeningcontactsSecurityRelevant) {autoupdate="false"}
 
-Group:Number:COUNT(OPEN) gGF_Sensor_Window_Count           "EG Fenster [MAP(group_contact.map):%d]" <selfwindow> {autoupdate="false"}
+Group:Number:COUNT(OPEN) gGF_Sensor_Window_Count           "EG Fenster [MAP(group_contact.map):%d]" <selfwindow> (gInternal_Openingcontact_Helper) {autoupdate="false"}
 Group:Contact:OR(OPEN, CLOSED) gGF_Sensor_Window           "EG Fenster [MAP(de.map):%s]"            <selfwindow> (gOpeningcontacts,gOpeningcontactsSecurityRelevant) {autoupdate="false"}
 
-Group:Number:COUNT(OPEN) gFF_Sensor_Window_Count           "OG Fenster [MAP(group_contact.map):%d]" <selfwindow> {autoupdate="false"}
+Group:Number:COUNT(OPEN) gFF_Sensor_Window_Count           "OG Fenster [MAP(group_contact.map):%d]" <selfwindow> (gInternal_Openingcontact_Helper) {autoupdate="false"}
 Group:Contact:OR(OPEN, CLOSED) gFF_Sensor_Window           "OG Fenster [MAP(de.map):%s]"            <selfwindow> (gOpeningcontacts,gOpeningcontactsSecurityRelevant) {autoupdate="false"}
 
 // **** GF CORRIDOR ****

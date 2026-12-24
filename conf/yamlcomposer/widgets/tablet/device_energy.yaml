@@ -262,7 +262,6 @@ widgets:
                     - currencySuffix
                   style:
                     position: relative
-                    visibility: "=items[props.item_storage_energy].numericState > 50 ? 'visible' : 'hidden'"
                   text: "=(items[props.item_storage_solar_soc].numericState == 0 ? items[props.item_storage_price].numericState.toFixed(2) : '0.00')"
 
         - component: div

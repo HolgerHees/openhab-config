@@ -1,11 +1,13 @@
+Group  gInternal_Test_Helper "Test Helper Items" <selfinfo> (gInternal_Applications)
+
 // Testitems: bewusst ohne Gruppe und Tags, gehören nicht ins Modell
-Number TestItemButtons
-Number TestItemSelection
-String TestItemText
-Dimmer TestItemDimmer
-Color TestItemColor
-Switch TestItemSwitchOn
-Switch TestItemSwitchOff
-String TestItemInput
-Number TestItemSetpoint
-Rollershutter TestItemRollershutter
+Number TestItemButtons (gInternal_Test_Helper)
+Number TestItemSelection (gInternal_Test_Helper)
+String TestItemText (gInternal_Test_Helper)
+Dimmer TestItemDimmer (gInternal_Test_Helper)
+Color TestItemColor (gInternal_Test_Helper)
+Switch TestItemSwitchOn (gInternal_Test_Helper)
+Switch TestItemSwitchOff (gInternal_Test_Helper)
+String TestItemInput (gInternal_Test_Helper)
+Number TestItemSetpoint (gInternal_Test_Helper)
+Rollershutter TestItemRollershutter (gInternal_Test_Helper)

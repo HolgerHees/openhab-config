@@ -1,12 +1,12 @@
-Group  gAlexa_Devices               "Alexa Geräte"                              <selfinfo>
-
-String Alexa_Last_TTS               "Letzte TTS Nachricht [%s]"                 <recorder>  (gInternal_Applications)
+Group  gInternal_Alexa_Helper       "Alexa Helper Items"                        <selfinfo>  (gInternal_Applications)
+String Alexa_Last_TTS               "Letzte TTS Nachricht [%s]"                 <recorder>  (gInternal_Alexa_Helper)
 //String VoiceChat                  "Chat [%s]"                                 <recorder>  (eAlexa_Helper)                                             {channel="gemini:account:smartserver:chat"}
-String VoiceCommand                 "Sprachbefehl [%s]"                         <recorder>  (gInternal_Applications)
-String VoiceMessage                 "Sprachnachricht [%s]"                      <recorder>  (gInternal_Applications)
+String VoiceCommand                 "Sprachbefehl [%s]"                         <recorder>  (gInternal_Alexa_Helper)
+String VoiceMessage                 "Sprachnachricht [%s]"                      <recorder>  (gInternal_Alexa_Helper)
 
+Group  gAlexa_Devices               "Alexa Geräte"                              <selfinfo>  (gInternal_Alexa_Helper)
 
-Group  eIndoor_Alexa                "Alle Echos"                                <selfinfo>  (lHouse)                                 ["VoiceAssistant"]
+Group  eIndoor_Alexa                "Alle Echos"                                <selfinfo>  (lHouse)                                  ["VoiceAssistant"]
 String pIndoor_Alexa_Message        "Nachricht an alle Geräte"                              (eIndoor_Alexa)                           ["Control"]       {channel="amazonechocontrol:account:account1:sendMessage"}
 
 Group  eFF_Fitnessroom_Alexa        "Echo Sportzimmer"                          <selfinfo>  (gAlexa_Devices,lFF_Fitnessroom)          ["VoiceAssistant"]
@@ -35,4 +35,5 @@ String pGF_Workroom_Alexa_TTS       "Nachricht an Arbeitszimmer"                
 
 Group  eGF_Livingroom_Alexa         "Echo Wohnzimmer"                           <selfinfo>  (gAlexa_Devices,lGF_Livingroom)           ["VoiceAssistant"]
 String pGF_Livingroom_Alexa_TTS     "Nachricht an Wohnzimmer"                               (eGF_Livingroom_Alexa)                    ["Control"]       {channel="amazonechocontrol:echo:account1:pGF_Livingroom_Alexa:textToSpeech"}
-String pGF_Livingroom_Alexa_CMD     "Befehl an Wohnzimmer"                                  (gInternal_Applications)                                    {channel="amazonechocontrol:echo:account1:pGF_Livingroom_Alexa:textCommand"}
+String pGF_Livingroom_Alexa_CMD     "Befehl an Wohnzimmer"                                  (gInternal_Alexa_Helper)                                    {channel="amazonechocontrol:echo:account1:pGF_Livingroom_Alexa:textCommand"}
+

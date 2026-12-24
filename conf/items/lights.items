@@ -1,15 +1,17 @@
-Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gIndoor_Lights_Count     "Innen [MAP(group_light.map):%d]"              <selflight> {autoupdate="false"}
-Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gGF_Lights_Count         "Erdgeschoss [MAP(group_light.map):%d]"        <selflight> {autoupdate="false"}
-Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gFF_Lights_Count         "Obergeschoss [MAP(group_light.map):%d]"       <selflight> {autoupdate="false"}
-Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gOutdoor_Lights_Count    "Außen [MAP(group_light.map):%d]"             <selflight> {autoupdate="false"}
+Group  gInternal_Light_Helper                   "Light Helper Items"  <selfinfo> (gInternal_Applications)
 
-Group:Switch:OR(ON, OFF) gIndoor_Lights         "Innen"               <selflight> {autoupdate="false"}
-Group:Switch:OR(ON, OFF) gGF_Lights             "Erdgeschoss"         <selflight> {autoupdate="false"}
-Group:Switch:OR(ON, OFF) gFF_Lights             "Obergeschoss"        <selflight> {autoupdate="false"}
-Group:Switch:OR(ON, OFF) gOutdoor_Lights        "Außen"               <selflight> {autoupdate="false"}
+Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gIndoor_Lights_Count     "Innen [MAP(group_light.map):%d]"              <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gGF_Lights_Count         "Erdgeschoss [MAP(group_light.map):%d]"        <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gFF_Lights_Count         "Obergeschoss [MAP(group_light.map):%d]"       <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Number:COUNT("ON|(.+,)?[1-9][0-9.]*") gOutdoor_Lights_Count    "Außen [MAP(group_light.map):%d]"             <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+
+Group:Switch:OR(ON, OFF) gIndoor_Lights         "Innen"               <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gGF_Lights             "Erdgeschoss"         <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gFF_Lights             "Obergeschoss"        <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gOutdoor_Lights        "Außen"               <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 // **** GF CORRIDOR ****
-Group:Switch:OR(ON, OFF) gGF_Corridor_Lights    "Flurlicht"           <selflight> {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gGF_Corridor_Lights    "Flurlicht"           <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eGF_Corridor_Light_Ceiling               "Deckenlampe"         <selflight> (lGF_Corridor)                                         ["Lightbulb"] { synonyms="Decke" }
 Switch pGF_Corridor_Light_Ceiling_Powered       "Deckenlicht"         <selflight> (eGF_Corridor_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights,gGF_Corridor_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_ff:floorCeiling" }
@@ -22,7 +24,7 @@ Color  pGF_Corridor_Light_Hue_Color             "Licht"               <colorwhee
 Dimmer pGF_Corridor_Light_Hue_Temperature       "Farbtemperatur [%d %%]" <selflight> (eGF_Corridor_Light_Hue)                               ["Control","ColorTemperature"] { channel="hue:device:default:lamp4:color-temperature"}
 
 // **** GF GUESTTOILET ****
-Group:Switch:OR(ON, OFF) gGF_Guesttoilet_Lights "Gäste-WC-Licht"      <selflight> {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gGF_Guesttoilet_Lights "Gäste-WC-Licht"      <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eGF_Guesttoilet_Light_Ceiling            "Deckenlampe"         <selflight> (lGF_Guesttoilet)                                      ["Lightbulb"] { synonyms="Decke" }
 Switch pGF_Guesttoilet_Light_Ceiling_Powered    "Deckenlicht"         <selflight> (eGF_Guesttoilet_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights,gGF_Guesttoilet_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_ff:guesttoiletCeiling" }
@@ -39,7 +41,7 @@ Group  eGF_Boxroom_Light_Ceiling                "Deckenlampe"         <selflight
 Switch pGF_Boxroom_Light_Ceiling_Powered        "Deckenlicht"         <selflight> (eGF_Boxroom_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights)  ["Switch","Light"] { channel="knx:device:bridge:lights_ff:boxroomCeiling" }
 
 // **** GF KITCHEN ****
-Group:Switch:OR(ON, OFF) gGF_Kitchen_Lights     "Küchenlicht"         <selflight> {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gGF_Kitchen_Lights     "Küchenlicht"         <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eGF_Kitchen_Light_Ceiling                "Deckenlampe"         <selflight> (lGF_Kitchen)                                          ["Lightbulb"] { synonyms="Decke" }
 Dimmer pGF_Kitchen_Light_Ceiling_Brightness     "Deckenlicht [%d %%]" <selflight> (eGF_Kitchen_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights,gGF_Kitchen_Lights)  ["Control","Brightness"] { channel="knx:device:bridge:lights_ff:kitchenCeiling" }
@@ -48,8 +50,8 @@ Group  eGF_Kitchen_Light_Cupboard               "Schranklampe"        <selflight
 Switch pGF_Kitchen_Light_Cupboard_Powered       "Schranklicht"        <selflight> (eGF_Kitchen_Light_Cupboard,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights,gGF_Kitchen_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_ff:kitchenCupboard" }
 
 // **** GF LIVINGROOM ****
-Group:Switch:OR(ON, OFF) gGF_Livingroom_Lights  "Wohnzimmerlicht"     <selflight> {autoupdate="false"}
-Group:Dimmer:MAX gGF_Livingroom_Light_Ceiling_Brightness "Deckenlampen" <selflight> {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gGF_Livingroom_Lights  "Wohnzimmerlicht"     <selflight> (gInternal_Light_Helper) {autoupdate="false"}
+Group:Dimmer:MAX gGF_Livingroom_Light_Ceiling_Brightness "Deckenlampen" <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eGF_Livingroom_Light_Diningtable         "Esstischlampe"       <selflight> (lGF_Livingroom)                                       ["Pendant"] { synonyms="Esstisch,Deckenlicht,Decke" }
 Dimmer pGF_Livingroom_Light_Diningtable_Brightness "Esstischlicht [%d %%]" <selflight> (eGF_Livingroom_Light_Diningtable,gGF_Livingroom_Light_Ceiling_Brightness,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights,gGF_Livingroom_Lights) ["Control","Brightness"] { channel="knx:device:bridge:lights_ff:livingroomDiningtable" }
@@ -57,7 +59,7 @@ Dimmer pGF_Livingroom_Light_Diningtable_Brightness "Esstischlicht [%d %%]" <self
 Group  eGF_Livingroom_Light_Couchtable          "Couchtischlampe"     <selflight> (lGF_Livingroom)                                       ["Lightbulb"] { synonyms="Couch,Deckenlicht,Decke" }
 Dimmer pGF_Livingroom_Light_Couchtable_Brightness "Couchtischlicht [%d %%]" <selflight> (eGF_Livingroom_Light_Couchtable,gGF_Livingroom_Light_Ceiling_Brightness,gIndoor_Lights,gIndoor_Lights_Count,gGF_Lights_Count,gGF_Lights,gGF_Livingroom_Lights) ["Control","Brightness"] { channel="knx:device:bridge:lights_ff:livingroomCouch" }
 
-Group:Color:MAX  gGF_Livingroom_Light_Hue_Color "Farbe"               <colorwheel> {autoupdate="false"}
+Group:Color:MAX  gGF_Livingroom_Light_Hue_Color "Farbe"               <colorwheel> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eGF_Livingroom_Light_Hue_Scenes          "Farbszene"           <selflight> (lGF_Livingroom)                                       ["Application"]
 String pGF_Livingroom_Light_Hue_Scene           "Aktive Szene [%s]"   <colorwheel> (eGF_Livingroom_Light_Hue_Scenes)                     ["Control"] {channel="hue:room:default:livingroom:scene"}
@@ -91,7 +93,7 @@ Group  eFF_Corridor_Light_Ceiling               "Deckenlampe"         <selflight
 Switch pFF_Corridor_Light_Ceiling_Powered       "Deckenlicht"         <selflight> (eFF_Corridor_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gFF_Lights_Count,gFF_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_sf:floorCeiling" }
 
 // **** FF BATHROOM ****
-Group:Switch:OR(ON, OFF) gFF_Bathroom_Lights    "Badezimmerlicht"     <selflight> {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gFF_Bathroom_Lights    "Badezimmerlicht"     <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eFF_Bathroom_Light_Ceiling               "Deckenlampe"         <selflight> (lFF_Bathroom)                                         ["Lightbulb"] { synonyms="Decke" }
 Switch pFF_Bathroom_Light_Ceiling_Powered       "Deckenlicht"         <selflight> (eFF_Bathroom_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gFF_Lights_Count,gFF_Lights,gFF_Bathroom_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_sf:bathroomCeiling" }
@@ -100,7 +102,7 @@ Group  eFF_Bathroom_Light_Mirror                "Spiegellampe"        <selflight
 Switch pFF_Bathroom_Light_Mirror_Powered        "Spiegellicht"        <selflight> (eFF_Bathroom_Light_Mirror,gIndoor_Lights,gIndoor_Lights_Count,gFF_Lights_Count,gFF_Lights,gFF_Bathroom_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_sf:bathroomMirror" }
 
 // **** FF BEDROOM ****
-Group:Switch:OR(ON, OFF) gFF_Bedroom_Lights     "Schlafzimmerlicht"   <selflight> {autoupdate="false"}
+Group:Switch:OR(ON, OFF) gFF_Bedroom_Lights     "Schlafzimmerlicht"   <selflight> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eFF_Bedroom_Light_Ceiling                "Deckenlampe"         <selflight> (lFF_Bedroom)                                          ["Lightbulb"] { synonyms="Decke" }
 Switch pFF_Bedroom_Light_Ceiling_Powered        "Deckenlicht"         <selflight> (eFF_Bedroom_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count,gFF_Lights_Count,gFF_Lights,gFF_Bedroom_Lights) ["Switch","Light"] { channel="knx:device:bridge:lights_sf:bedroomCeiling" }
@@ -108,12 +110,12 @@ Switch pFF_Bedroom_Light_Ceiling_Powered        "Deckenlicht"         <selflight
 Group  eFF_Bedroom_Light_Hue_Left               "Nachttisch links"    <selflight> (lFF_Bedroom)                                          ["Lightbulb"] { synonyms="Nachttischlampe links,Bettlampe Fensterseite,Nachttisch" }
 Color  pFF_Bedroom_Light_Hue_Left_Color         "Licht"               <colorwheel> (eFF_Bedroom_Light_Hue_Left,gIndoor_Lights,gIndoor_Lights_Count,gFF_Lights_Count,gFF_Lights,gFF_Bedroom_Lights) ["Control","Color"] { channel="hue:device:default:lamp5:color"}
 Dimmer pFF_Bedroom_Light_Hue_Left_Temperature   "Farbtemperatur [%d %%]" <selflight> (eFF_Bedroom_Light_Hue_Left)                           ["Control","ColorTemperature"] { channel="hue:device:default:lamp5:color-temperature"}
-Switch pFF_Bedroom_Light_Hue_Left_Switch        "Taster Nachttisch links" <selflight> (gInternal_Applications)                                                          { channel="knx:device:bridge:other:bedroomLeft" }
+Switch pFF_Bedroom_Light_Hue_Left_Switch        "Taster Nachttisch links" <selflight> (gInternal_Light_Helper)                                                          { channel="knx:device:bridge:other:bedroomLeft" }
 
 Group  eFF_Bedroom_Light_Hue_Right              "Nachttisch rechts"   <selflight> (lFF_Bedroom)                                          ["Lightbulb"] { synonyms="Nachttischlampe rechts,Bettlampe Wandseite,Nachttisch" }
 Color  pFF_Bedroom_Light_Hue_Right_Color        "Licht"               <colorwheel> (eFF_Bedroom_Light_Hue_Right,gIndoor_Lights,gIndoor_Lights_Count,gFF_Lights_Count,gFF_Lights,gFF_Bedroom_Lights) ["Control","Color"] { channel="hue:device:default:lamp6:color"}
 Dimmer pFF_Bedroom_Light_Hue_Right_Temperature  "Farbtemperatur [%d %%]" <selflight> (eFF_Bedroom_Light_Hue_Right)                          ["Control","ColorTemperature"] { channel="hue:device:default:lamp6:color-temperature"}
-Switch pFF_Bedroom_Light_Hue_Right_Switch       "Taster Nachttisch rechts" <selflight> (gInternal_Applications)                                                         { channel="knx:device:bridge:other:bedroomRight" }
+Switch pFF_Bedroom_Light_Hue_Right_Switch       "Taster Nachttisch rechts" <selflight> (gInternal_Light_Helper)                                                         { channel="knx:device:bridge:other:bedroomRight" }
 
 // **** FF DRESSINGROOM ****
 Group  eFF_Dressingroom_Light_Ceiling           "Deckenlampe"         <selflight> (lFF_Dressingroom)                                     ["Lightbulb"] { synonyms="Decke" }
@@ -135,7 +137,7 @@ Switch pFF_Attic_Light_Ceiling_Powered          "Deckenlicht"         <selflight
 Group  eToolshed_Light_Ceiling                  "Deckenlampe"         <selflight> (lToolshed)                                            ["Lightbulb"] { synonyms="Decke" }
 Switch pToolshed_Light_Ceiling_Powered          "Deckenlicht"         <selflight> (eToolshed_Light_Ceiling,gIndoor_Lights,gIndoor_Lights_Count)  ["Switch","Light"] { channel="knx:device:bridge:lights_toolshed:ceiling" }
 
-Group:Number:SUM gOutdoor_Automatic_Switch_Counter "Automatik [MAP(motiondetector_counter.map):%s]" <selflightInfo> {autoupdate="false"}
+Group:Number:SUM gOutdoor_Automatic_Switch_Counter "Automatik [MAP(motiondetector_counter.map):%s]" <selflightInfo> (gInternal_Light_Helper) {autoupdate="false"}
 
 // **** OUTDOOR GARAGE STREETSIDE ****
 Group  eOutdoor_Streetside_Garage_Light         "Werkstattlampe"      <selflight> (lOutdoor_Garage_Streetside)                           ["WallLight"]
@@ -157,7 +159,7 @@ Group  eOutdoor_Terrace_Light                   "Terrassenlampen"     <selflight
 Dimmer pOutdoor_Terrace_Light_Brightness        "Licht [%d %%]"       <selflight> (eOutdoor_Terrace_Light,gOutdoor_Lights,gOutdoor_Lights_Count) ["Control","Brightness"] { channel="knx:device:bridge:lights_outdoor:outdoorTerrace"}
 Switch pOutdoor_Terrace_Automatic_Switch        "Automatik"           <selflight> (eOutdoor_Terrace_Light,gOutdoor_Automatic_Switch_Counter) ["Switch","Enabled"]
 
-Group:Color:MAX  gOutdoor_Terrace_Light_Hue_Color "Farbe"             <colorwheel> {autoupdate="false"}
+Group:Color:MAX  gOutdoor_Terrace_Light_Hue_Color "Farbe"             <colorwheel> (gInternal_Light_Helper) {autoupdate="false"}
 
 Group  eOutdoor_Terrace_Light_Hue_Left          "Terrassenlampe links" <selflight> (lOutdoor_Terrace)                                    ["Lightbulb"] { synonyms="Indirekt" }
 Color  pOutdoor_Terrace_Light_Hue_Left_Color    "Licht"               <colorwheel> (eOutdoor_Terrace_Light_Hue_Left,gOutdoor_Terrace_Light_Hue_Color,gOutdoor_Lights,gOutdoor_Lights_Count) ["Control","Color"] { channel="hue:device:default:lamp8:color"}

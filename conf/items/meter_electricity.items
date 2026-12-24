@@ -1,10 +1,12 @@
+Group  gInternal_Meter_Electric_Helper                                                             "Meter Electric Helper Items"                  <selfinfo> (gInternal_Applications)
+
 // **** ELECTRICITY METER BASE ****
 Group                      eGF_Utilityroom_Electricity_Meter                                       "Haus Stromzähler"                             <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
 Number:Currency            pGF_Utilityroom_Electricity_Meter_Total_Demand_Cost                     "Gesamtkosten Bezug [%.2f %unit%]"             <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Meter,gPersistence_Chart,gPersistence_History) ["Calculation","Price"] {unit="€"}
 Number:Currency            pGF_Utilityroom_Electricity_Meter_Daily_Demand_Cost                     "Tageskosten Bezug [%.2f %unit%]"              <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Meter) ["Calculation","Price"] {unit="€"}
 
-Number:Energy              pGF_Utilityroom_Electricity_Meter_Total_Demand                          "Zählerstand Bezug seit Inbetriebnahme (intern) [%.1f  %unit%]"		<selfenergy_grid_in> (gInternal_Applications,gPersistence_Chart,gPersistence_History) {unit="kWh"}
-Number:Energy              pGF_Utilityroom_Electricity_Meter_Total_Supply                          "Zählerstand Lieferung seit Inbetriebnahme (intern) [%.1f  %unit%]"	<selfenergy_grid_out> (gInternal_Applications,gPersistence_Chart,gPersistence_History) {unit="kWh"}
+Number:Energy              pGF_Utilityroom_Electricity_Meter_Total_Demand                          "Zählerstand Bezug seit Inbetriebnahme (intern) [%.1f  %unit%]"		<selfenergy_grid_in> (gInternal_Meter_Electric_Helper,gPersistence_Chart,gPersistence_History) {unit="kWh"}
+Number:Energy              pGF_Utilityroom_Electricity_Meter_Total_Supply                          "Zählerstand Lieferung seit Inbetriebnahme (intern) [%.1f  %unit%]"	<selfenergy_grid_out> (gInternal_Meter_Electric_Helper,gPersistence_Chart,gPersistence_History) {unit="kWh"}
 
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Demand                                "Zählerstand Bezug [%.2f  %unit%]"             <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Measurement","Energy"] {channel="mqtt:topic:mosquitto:watt_waechter:demand",unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Supply                                "Zählerstand Lieferung [%.2f  %unit%]"         <selfenergy_meter> (eGF_Utilityroom_Electricity_Meter) ["Measurement","Energy"] {channel="mqtt:topic:mosquitto:watt_waechter:supply",unit="kWh"}
@@ -14,13 +16,13 @@ Number:Energy              pGF_Utilityroom_Electricity_Meter_Daily_Demand       
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Annual_Demand_Current                 "Jahresbezug [%.0f  %unit%]"                   <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Annual_Demand_Forecast                "Jahresbezug (Hochrechnung) [%.0f  %unit%]"    <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Annual_Demand_Last                    "Jahresbezug (Letztes Jahr) [%.0f  %unit%]"    <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Meter_Annual_Demand_Msg                     "Jahresbezug Aktuell / Hochrechnung [%s kWh]"  <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Meter_Annual_Demand_Msg                     "Jahresbezug Aktuell / Hochrechnung [%s kWh]"  <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Daily_Supply                          "Tageslieferung [%.1f  %unit%]"                <selfenergy_grid_out> (eGF_Utilityroom_Electricity_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Annual_Supply_Current                 "Jahreslieferung [%.0f  %unit%]"               <selfenergy_grid_out> (eGF_Utilityroom_Electricity_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Annual_Supply_Forecast                "Jahreslieferung (Hochrechnung) [%.0f  %unit%]" <selfenergy_grid_out> (eGF_Utilityroom_Electricity_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Meter_Annual_Supply_Last                    "Jahreslieferung (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_out> (eGF_Utilityroom_Electricity_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Meter_Annual_Supply_Msg                     "Jahreslieferung Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Meter_Annual_Supply_Msg                     "Jahreslieferung Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 // **** ELECTRICITY METER HEATPUMP ****
 Group                      eGF_Utilityroom_Electricity_Heatpump_Meter                              "Wärmepumpen Stromzähler"                      <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
@@ -30,23 +32,23 @@ Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Meter_Daily_Cons
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption           "Jahresverbrauch [%.1f  %unit%]"               <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Forecast  "Jahresverbrauch (Hochrechnung) [%.0f  %unit%]"    <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Last      "Jahresverbrauch (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Msg       "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Heatpump_Meter_Annual_Consumption_Msg       "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 // **** ELECTRICITY METER HEATPUMP => COMPRESSOR ****
 Group                      eGF_Utilityroom_Electricity_Heatpump_Compressor_Meter                   "Kompressor Stromzähler"                       <selfinfo> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["ElectricMeter"]
-Number:Power               pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Power             "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Applications) {channel="shelly:shellypro3em:energy-meter-heatpump-compressor:device#accumulatedPower",unit="W"}
+Number:Power               pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Power             "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Meter_Electric_Helper) {channel="shelly:shellypro3em:energy-meter-heatpump-compressor:device#accumulatedPower",unit="W"}
 Number:Power               pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_ActivePower       "Aktuelle Leistung [%.0f %unit%]"              <selfenergy> (eGF_Utilityroom_Electricity_Heatpump_Compressor_Meter) ["Measurement","Power"] {unit="W"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Compressor_Meter_Consumption       "Zählerstand [%.2f  %unit%]"                   <selfenergy_meter> (eGF_Utilityroom_Electricity_Heatpump_Compressor_Meter) ["Measurement","Energy"] {channel="shelly:shellypro3em:energy-meter-heatpump-compressor:device#totalEnergy",unit="kWh"}
 
 // **** ELECTRICITY METER HEATPUMP => HEIZSTAB ****
 Group                      eGF_Utilityroom_Electricity_Heatpump_Electric_Meter                     "Heizstab Stromzähler"                         <selfinfo> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["ElectricMeter"]
-Number:Power               pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Power               "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Applications)  {channel="shelly:shellypro3em:energy-meter-heatpump-electro:device#accumulatedPower",unit="W"}
+Number:Power               pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Power               "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Meter_Electric_Helper)  {channel="shelly:shellypro3em:energy-meter-heatpump-electro:device#accumulatedPower",unit="W"}
 Number:Power               pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_ActivePower         "Aktuelle Leistung [%.0f %unit%]"              <selfenergy> (eGF_Utilityroom_Electricity_Heatpump_Electric_Meter) ["Measurement","Power"] {unit="W"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Electric_Meter_Consumption         "Zählerstand [%.2f  %unit%]"                   <selfenergy_meter> (eGF_Utilityroom_Electricity_Heatpump_Electric_Meter) ["Measurement","Energy"] {channel="shelly:shellypro3em:energy-meter-heatpump-electro:device#totalEnergy",unit="kWh"}
 
 // **** ELECTRICITY METER HEATPUMP => GERÄT ****
 Group                      eGF_Utilityroom_Electricity_Heatpump_Main_Meter                         "Elektronik Stromzähler"                            <selfinfo> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["ElectricMeter"]
-Number:Power               pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Power                   "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Applications) {channel="shelly:shellyproem50:energy-meter-heatpump-main:device#accumulatedPower",unit="W"}
+Number:Power               pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Power                   "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Meter_Electric_Helper) {channel="shelly:shellyproem50:energy-meter-heatpump-main:device#accumulatedPower",unit="W"}
 Number:Power               pGF_Utilityroom_Electricity_Heatpump_Main_Meter_ActivePower             "Aktuelle Leistung [%.0f %unit%]"              <selfenergy> (eGF_Utilityroom_Electricity_Heatpump_Main_Meter) ["Measurement","Power"] {unit="W"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Main_Meter_Consumption             "Zählerstand [%.2f  %unit%]"                   <selfenergy_meter> (eGF_Utilityroom_Electricity_Heatpump_Main_Meter) ["Measurement","Energy"] {channel="shelly:shellyproem50:energy-meter-heatpump-main:device#totalEnergy",unit="kWh"}
 
@@ -57,7 +59,7 @@ Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Da
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Annual_Consumption   "Jahresverbrauch [%.1f  %unit%]"               <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Heating_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Annual_Consumption_Forecast   "Jahresverbrauch (Hochrechnung) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Heating_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Heating_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Annual_Consumption_Msg "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Heatpump_Heating_Meter_Annual_Consumption_Msg "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 // **** ELECTRICITY METER HEATPUMP => WARMWASSER CONSUMPTION ****
 Group                      eGF_Utilityroom_Electricity_Heatpump_Water_Meter                        "Warmwasser Stromzähler"                       <selfinfo> (eGF_Utilityroom_Electricity_Heatpump_Meter) ["ElectricMeter"]
@@ -66,20 +68,20 @@ Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Dail
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption     "Jahresverbrauch [%.1f  %unit%]"               <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Water_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption_Forecast "Jahresverbrauch (Hochrechnung) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Water_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption_Last "Jahresverbrauch (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Heatpump_Water_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption_Msg "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Heatpump_Water_Meter_Annual_Consumption_Msg "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 // **** ELECTRICITY METER COMFOAIR ****
 Group                      eGF_Utilityroom_Electricity_Comfoair_Meter                              "Lüftungsanlagen Stromzähler"                  <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
-Number:Power               pGF_Utilityroom_Electricity_Comfoair_Meter_Power                        "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Applications)  {channel="shelly:shellyproem50:energy-meter-comfoair:device#accumulatedPower",unit="W"}
+Number:Power               pGF_Utilityroom_Electricity_Comfoair_Meter_Power                        "Aktuelle Leistung (intern) [%.0f %unit%]"     <selfenergy> (gInternal_Meter_Electric_Helper)  {channel="shelly:shellyproem50:energy-meter-comfoair:device#accumulatedPower",unit="W"}
 Number:Power               pGF_Utilityroom_Electricity_Comfoair_Meter_ActivePower                  "Aktuelle Leistung [%.0f %unit%]"              <selfenergy> (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Measurement","Power"] {unit="W"}
 Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Consumption                  "Zählerstand [%.2f  %unit%]"                   <selfenergy_meter> (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Measurement","Energy"]  {channel="shelly:shellyproem50:energy-meter-comfoair:device#totalEnergy",unit="kWh"}
-Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Total_Consumption            "Zählerstand seit Inbetriebnahme (intern) [%.1f  %unit%]" <selfenergy_grid_in> (gInternal_Applications,gPersistence_Chart,gPersistence_History) {unit="kWh"}
+Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Total_Consumption            "Zählerstand seit Inbetriebnahme (intern) [%.1f  %unit%]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper,gPersistence_Chart,gPersistence_History) {unit="kWh"}
 
 Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Daily_Consumption            "Tagesverbrauch [%.1f  %unit%]"                <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Annual_Consumption           "Jahresverbrauch [%.0f  %unit%]"               <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Annual_Consumption_Forecast  "Jahresverbrauch (Hochrechnung) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Comfoair_Meter_Annual_Consumption_Last      "Jahresverbrauch (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Comfoair_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Comfoair_Meter_Annual_Consumption_Msg       "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Comfoair_Meter_Annual_Consumption_Msg       "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 // **** ELECTRICITY METER HOUSE (VIRTUAL) ****
 Group                      eGF_Utilityroom_Electricity_House_Meter                                 "Haushaltsstromzähler (ohne Wärmepumpe/Lüftung)" <selfinfo> (lGF_Utilityroom) ["ElectricMeter"]
@@ -88,7 +90,7 @@ Number:Energy              pGF_Utilityroom_Electricity_House_Meter_Daily_Consump
 Number:Energy              pGF_Utilityroom_Electricity_House_Meter_Annual_Consumption              "Jahresverbrauch [%.0f  %unit%]"               <selfenergy_grid_in> (eGF_Utilityroom_Electricity_House_Meter) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_House_Meter_Annual_Consumption_Forecast     "Jahresverbrauch (Hochrechnung) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_House_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_House_Meter_Annual_Consumption_Last         "Jahresverbrauch (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_House_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_House_Meter_Annual_Consumption_Msg          "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_House_Meter_Annual_Consumption_Msg          "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 Number:Power               pGF_Utilityroom_Electricity_House_Meter_ActivePower                     "Aktuelle Leistung [%.0f %unit%]"              <selfenergy>       (eGF_Utilityroom_Electricity_House_Meter)     ["Calculation","Power"] {unit="W"}
 
 // **** CONSUMPTION AND PRODUCTION ****
@@ -99,14 +101,14 @@ Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Cons
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption           "Jahresverbrauch [%.0f  %unit%]"               <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Inverter_Meter)  ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Forecast  "Jahresverbrauch (Hochrechnung) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Inverter_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Last      "Jahresverbrauch (Letztes Jahr) [%.0f  %unit%]" <selfenergy_grid_in> (eGF_Utilityroom_Electricity_Inverter_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Msg       "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Consumption_Msg       "Jahresverbrauch Aktuell / Hochrechnung [%s kWh]" <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
 
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Total_Production             "Zählerstand Ertrag (berechnet) [%.1f  %unit%]" <selfenergy_grid_out> (eGF_Utilityroom_Electricity_Inverter_Meter,gPersistence_Chart,gPersistence_History) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Daily_Production             "Tagesertrag [%.1f %unit%]"                    <selfenergy_solar> (eGF_Utilityroom_Electricity_Inverter_Meter)      ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production            "Jahresertrag [%.0f  %unit%]"                  <selfenergy_solar> (eGF_Utilityroom_Electricity_Inverter_Meter)      ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Forecast   "Jahresertrag (Hochrechnung) [%.0f  %unit%]"   <selfenergy_solar> (eGF_Utilityroom_Electricity_Inverter_Meter) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Last       "Jahresertrag (Letztes Jahr) [%.0f  %unit%]"   <selfenergy_solar> (eGF_Utilityroom_Electricity_Inverter_Meter) ["Calculation","Energy"] {unit="kWh"}
-String                     pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Msg        "Jahresertrag Aktuell / Hochrechnung [%s kWh]" <selfenergy_solar>    (gInternal_Applications)
+String                     pGF_Utilityroom_Electricity_Inverter_Meter_Annual_Production_Msg        "Jahresertrag Aktuell / Hochrechnung [%s kWh]" <selfenergy_solar> (gInternal_Meter_Electric_Helper)
 
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Total_East_Production        "Zählerstand Ertrag Ost (berechnet) [%.1f  %unit%]"   <selfenergy_solar> (eGF_Utilityroom_Electricity_Inverter_Meter,gPersistence_Chart,gPersistence_History) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Utilityroom_Electricity_Inverter_Meter_Daily_East_Production        "Tagesertrag Ost [%.1f %unit%]"                <selfenergy_solar> (eGF_Utilityroom_Electricity_Inverter_Meter) ["Calculation","Energy"] {unit="kWh"}
@@ -124,13 +126,13 @@ Group  eGF_Garage_Solar_State                                                   
 Number:Dimensionless       pGF_Garage_Solar_State_Autarky                       "Autarkie [%.0f %unit%]"    <selfenergy_solar> (eGF_Garage_Solar_State)                     ["Calculation"] {unit="%"}
 Number:Dimensionless       pGF_Garage_Solar_State_Ratio                         "Eigenverbrauch [%.0f %unit%]"  <selfenergy_solar> (eGF_Garage_Solar_State)                 ["Calculation"] {unit="%"}
 
-String                     pGF_Garage_Solar_State_Demand_Msg                    "Bezug [%s]"                <selfenergy_grid_in> (gInternal_Applications)
-String                     pGF_Garage_Solar_State_Supply_Msg                    "Einspeisung [%s]"          <selfenergy_grid_out> (gInternal_Applications)
-String                     pGF_Garage_Solar_State_Production_Msg                "Erzeugung [%s]"            <selfenergy_production> (gInternal_Applications)
-String                     pGF_Garage_Solar_State_Consumption_Msg               "Verbrauch [%s]"            <selfenergy> (gInternal_Applications)
-String                     pGF_Garage_Solar_State_Battery_Msg                   "Batterie [%s]"             <selfbattery-60> (gInternal_Applications)
+String                     pGF_Garage_Solar_State_Demand_Msg                    "Bezug [%s]"                <selfenergy_grid_in> (gInternal_Meter_Electric_Helper)
+String                     pGF_Garage_Solar_State_Supply_Msg                    "Einspeisung [%s]"          <selfenergy_grid_out> (gInternal_Meter_Electric_Helper)
+String                     pGF_Garage_Solar_State_Production_Msg                "Erzeugung [%s]"            <selfenergy_production> (gInternal_Meter_Electric_Helper)
+String                     pGF_Garage_Solar_State_Consumption_Msg               "Verbrauch [%s]"            <selfenergy> (gInternal_Meter_Electric_Helper)
+String                     pGF_Garage_Solar_State_Battery_Msg                   "Batterie [%s]"             <selfbattery-60> (gInternal_Meter_Electric_Helper)
 
-String                     pGF_Garage_Solar_State_Message                       "Strom Zusammenfassung [%s]" <selfinfo>         (gInternal_Applications)
+String                     pGF_Garage_Solar_State_Message                       "Strom Zusammenfassung [%s]" <selfinfo>         (gInternal_Meter_Electric_Helper)
 
 Number:Energy              pGF_Garage_Solar_State_Storage_Solar_Soc             "Speicher Ladestand Solarstrom [%.2f %unit%]" <selfenergy_solar> (eGF_Garage_Solar_State)   ["Calculation","Energy"] {unit="kWh"}
 Number:Energy              pGF_Garage_Solar_State_Storage_Grid_Soc              "Speicher Ladestand Netzstrom [%.2f %unit%]" <selfenergy_solar> (eGF_Garage_Solar_State)    ["Calculation","Energy"] {unit="kWh"}
@@ -138,7 +140,7 @@ Number:EnergyPrice         pGF_Garage_Solar_State_Storage_Price                 
 Number:EnergyPrice         pGF_Garage_Solar_State_Stock_Price                   "Netzstrom Börsenpreis [%.2f %unit%]" <selfenergy_solar> (eGF_Garage_Solar_State,gPersistence_Forecast) ["Forecast","Price"] {unit="€/kWh"}
 Number:EnergyPrice         pGF_Garage_Solar_State_Customer_Price                "Netzstrom Endkundenpreis [%.2f %unit%]" <selfenergy_solar> (eGF_Garage_Solar_State,gPersistence_Forecast) ["Forecast","Price"] {unit="€/kWh"}
 
-String                     pGF_Garage_Solar_State_Cached_Inverter_Energy_State "Wechselrichter Energiestatus (intern, JSON) [%s]" <selfinfo> (gInternal_Applications)
+String                     pGF_Garage_Solar_State_Cached_Inverter_Energy_State "Wechselrichter Energiestatus (intern, JSON) [%s]" <selfinfo> (gInternal_Meter_Electric_Helper)
 
 Number:Energy              pGF_Garage_Solar_State_Expected_Solar_East           "Ertrag Ost (Vorhersage) [%.2f %unit%]" <selfenergy_solar> (eGF_Garage_Solar_State,gPersistence_Forecast) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy              pGF_Garage_Solar_State_Expected_Solar_South          "Ertrag Süd (Vorhersage) [%.2f %unit%]" <selfenergy_solar> (eGF_Garage_Solar_State,gPersistence_Forecast) ["Forecast","Energy"] {unit="kWh"}

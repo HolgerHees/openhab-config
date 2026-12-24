@@ -1,4 +1,6 @@
-Group                 gOther_Plant_Sensor_Devices                         "Bodensensoren"                   <selfinfo> (lOther)
+Group                 gInternal_Sensor_Plants_Helper                      "Sensor Plants Helper Items"      <selfinfo> (gInternal_Applications)
+
+Group                 gOther_Plant_Sensor_Devices                         "Bodensensoren"                   <selfinfo> (gInternal_Applications)
 Group                 eOther_Sensor_State                                 "Bodensensoren Status"            <selfinfo> (lOther)                                       ["Application"]
 Number                pOther_Plant_Sensor_State_Watering_Info             "Gießbedarf gesamt [MAP(gardena_state.map):%s]" <selfplant> (eOther_Sensor_State)           ["Status"]
 String                pOther_Plant_Sensor_State_Device_Info               "Sensorzustand [%s]"              <selfplant> (eOther_Sensor_State)                         ["Status","Info"]
@@ -6,7 +8,7 @@ String                pOther_Plant_Sensor_State_Device_Info               "Senso
 // **** Sensor 1 ****
 Group                 eOutdoor_Plant_Sensor_Lawn_Back_Left                "Bodensensor Rasen hinten"        <selfinfo> (lOutdoor_Garden,gOther_Plant_Sensor_Devices)  ["SoilSensor"]
 Switch                pOutdoor_Plant_Sensor_Lawn_Back_Left_Switch         "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Lawn_Back_Left)     ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Lawn_Back_Left_Msg            "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Lawn_Back_Left_Msg            "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Lawn_Back_Left_State          "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Lawn_Back_Left) ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Lawn_Back_Left_Thresholds     "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Lawn_Back_Left) ["Status","Info"]
 
@@ -21,7 +23,7 @@ Number:Temperature    pOutdoor_Plant_Sensor_Lawn_Back_Left_Soil_Temperature "Bod
 // **** Sensor 2 ****
 Group                 eIndoor_Plant_Sensor_Mobile                         "Bodensensor mobil"               <selfinfo> (lHouse,gOther_Plant_Sensor_Devices)           ["SoilSensor"]
 Switch                pIndoor_Plant_Sensor_Mobile_Switch                  "Aktiv [%s]"                      <selfautomode> (eIndoor_Plant_Sensor_Mobile)              ["Status","Enabled"]
-String                pIndoor_Plant_Sensor_Mobile_Msg                     "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pIndoor_Plant_Sensor_Mobile_Msg                     "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pIndoor_Plant_Sensor_Mobile_State                   "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eIndoor_Plant_Sensor_Mobile)          ["Status","Info"]
 String                pIndoor_Plant_Sensor_Mobile_Thresholds              "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eIndoor_Plant_Sensor_Mobile) ["Status","Info"]
 
@@ -36,7 +38,7 @@ Number:Temperature    pIndoor_Plant_Sensor_Mobile_Soil_Temperature        "Boden
 // **** Sensor 3 ****
 Group                 eOutdoor_Plant_Sensor_Tomatoes                      "Bodensensor Kübelpflanzen"       <selfinfo> (lOutdoor_Terrace,gOther_Plant_Sensor_Devices) ["SoilSensor"] {synonyms="Tomaten"}
 Switch                pOutdoor_Plant_Sensor_Tomatoes_Switch               "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Tomatoes)           ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Tomatoes_Msg                  "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Tomatoes_Msg                  "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Tomatoes_State                "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Tomatoes)       ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Tomatoes_Thresholds           "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Tomatoes) ["Status","Info"]
 
@@ -51,7 +53,7 @@ Number:Temperature    pOutdoor_Plant_Sensor_Tomatoes_Soil_Temperature     "Boden
 // **** Sensor 4 ****
 Group                 eOutdoor_Plant_Sensor_Blackberries                  "Bodensensor Brombeeren"          <selfinfo> (lOutdoor_Garden,gOther_Plant_Sensor_Devices)  ["SoilSensor"]
 Switch                pOutdoor_Plant_Sensor_Blackberries_Switch           "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Blackberries)       ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Blackberries_Msg              "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Blackberries_Msg              "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Blackberries_State            "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Blackberries)   ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Blackberries_Thresholds       "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Blackberries) ["Status","Info"]
 
@@ -66,7 +68,7 @@ Number:Temperature    pOutdoor_Plant_Sensor_Blackberries_Soil_Temperature "Boden
 // **** Sensor 5 ****
 Group                 eOutdoor_Plant_Sensor_Terrace                       "Bodensensor Terrassenbeete"      <selfinfo> (lOutdoor_Terrace,gOther_Plant_Sensor_Devices) ["SoilSensor"]
 Switch                pOutdoor_Plant_Sensor_Terrace_Switch                "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Terrace)            ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Terrace_Msg                   "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Terrace_Msg                   "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Terrace_State                 "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Terrace)        ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Terrace_Thresholds            "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Terrace) ["Status","Info"]
 
@@ -81,7 +83,7 @@ Number:Temperature    pOutdoor_Plant_Sensor_Terrace_Soil_Temperature      "Boden
 // **** Sensor 6 ****
 Group                 eOutdoor_Plant_Sensor_Hedge_Street                  "Bodensensor Hecke vorne"         <selfinfo> (lOutdoor_Streetside,gOther_Plant_Sensor_Devices) ["SoilSensor"]
 Switch                pOutdoor_Plant_Sensor_Hedge_Street_Switch           "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Hedge_Street)       ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Hedge_Street_Msg              "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Hedge_Street_Msg              "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Hedge_Street_State            "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Hedge_Street)   ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Hedge_Street_Thresholds       "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Hedge_Street) ["Status","Info"]
 
@@ -96,7 +98,7 @@ Number:Temperature    pOutdoor_Plant_Sensor_Hedge_Street_Soil_Temperature "Boden
 // **** Sensor 7 ****
 Group                 eOutdoor_Plant_Sensor_Bed_Back_Right                "Bodensensor Beet hinten rechts"  <selfinfo> (lOutdoor_Garden,gOther_Plant_Sensor_Devices)  ["SoilSensor"]
 Switch                pOutdoor_Plant_Sensor_Bed_Back_Right_Switch         "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Bed_Back_Right)     ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Bed_Back_Right_Msg            "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Bed_Back_Right_Msg            "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Bed_Back_Right_State          "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Bed_Back_Right) ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Bed_Back_Right_Thresholds     "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Bed_Back_Right) ["Status","Info"]
 
@@ -111,7 +113,7 @@ Number:Temperature    pOutdoor_Plant_Sensor_Bed_Back_Right_Soil_Temperature "Bod
 // **** Sensor 8 ****
 Group                 eOutdoor_Plant_Sensor_Lawn_Streetside               "Bodensensor Rasen vorne"         <selfinfo> (lOutdoor_Streetside,gOther_Plant_Sensor_Devices) ["SoilSensor"]
 Switch                pOutdoor_Plant_Sensor_Lawn_Streetside_Switch        "Aktiv [%s]"                      <selfautomode> (eOutdoor_Plant_Sensor_Lawn_Streetside)    ["Status","Enabled"]
-String                pOutdoor_Plant_Sensor_Lawn_Streetside_Msg           "Zusammenfassung [%s]"            <selfplant> (gInternal_Applications)
+String                pOutdoor_Plant_Sensor_Lawn_Streetside_Msg           "Zusammenfassung [%s]"            <selfplant> (gInternal_Sensor_Plants_Helper)
 Number                pOutdoor_Plant_Sensor_Lawn_Streetside_State         "Gießbedarf [MAP(gardena_state.map):%s]" <selfplant> (eOutdoor_Plant_Sensor_Lawn_Streetside) ["Status","Info"]
 String                pOutdoor_Plant_Sensor_Lawn_Streetside_Thresholds    "Schwellenwerte Bodenfeuchte (gießen, eventuell, optimal) [%s]" <selfwater> (eOutdoor_Plant_Sensor_Lawn_Streetside) ["Status","Info"]
 

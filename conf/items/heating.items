@@ -1,5 +1,7 @@
+Group   gInternal_Heating_Helper "Heating Helper Items"                     <selfinfo> (gInternal_Applications)
+
 //####### TARGET TEMPERATURES #######
-Group  gOther_Target_Temperatures                   "Alle Solltemperaturen"   <selfinfo>
+Group  gOther_Target_Temperatures                   "Alle Solltemperaturen"   <selfinfo> (gInternal_Applications)
 
 // **** GF CORRIDOR ****
 Group  eGF_Corridor_Heating                         "Heizung"                 <selfinfo>     (lGF_Corridor) ["Thermostat"]
@@ -71,8 +73,9 @@ Number:Energy pGF_Utilityroom_Heating_Injected_Energy "Heizungsmodell Korrekture
 Number:Energy pGF_Boxroom_Heating_Injected_Energy   "Heizungsmodell Korrekturenergie [%.0f %unit%]"         <selfsettings> (lGF_Boxroom,gPersistence_Chart,gPersistence_History)["Calculation","Energy"] {unit="Wh"}
 Number:Energy pFF_Attic_Heating_Injected_Energy     "Heizungsmodell Korrekturenergie [%.0f %unit%]"         <selfsettings> (lFF_Attic,gPersistence_Chart,gPersistence_History)["Calculation","Energy"] {unit="Wh"}
 
+
 // HEATING CALCULATION
-String              pGF_Utilityroom_Heatpump_Data   "Heizungsstate (intern, JSON)" <selfinfo> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Data   "Heizungsstate (intern, JSON)" <selfinfo> (gInternal_Heating_Helper)
 
 // **** HEATING DEVICE ****
 Group               eGF_Utilityroom_Heatpump                                "Wärmepumpe"                                          (lGF_Utilityroom)          ["HeatPump"]
@@ -84,8 +87,8 @@ Group               eGF_Utilityroom_Heatpump_WW                             "War
 Group               eGF_Utilityroom_Heatpump_Solar                          "Solarthermie"                                        (eGF_Utilityroom_Heatpump) ["HVAC"]
 
 Number              pGF_Utilityroom_Heatpump_Mode                           "Heizungssteuerung Modus [MAP(heatpump_mode.map):%s]"   <selfautomode> (eGF_Utilityroom_Heatpump) ["Status","Mode"]
-String              pGF_Utilityroom_Heatpump_Summary_Message                "Wärmepumpe Zusammenfassung [%s]"     <selfinfo> (gInternal_Applications)
-String              pGF_Utilityroom_Heatpump_WP_Summary_Message             "Wärmepumpe Leistungsinfo [%s]"       <selfinfo> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Summary_Message                "Wärmepumpe Zusammenfassung [%s]"     <selfinfo> (gInternal_Heating_Helper)
+String              pGF_Utilityroom_Heatpump_WP_Summary_Message             "Wärmepumpe Leistungsinfo [%s]"       <selfinfo> (gInternal_Heating_Helper)
 
 Switch              pGF_Utilityroom_Heatpump_HW_State                       "Heizwasser Aktiv [%s]"               <selfsettings> (eGF_Utilityroom_Heatpump,gPersistence_Chart,gPersistence_History) ["Status","Heating"]
 Number:Power        pGF_Utilityroom_Heatpump_HW_Power                       "Heizwasser Heizleistung [%.1f %unit%]" <selfenergy> (eGF_Utilityroom_Heatpump,gPersistence_Chart,gPersistence_History) ["Measurement","Power"] {unit="kW"}
@@ -204,8 +207,8 @@ Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Daily_Production    "Wär
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Annual_Production   "Wärmepumpe Jahreserzeugung [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Annual_Production_Forecast   "Wärmepumpe Jahreserzeugung (Hochrechnung) [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Annual_Production_Last "Wärmepumpe Jahreserzeugung (Letztes Jahr) [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump) ["Calculation","Energy"] {unit="kWh"}
-String              pGF_Utilityroom_Heatpump_Statistik_Annual_Production_Msg "Wärmepumpe Info Erzeugung / Hochrechnung [%s kWh]"	<selfenergy> (gInternal_Applications)
-String              pGF_Utilityroom_Heatpump_Statistik_Efficiency_Msg      "Wärmepumpe COP / JAZ [%s]"	<selfenergy> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Statistik_Annual_Production_Msg "Wärmepumpe Info Erzeugung / Hochrechnung [%s kWh]"	<selfenergy> (gInternal_Heating_Helper)
+String              pGF_Utilityroom_Heatpump_Statistik_Efficiency_Msg      "Wärmepumpe COP / JAZ [%s]"	<selfenergy> (gInternal_Heating_Helper)
 Number              pGF_Utilityroom_Heatpump_Statistik_JAZ                 "Wärmepumpe Jahresarbeitszahl (JAZ) [%.2f]" <selfenergy> (eGF_Utilityroom_Heatpump) ["Calculation"]
 Number              pGF_Utilityroom_Heatpump_Statistik_COP                 "Wärmepumpe Leistungszahl (COP) [%.2f]"                <selfenergy> (eGF_Utilityroom_Heatpump,gPersistence_Chart,gPersistence_History) ["Calculation"]
 
@@ -214,8 +217,8 @@ Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Heizen_Daily_Production  
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Heizen_Annual_Production   "Heizen Jahreserzeugung [%.0f %unit%]"                <selfenergy> (eGF_Utilityroom_Heatpump_HK2) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Heizen_Annual_Production_Forecast   "Heizen Jahreserzeugung (Hochrechnung) [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump_HK2) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_Heizen_Annual_Production_Last "Heizen Jahreserzeugung (Letztes Jahr) [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump_HK2) ["Calculation","Energy"] {unit="kWh"}
-String              pGF_Utilityroom_Heatpump_Statistik_Heizen_Annual_Production_Msg "Heizen Info Erzeugung / Hochrechnung [%s kWh]"	<selfenergy> (gInternal_Applications)
-String              pGF_Utilityroom_Heatpump_Statistik_Heizen_Efficiency_Msg      "Heizen COP / JAZ [%s]"	<selfenergy> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Statistik_Heizen_Annual_Production_Msg "Heizen Info Erzeugung / Hochrechnung [%s kWh]"	<selfenergy> (gInternal_Heating_Helper)
+String              pGF_Utilityroom_Heatpump_Statistik_Heizen_Efficiency_Msg      "Heizen COP / JAZ [%s]"	<selfenergy> (gInternal_Heating_Helper)
 Number              pGF_Utilityroom_Heatpump_Statistik_Heizen_JAZ          "Heizen Jahresarbeitszahl (JAZ) [%.2f]"                     <selfenergy> (eGF_Utilityroom_Heatpump_HK2) ["Calculation"]
 Number              pGF_Utilityroom_Heatpump_Statistik_Heizen_COP          "Heizen Leistungszahl (COP) [%.2f]"                      <selfenergy> (eGF_Utilityroom_Heatpump_HK2,gPersistence_Chart,gPersistence_History) ["Calculation"]
 
@@ -224,8 +227,8 @@ Number:Energy       pGF_Utilityroom_Heatpump_Statistik_WW_Daily_Production "Warm
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_WW_Annual_Production "Warmwasser Jahreserzeugung [%.0f %unit%]"                <selfenergy> (eGF_Utilityroom_Heatpump_WW) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_WW_Annual_Production_Forecast   "Warmwasser Jahreserzeugung (Hochrechnung) [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump_WW) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Statistik_WW_Annual_Production_Last "Warmwasser Jahreserzeugung (Letztes Jahr) [%.0f %unit%]"	<selfenergy> (eGF_Utilityroom_Heatpump_WW) ["Calculation","Energy"] {unit="kWh"}
-String              pGF_Utilityroom_Heatpump_Statistik_WW_Annual_Production_Msg "Warmwasser Info Erzeugung / Hochrechnung [%s kWh]"	<selfenergy> (gInternal_Applications)
-String              pGF_Utilityroom_Heatpump_Statistik_WW_Efficiency_Msg   "Warmwasser COP / JAZ [%s]"	<selfenergy> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Statistik_WW_Annual_Production_Msg "Warmwasser Info Erzeugung / Hochrechnung [%s kWh]"	<selfenergy> (gInternal_Heating_Helper)
+String              pGF_Utilityroom_Heatpump_Statistik_WW_Efficiency_Msg   "Warmwasser COP / JAZ [%s]"	<selfenergy> (gInternal_Heating_Helper)
 Number              pGF_Utilityroom_Heatpump_Statistik_WW_JAZ              "Warmwasser Jahresarbeitszahl (JAZ) [%.2f]"                               <selfenergy> (eGF_Utilityroom_Heatpump_WW) ["Calculation"]
 Number              pGF_Utilityroom_Heatpump_Statistik_WW_COP              "Warmwasser Leistungszahl (COP) [%.2f]"                               <selfenergy> (eGF_Utilityroom_Heatpump_WW,gPersistence_Chart,gPersistence_History) ["Calculation"]
 
@@ -249,11 +252,11 @@ Number:Energy       pGF_Utilityroom_Heatpump_Solar_Energy_Daily            "Sola
 Number:Energy       pGF_Utilityroom_Heatpump_Solar_Energy_Annual           "Solarthermie Jahresertrag [%.1f %unit%]"    <selftemperature> (eGF_Utilityroom_Heatpump_Solar) ["Calculation","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Solar_Energy_Annual_Forecast  "Solarthermie Jahresertrag (Hochrechnung) [%.1f %unit%]" <selftemperature> (eGF_Utilityroom_Heatpump_Solar) ["Forecast","Energy"] {unit="kWh"}
 Number:Energy       pGF_Utilityroom_Heatpump_Solar_Energy_Annual_Last      "Solarthermie Jahresertrag (Letztes Jahr) [%.1f %unit%]" <selftemperature> (eGF_Utilityroom_Heatpump_Solar) ["Calculation","Energy"] {unit="kWh"}
-String              pGF_Utilityroom_Heatpump_Solar_Energy_Annual_Msg       "Solarthermie Info Erzeugung [%s kWh]"           <selftemperature> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Solar_Energy_Annual_Msg       "Solarthermie Info Erzeugung [%s kWh]"           <selftemperature> (gInternal_Heating_Helper)
 
 Number:VolumetricFlowRate pGF_Utilityroom_Heatpump_Solar_Flow              "Solarthermie Volumenstrom [%.1f %unit%]"    <selftemperature> (eGF_Utilityroom_Heatpump_Solar,gPersistence_Chart,gPersistence_History)  [ "Measurement","Water" ] {unit="l/min"}
 
-String              pGF_Utilityroom_Heatpump_Solar_Energy_Message          "Solarthermie Zusammenfassung [%s]" <selftemperature> (gInternal_Applications)
+String              pGF_Utilityroom_Heatpump_Solar_Energy_Message          "Solarthermie Zusammenfassung [%s]" <selftemperature> (gInternal_Heating_Helper)
 
 //Number:Energy       pGF_Utilityroom_Heatpump_Solar_Total                   "Solar Ertrag [%.1f %unit%]"             <selftemperature> (eGF_Utilityroom_Heatpump_Solar,gPersistence_Chart,gPersistence_History)  ["Point"] {channel="mqtt:topic:mosquitto:ebus:ertragAktuell"}
 

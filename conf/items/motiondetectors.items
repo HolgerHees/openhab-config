@@ -1,6 +1,8 @@
+Group  gInternal_Motiondetector_Helper                      "Motiondetector Helper Items"   <selfinfo> (gInternal_Applications)
+
 // **** MOTION DETECTORS ****
-Group:Contact:OR(OPEN, CLOSED) gSensor_Outdoor              "Außen [MAP(motion.map):%s]"    <selfmotion> {autoupdate="false"}
-Group:Contact:OR(OPEN, CLOSED) gSensor_Indoor               "Innen [MAP(motion.map):%s]"    <selfmotion> {autoupdate="false"}
+Group:Contact:OR(OPEN, CLOSED) gSensor_Outdoor              "Außen [MAP(motion.map):%s]"    <selfmotion> (gInternal_Motiondetector_Helper) {autoupdate="false"}
+Group:Contact:OR(OPEN, CLOSED) gSensor_Indoor               "Innen [MAP(motion.map):%s]"    <selfmotion> (gInternal_Motiondetector_Helper) {autoupdate="false"}
 
 // **** GF CORRIDOR ****
 Group  eGF_Corridor_Motiondetector                          "Bewegungsmelder"               <selfinfo> (lGF_Corridor)                                                         ["MotionDetector"]

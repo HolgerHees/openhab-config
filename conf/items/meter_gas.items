@@ -1,4 +1,6 @@
 // **** GAS METER ****
-Number pGF_Utilityroom_Gas_Meter_Pulse_Counter       "Impuls Zähler" <selfgas> (gInternal_Applications,gPersistence_History) { channel="knx:device:bridge:other:gasCounter" }
-Number pGF_Utilityroom_Gas_Meter_Current_Count       "Zählerstand [%.2f m³]" <selfgas> (gInternal_Applications,gPersistence_Chart,gPersistence_History)
+Group  gInternal_Meter_Gas_Helper                    "Meter Gas Helper Items"                  <selfinfo> (gInternal_Applications)
+
+Number pGF_Utilityroom_Gas_Meter_Pulse_Counter       "Impuls Zähler" <selfgas> (gInternal_Meter_Gas_Helper,gPersistence_History) { channel="knx:device:bridge:other:gasCounter" }
+Number pGF_Utilityroom_Gas_Meter_Current_Count       "Zählerstand [%.2f m³]" <selfgas> (gInternal_Meter_Gas_Helper,gPersistence_Chart,gPersistence_History)
 

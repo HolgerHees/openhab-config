@@ -1,12 +1,14 @@
-Group:Number:COUNT(0) gShutters_Count                 "Alle [MAP(group_rollershutter.map):%d]" <selfrollershutter> {autoupdate="false"}
-Group:Number:COUNT(0) gGF_Shutters_Count              "Erdgeschoss" <selfrollershutter> {autoupdate="false"}
-Group:Number:COUNT(0) gFF_Shutters_Count              "Obergeschoss" <selfrollershutter> {autoupdate="false"}
+Group  gInternal_Rollershutter_Helper                 "Rollershutter Helper Items" <selfinfo> (gInternal_Applications)
 
-Group:Rollershutter:OR(UP, DOWN) gShutters            "Alle" <selfrollershutter> {autoupdate="false"}
-Group:Rollershutter:OR(UP, DOWN) gGF_Shutters         "Erdgeschoss" 	 <selfrollershutter> {autoupdate="false"}
-Group:Rollershutter:OR(UP, DOWN) gFF_Shutters         "Obergeschoss" 	 <selfrollershutter> {autoupdate="false"}
-Group:Rollershutter:OR(UP, DOWN) gSouth_Shutters      "Südausrichtung" <selfrollershutter> {autoupdate="false"}
-Group:Rollershutter:OR(UP, DOWN) gWest_Shutters       "Westausrichtung" <selfrollershutter> {autoupdate="false"}
+Group:Number:COUNT(0) gShutters_Count                 "Alle [MAP(group_rollershutter.map):%d]" <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+Group:Number:COUNT(0) gGF_Shutters_Count              "Erdgeschoss" <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+Group:Number:COUNT(0) gFF_Shutters_Count              "Obergeschoss" <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+
+Group:Rollershutter:OR(UP, DOWN) gShutters            "Alle" <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+Group:Rollershutter:OR(UP, DOWN) gGF_Shutters         "Erdgeschoss" 	 <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+Group:Rollershutter:OR(UP, DOWN) gFF_Shutters         "Obergeschoss" 	 <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+Group:Rollershutter:OR(UP, DOWN) gSouth_Shutters      "Südausrichtung" <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
+Group:Rollershutter:OR(UP, DOWN) gWest_Shutters       "Westausrichtung" <selfrollershutter> (gInternal_Rollershutter_Helper) {autoupdate="false"}
 
 // **** GF LIVINGROOM ****
 Group         eGF_Livingroom_Shutter_Terrace          "Rollladen Tür" <selfrollershutter> (lGF_Livingroom)  ["Blinds"] {synonyms="Terrassentür,Terrassenfenster,Esstisch"}

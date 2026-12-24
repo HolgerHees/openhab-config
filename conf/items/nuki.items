@@ -1,3 +1,5 @@
+Group  gInternal_Lock_Helper                    "Lock Helper Items"                           <selfinfo> (gInternal_Applications)
+
 Group  eGF_Corridor_Lock                        "Haustürschloss"                              <lock> (lGF_Corridor)                 ["Lock"]                {synonyms="Haustür,Türschloss"}
 
 String pGF_Corridor_Lock_State_Device_Info      "Gerätestatus [%s]"                           <selfinfo> (eGF_Corridor_Lock)        ["Status","Info"]
@@ -16,5 +18,5 @@ Switch pGF_Corridor_Lock_Connected              "Intern verbunden [%s]"         
 Number pGF_Corridor_Lock_State                  "Schlosszustand (Detail) [MAP(nuki_state.map):%s]" <selfdoor> (eGF_Corridor_Lock)   ["Status"]              { channel="mqtt:topic:mosquitto:nuki:state" }
 Switch pGF_Corridor_Lock_Unlocked               "Entriegelt [%s]"                             <selfdoor> (eGF_Corridor_Lock)        ["Status","LockState"]  { channel="mqtt:topic:mosquitto:nuki:unlocked" }
 
-Number pGF_Corridor_Lock_Action                 "Aktion"                                      <selfdoor> (gInternal_Applications)                           { channel="mqtt:topic:mosquitto:nuki:lockAction" }
+Number pGF_Corridor_Lock_Action                 "Aktion"                                      <selfdoor> (gInternal_Lock_Helper)                            { channel="mqtt:topic:mosquitto:nuki:lockAction" }
 // TODO maybe Switch pGF_Corridor_Lock_Lock "Verriegeln" <selfdoor> (eGF_Corridor_Lock)

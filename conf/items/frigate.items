@@ -1,1 +1,3 @@
-String  pOutdoor_Cameras_Reviews "Frigate Reviews (intern, JSON)" <camera> (gInternal_Applications) { channel="mqtt:topic:mosquitto:frigate:reviews" }
+Group   gInternal_Frigate_Helper "Frigate Helper Items"           <selfinfo> (gInternal_Applications)
+
+String  pOutdoor_Cameras_Reviews "Frigate Reviews (intern, JSON)" <camera> (gInternal_Frigate_Helper) { channel="mqtt:topic:mosquitto:frigate:reviews" }
