@@ -10,7 +10,7 @@ import scope
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pOther_Automatic_State_Outdoorlights", state=scope.ON),
+        ItemStateChangeTrigger("pOther_Automatic_State_Outdoorlights", state=scope.ON, previous_state=scope.OFF),
         ItemStateChangeTrigger("pOther_Presence_State", state=PresenceHelper.STATE_AWAY)
     ],
     conditions = [

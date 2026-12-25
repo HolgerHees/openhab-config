@@ -12,7 +12,7 @@ import scope
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pOutdoor_Streetside_Gardendoor_Bell_State", state=scope.OPEN)
+        ItemStateChangeTrigger("pOutdoor_Streetside_Gardendoor_Bell_State", state=scope.OPEN, previous_state=scope.CLOSED)
     ]
 )
 class BellNotification:

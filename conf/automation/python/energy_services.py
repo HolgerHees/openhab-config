@@ -19,7 +19,6 @@ from configuration import customConfigs
 
 from scope import actions
 
-
 astroAction = actions.get("astro","astro:sun:local")
 
 solar_map = {
@@ -240,13 +239,19 @@ class CustomerPrices:
 
         last_date = None
         series = TimeSeries(TimeSeries.Policy.ADD)
-        for slot in data["data"]["account"]["properties"][0]["electricityMalos"][0]["agreements"][0]["unitRateForecast"]:
-            validFrom = datetime.strptime(slot["validFrom"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
-            validTo = datetime.strptime(slot["validTo"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
-            price = round(float(slot["unitRateInformation"]["rates"][0]["latestGrossUnitRateCentsPerKwh"]) / 100, 7)
+        for agreement in data["data"]["account"]["properties"][0]["electricityMalos"][0]["agreements"]:
+            if len(agreement["unitRateForecast"]) == 0:
+                continue
 
-            series.add(validFrom.astimezone(), price)
-            last_date = validFrom
+            for slot in agreement["unitRateForecast"]:
+                print(slot)
+
+                validFrom = datetime.strptime(slot["validFrom"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
+                validTo = datetime.strptime(slot["validTo"], "%Y-%m-%dT%H:%M:%S%z").replace(microsecond=0)
+                price = round(float(slot["unitRateInformation"]["rates"][0]["latestGrossUnitRateCentsPerKwh"]) / 100, 7)
+
+                series.add(validFrom.astimezone(), price)
+                last_date = validFrom
 
         if series.size() == 0:
             logger.warn("Customer prices: no slots received")

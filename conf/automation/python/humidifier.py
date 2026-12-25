@@ -143,10 +143,10 @@ class Level:
             GenericCronTrigger("0 * * * * ?"),
 
             ItemCommandTrigger("pGF_Livingroom_Humidifier_Speed"),
-            ItemStateChangeTrigger("pGF_Livingroom_Humidifier_Auto_Mode", state=scope.ON),
+            ItemStateChangeTrigger("pGF_Livingroom_Humidifier_Auto_Mode", state=scope.ON, previous_state=scope.OFF),
 
             ItemCommandTrigger("pFF_Bedroom_Humidifier_Speed"),
-            ItemStateChangeTrigger("pFF_Bedroom_Humidifier_Auto_Mode", state=scope.ON),
+            ItemStateChangeTrigger("pFF_Bedroom_Humidifier_Auto_Mode", state=scope.ON, previous_state=scope.OFF),
 
             ItemStateChangeTrigger("pOther_Presence_State")
         ]

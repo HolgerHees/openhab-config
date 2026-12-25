@@ -152,7 +152,7 @@ class VoiceAssistentWelcome:
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pGF_Corridor_Openingcontact_Door_State",state=scope.OPEN)
+        ItemStateChangeTrigger("pGF_Corridor_Openingcontact_Door_State",state=scope.OPEN, previous_state=scope.CLOSED)
     ]
 )
 class ArrivingAction:

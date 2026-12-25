@@ -44,7 +44,7 @@ class Notification:
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pGF_Utilityroom_Washer_DrumCleanState",state=scope.ON)
+        ItemStateChangeTrigger("pGF_Utilityroom_Washer_DrumCleanState",state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class DrumCleanNotification:

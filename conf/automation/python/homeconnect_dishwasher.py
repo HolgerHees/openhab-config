@@ -39,7 +39,7 @@ class Notification:
         NotificationHelper.sendNotification(NotificationHelper.PRIORITY_NOTICE, "Geschirrspüler", "Geschirr ist fertig", recipients = UserHelper.getPresentUser() )
 
 @rule(triggers = [
-        ItemStateChangeTrigger("pGF_Kitchen_Dishwasher_SaltEmptyState",state=scope.ON)
+        ItemStateChangeTrigger("pGF_Kitchen_Dishwasher_SaltEmptyState",state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class SaltEmptyNotification:
@@ -48,7 +48,7 @@ class SaltEmptyNotification:
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pGF_Kitchen_Dishwasher_RinseEmptyState",state=scope.ON)
+        ItemStateChangeTrigger("pGF_Kitchen_Dishwasher_RinseEmptyState",state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class RinseEmptyNotification:
@@ -57,7 +57,7 @@ class RinseEmptyNotification:
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pGF_Kitchen_Dishwasher_MachineCareState",state=scope.ON)
+        ItemStateChangeTrigger("pGF_Kitchen_Dishwasher_MachineCareState",state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class MachineCareNotification:

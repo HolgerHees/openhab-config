@@ -44,7 +44,6 @@ for config in configs:
 @rule(
     triggers = [
         ItemStateChangeTrigger("pOther_Automatic_State_Rollershutter"),
-        #ItemStateChangeTrigger("pOther_Presence_State", state=PresenceHelper.STATE_AWAY)
     ]
 )
 class AutoStateEvent:

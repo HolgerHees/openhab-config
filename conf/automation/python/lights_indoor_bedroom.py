@@ -1,13 +1,13 @@
 from openhab import rule, logger, Registry
-from openhab.triggers import ItemStateChangeTrigger, ItemStateUpdateTrigger
+from openhab.triggers import ItemStateChangeTrigger
 
 import scope
 
 
 @rule(
     triggers = [
-        ItemStateChangeTrigger("pFF_Bedroom_Switches_Long_Pressed_Left_State", state=scope.ON),
-        ItemStateChangeTrigger("pFF_Bedroom_Switches_Long_Pressed_Right_State", state=scope.ON)
+        ItemStateChangeTrigger("pFF_Bedroom_Switches_Long_Pressed_Left_State", state=scope.ON, previous_state=scope.OFF),
+        ItemStateChangeTrigger("pFF_Bedroom_Switches_Long_Pressed_Right_State", state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class Control:
@@ -16,7 +16,7 @@ class Control:
 
 @rule(
     triggers = [
-        ItemStateUpdateTrigger("pFF_Bedroom_Light_Hue_Left_Switch", state=scope.ON)
+        ItemStateChangeTrigger("pFF_Bedroom_Light_Hue_Left_Switch", state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class LeftControl:
@@ -28,7 +28,7 @@ class LeftControl:
             
 @rule(
     triggers = [
-        ItemStateUpdateTrigger("pFF_Bedroom_Light_Hue_Right_Switch", state=scope.ON)
+        ItemStateChangeTrigger("pFF_Bedroom_Light_Hue_Right_Switch", state=scope.ON, previous_state=scope.OFF)
     ]
 )
 class RightControl:

@@ -1093,7 +1093,9 @@ class StoragePower:
                     remaining_total_solar_production_until_calculation_slot_end = 0 if calculation_slot_is_today_morning else today_total_remaining_solar_production
                     remaining_chargeable_solar_production_until_calculation_slot_end = 0 if calculation_slot_is_today_morning else today_chargeable_remaining_solar_production
                 else:
-                    remaining_total_solar_production_until_calculation_slot_end = remaining_chargeable_solar_production_until_calculation_slot_end = 0
+                    # early morning... take care about upcomming today solar
+                    remaining_total_solar_production_until_calculation_slot_end = today_total_remaining_solar_production
+                    remaining_chargeable_solar_production_until_calculation_slot_end = today_chargeable_remaining_solar_production
 
                 monthlyDue = False
                 if now < sunrise or now >= sunset:

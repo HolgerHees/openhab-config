@@ -2,7 +2,7 @@ Group                 gInternal_Tuya_Helper                       "Tuya Helper I
 
 Group                 eGF_Livingroom_Humidifier                   "Luftbefeuchter EG"                             <selfinfo>      (lGF_Livingroom) ["Humidifier"]
 Switch                pGF_Livingroom_Humidifier_Online            "Online [%s]"                                   <selfinfo>      (eGF_Livingroom_Humidifier) ["Status","Info"]
-String                pGF_Livingroom_Humidifier_State_Message     "Zusammenfassung [%s]"                          <selfinfo>      (eGF_Livingroom_Humidifier) ["Status","Info"]
+String                pGF_Livingroom_Humidifier_State_Message     "Zusammenfassung [%s]"                          <selfinfo>      (gInternal_Tuya_Helper) ["Status","Info"]
 
 Switch                pGF_Livingroom_Humidifier_Auto_Mode         "Automatik openHAB [%s]"                        <selfautomode>  (eGF_Livingroom_Humidifier) ["Status","Enabled"]
 
@@ -18,13 +18,13 @@ String                pGF_Livingroom_Humidifier_Lighting          "Beleuchtung [
 String                pGF_Livingroom_Humidifier_Speed             "Lüftergeschwindigkeit [MAP(tuya_humidifier_level.map):%s]" <selfairing> (eGF_Livingroom_Humidifier) ["Status","Speed"] { channel="tuya:tuyaDevice:humidifier_eg:fan_speed_enum", stateDescription=""[options="level_1=Stufe 1,level_2=Stufe 2,level_3=Stufe 3,level_4=Max"] }
 Switch                pGF_Livingroom_Humidifier_Replace_Filter    "Filter ersetzen [%s]"                          <selfinfo>      (eGF_Livingroom_Humidifier) ["Alarm"]               { channel="tuya:tuyaDevice:humidifier_eg:replace_filter" }
 
-Switch                pGF_Livingroom_Humidifier_Device_Auto_Mode  "Automatik Gerät [%s]"                          <selfautomode>  (eGF_Livingroom_Humidifier) ["Status","Enabled"]    { channel="tuya:tuyaDevice:humidifier_eg:auto" }
-String                pGF_Livingroom_Humidifier_Target            "Zielfeuchtigkeit [%s]"                         <humidity>      (eGF_Livingroom_Humidifier) ["Status","Humidity"]   { channel="tuya:tuyaDevice:humidifier_eg:humidity_target" }
+Switch                pGF_Livingroom_Humidifier_Device_Auto_Mode  "Automatik Gerät [%s]"                          <selfautomode>  (gInternal_Tuya_Helper) ["Status","Enabled"]        { channel="tuya:tuyaDevice:humidifier_eg:auto" }
+String                pGF_Livingroom_Humidifier_Target            "Zielfeuchtigkeit [%s]"                         <humidity>      (gInternal_Tuya_Helper) ["Status","Humidity"]       { channel="tuya:tuyaDevice:humidifier_eg:humidity_target" }
 
 
 Group                 eFF_Bedroom_Humidifier                      "Luftbefeuchter OG"                             <selfinfo>      (lFF_Bedroom) ["Humidifier"]
 Switch                pFF_Bedroom_Humidifier_Online               "Online [%s]"                                   <selfinfo>      (eFF_Bedroom_Humidifier) ["Status","Info"]
-String                pFF_Bedroom_Humidifier_State_Message        "Zusammenfassung [%s]"                          <selfinfo>      (eFF_Bedroom_Humidifier) ["Status","Info"]
+String                pFF_Bedroom_Humidifier_State_Message        "Zusammenfassung [%s]"                          <selfinfo>      (gInternal_Tuya_Helper) ["Status","Info"]
 
 Switch                pFF_Bedroom_Humidifier_Auto_Mode            "Automatik openHAB [%s]"                        <selfautomode>  (eFF_Bedroom_Humidifier) ["Status","Enabled"]
 
@@ -41,6 +41,6 @@ String                pFF_Bedroom_Humidifier_Speed                "Lüftergeschw
 Switch                pFF_Bedroom_Humidifier_Replace_Filter       "Filter ersetzen [%s]"                          <selfinfo>      (eFF_Bedroom_Humidifier) ["Alarm"]                  { channel="tuya:tuyaDevice:humidifier_og:replace_filter" }
 
 
-Switch                pFF_Bedroom_Humidifier_Device_Auto_Mode     "Automatik Gerät [%s]"                          <selfautomode>  (eFF_Bedroom_Humidifier) ["Status","Enabled"]       { channel="tuya:tuyaDevice:humidifier_og:auto" }
-String                pFF_Bedroom_Humidifier_Target               "Zielfeuchtigkeit [%s]"                         <humidity>      (eFF_Bedroom_Humidifier) ["Status","Humidity"]      { channel="tuya:tuyaDevice:humidifier_og:humidity_target" }
+Switch                pFF_Bedroom_Humidifier_Device_Auto_Mode     "Automatik Gerät [%s]"                          <selfautomode>  (gInternal_Tuya_Helper) ["Status","Enabled"]        { channel="tuya:tuyaDevice:humidifier_og:auto" }
+String                pFF_Bedroom_Humidifier_Target               "Zielfeuchtigkeit [%s]"                         <humidity>      (gInternal_Tuya_Helper) ["Status","Humidity"]       { channel="tuya:tuyaDevice:humidifier_og:humidity_target" }
 

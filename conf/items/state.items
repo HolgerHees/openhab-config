@@ -1,7 +1,7 @@
-Group  gInternal_Presence_Helper                              "Presence Helper Items"                 <selfinfo> (gInternal_Applications)
+Group  gInternal_State_Helper                              "Presence Helper Items"                 <selfinfo> (gInternal_Applications)
 
 // **** PRESENCE ****
-Group:Switch:OR(ON, OFF) gOther_Presence_State_Raw            "Präsenz Raw"                           <selflight> (gInternal_Presence_Helper)
+Group:Switch:OR(ON, OFF) gOther_Presence_State_Raw            "Präsenz Raw"                           <selflight> (gInternal_State_Helper)
 // BEWUSST SO: Rohwerte der Handy-Anwesenheit, nur Eingang für die Aggregation.
 // Die ausgewerteten Items (pOther_Presence_*_State) tragen die Tags.
 Switch pOther_Presence_Holger_State_Raw                       "Holger anwesend Raw"                   <selfinfo>  (gOther_Presence_State_Raw)                                               { channel="mqtt:topic:mosquitto:system_service:phone_hhees", expire="20m,state=OFF" }
@@ -11,7 +11,7 @@ Group  eOther_Presence                                        "Präsenz"        
 Number pOther_Presence_State                                  "Präsenz [MAP(state_presence.map):%d]"  <selfinfo>  (eOther_Presence)                                     ["Status","Presence"]
 Number pOther_Presence_Arrive_State                           "Präsenz Ankunft Counter [%d]"          <selfinfo>  (eOther_Presence)                                     ["Status","Info"]
 
-Group:Switch:OR(ON, OFF) gOther_Presence_State                "Präsenz"                               <selflight> (gInternal_Presence_Helper)
+Group:Switch:OR(ON, OFF) gOther_Presence_State                "Präsenz"                               <selflight> (gInternal_State_Helper)
 Switch pOther_Presence_Holger_State                           "Holger anwesend"                       <selfinfo>  (eOther_Presence,gOther_Presence_State)               ["Status","Presence"]
 Switch pOther_Presence_Sandra_State                           "Sandra anwesend"                       <selfinfo>  (eOther_Presence,gOther_Presence_State)               ["Status","Presence"]
 
@@ -19,8 +19,8 @@ Switch pOther_Presence_Sandra_State                           "Sandra anwesend" 
 Group  eOutdoor_Streetside_Gardendoor                         "Gartentür"                             <selfinfo>  (lOutdoor_Streetside)                                 ["Gate"]
 Contact pOutdoor_Streetside_Gardendoor_Bell_State             "Klingel gedrückt [%s]"                             (eOutdoor_Streetside_Gardendoor)                      ["Status"]  { channel="knx:device:bridge:other:switchBell" }
 DateTime pOutdoor_Streetside_Gardendoor_Bell_Last_Change      "Letztes Klingeln [%1$tH:%1$tM:%1$tS, %1$td.%1$tm]" <selfbell> (eOutdoor_Streetside_Gardendoor)           ["Status","Timestamp"]
-Switch   pOutdoor_Streetside_Gardendoor_Opener_Powered        "Türöffner"                             <selfdoor>  (gInternal_Presence_Helper)                                             { channel="knx:device:bridge:other:switchDooropener" }
-Switch   pOutdoor_Streetside_Gardendoor_Opener_Timer          "Türöffner Timer"                       <selfdoor>  (gInternal_Presence_Helper)
+Switch   pOutdoor_Streetside_Gardendoor_Opener_Powered        "Türöffner"                             <selfdoor>  (gInternal_State_Helper)                                             { channel="knx:device:bridge:other:switchDooropener" }
+Switch   pOutdoor_Streetside_Gardendoor_Opener_Timer          "Türöffner Timer"                       <selfdoor>  (gInternal_State_Helper)
 
 //####### GF LIVINGROOM RECEIVER ########
 Group   eGF_Livingroom_Receiver                               "AV-Receiver"                           <selfinfo> (lGF_Livingroom)                                       ["Receiver"]
@@ -35,8 +35,8 @@ Group   eOther_Alarm_Siren                                    "Alarmsirene"     
 Switch  pOther_Alarm_Siren_Powered                            "Eingeschaltet [%s]"                    <selfalarm> (eOther_Alarm_Siren)                                  ["Status","Power"] { channel="knx:device:bridge:other:alarmSiren" }
 
 //####### HELPER SWITCH STATES ######
-Switch pFF_Bedroom_Switches_Long_Pressed_Left_State           "Schlafz. Bett Fenster (lang)"          <selfinfo> (gInternal_Presence_Helper)                                           { channel="knx:device:bridge:other:bedroomLeftLongPressed" }
-Switch pFF_Bedroom_Switches_Long_Pressed_Right_State          "Schlafz. Bett Wand (lang)"             <selfinfo> (gInternal_Presence_Helper)                                           { channel="knx:device:bridge:other:bedroomRightLongPressed" }
+Switch pFF_Bedroom_Switches_Long_Pressed_Left_State           "Schlafz. Bett Fenster (lang)"          <selfinfo> (gInternal_State_Helper)                                                  { channel="knx:device:bridge:other:bedroomLeftLongPressed" }
+Switch pFF_Bedroom_Switches_Long_Pressed_Right_State          "Schlafz. Bett Wand (lang)"             <selfinfo> (gInternal_State_Helper)                                                  { channel="knx:device:bridge:other:bedroomRightLongPressed" }
 
 //####### MANUAL STATE FLAGS #######
 Group  eOther_Manual_States                                   "Aktive Features"                       <selfinfo> (lOther)                                               ["Application"]
@@ -54,17 +54,16 @@ Switch pOther_Manual_State_Auto_Lighting                      "Beleuchtung Autom
 Number pOther_Manual_State_Auto_Rollershutter                 "Rollläden Automatik [MAP(state_rollershutter.map):%s]" <selfautomode> (eOther_Manual_States)             ["Status","Mode"]
 
 //####### AUTOMATIC STATE FLAGS #######
-Group  eOther_Automatic_States                                "Auto Features"                         <selfinfo> (lOther)                                               ["Application"]
-Switch pOther_Automatic_State_Outdoorlights                   "Aussenbeleuchtung Aktiv"               <selflight> (eOther_Automatic_States)                             ["Status","Info"]
-Number pOther_Automatic_State_Rollershutter                   "Rollläden geschlossen [MAP(state_auto_rollershutter.map):%s]" <selfrollershutter> (eOther_Automatic_States) ["Status","Info"]
-DateTime pOther_Automatic_State_Rollershutter_Up              "Rollläden hoch [%1$tH:%1$tM]"          <selfrollershutter> (eOther_Automatic_States)                     ["Calculation","Timestamp"]
-DateTime pOther_Automatic_State_Rollershutter_Down            "Rollläden runter [%1$tH:%1$tM]"        <selfrollershutter> (eOther_Automatic_States)                     ["Calculation","Timestamp"]
-Switch pOther_Automatic_State_Sunprotection_Attic             "Rollladen Dachboden geschlossen"       <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
-Switch pOther_Automatic_State_Sunprotection_Bathroom          "Rollladen Badezimmer geschlossen"      <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
-Switch pOther_Automatic_State_Sunprotection_Dressingroom      "Rollladen Ankleide geschlossen"        <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
-Switch pOther_Automatic_State_Sunprotection_Bedroom           "Rollladen Schlafzimmer geschlossen"    <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
-Switch pOther_Automatic_State_Sunprotection_Livingroom        "Rollläden Wohnzimmer geschlossen"      <selfrollershutter> (eOther_Automatic_States)                     ["Status","Info"]
-Number pOther_Automatic_State_Sunprotection_Terrace           "Beschattung Terrasse geschlossen [MAP(state_auto_terrace.map):%s]" <selfrollershutter> (eOther_Automatic_States) ["Status","Info"]
+Switch pOther_Automatic_State_Outdoorlights                   "Aussenbeleuchtung Aktiv"               <selflight> (gInternal_State_Helper)
+Number pOther_Automatic_State_Rollershutter                   "Rollläden geschlossen [MAP(state_auto_rollershutter.map):%s]" <selfrollershutter> (gInternal_State_Helper)
+DateTime pOther_Automatic_State_Rollershutter_Up              "Rollläden hoch [%1$tH:%1$tM]"          <selfrollershutter> (gInternal_State_Helper)
+DateTime pOther_Automatic_State_Rollershutter_Down            "Rollläden runter [%1$tH:%1$tM]"        <selfrollershutter> (gInternal_State_Helper)
+Switch pOther_Automatic_State_Sunprotection_Attic             "Rollladen Dachboden geschlossen"       <selfrollershutter> (gInternal_State_Helper)
+Switch pOther_Automatic_State_Sunprotection_Bathroom          "Rollladen Badezimmer geschlossen"      <selfrollershutter> (gInternal_State_Helper)
+Switch pOther_Automatic_State_Sunprotection_Dressingroom      "Rollladen Ankleide geschlossen"        <selfrollershutter> (gInternal_State_Helper)
+Switch pOther_Automatic_State_Sunprotection_Bedroom           "Rollladen Schlafzimmer geschlossen"    <selfrollershutter> (gInternal_State_Helper)
+Switch pOther_Automatic_State_Sunprotection_Livingroom        "Rollläden Wohnzimmer geschlossen"      <selfrollershutter> (gInternal_State_Helper)
+Number pOther_Automatic_State_Sunprotection_Terrace           "Beschattung Terrasse geschlossen [MAP(state_auto_terrace.map):%s]" <selfrollershutter> (gInternal_State_Helper)
 
 //####### STATE MESSAGES #######
 Group  eOther_State_Messages                                  "Status Nachrichten"                    <selfinfo> (lOther)                                               ["Application"]
@@ -79,16 +78,16 @@ String pOther_State_Message_Main                              "Status Hauswirtsc
 
 //####### SCENES #######
 Group  eOther_Scenes                                          "Szenen"                                <selfinfo> (lOther)                                               ["Application"]
-Switch pOther_Scene1                                          "Scene 1"                               <selfautomode> (gInternal_Presence_Helper)
-Switch pOther_Scene2                                          "Scene 2"                               <selfautomode> (gInternal_Presence_Helper)
-Switch pOther_Scene3                                          "Scene 3"                               <selfautomode> (gInternal_Presence_Helper)
+Switch pOther_Scene1                                          "Scene 1"                               <selfautomode> (gInternal_State_Helper)
+Switch pOther_Scene2                                          "Scene 2"                               <selfautomode> (gInternal_State_Helper)
+Switch pOther_Scene3                                          "Scene 3"                               <selfautomode> (gInternal_State_Helper)
 Switch pOther_Scene4                                          "Szene Gute Nacht"                      <selfautomode> (eOther_Scenes)                                    ["Status","Info"] { autoupdate="false" }
 Switch pOther_Scene5                                          "Szene Ich gehe raus"                   <selfautomode> (eOther_Scenes)                                    ["Status","Info"] { autoupdate="false" }
-Switch pOther_Scene6                                          "Scene 6"                               <selfautomode> (gInternal_Presence_Helper)
-Switch pOther_Scene7                                          "Scene 7"                               <selfautomode> (gInternal_Presence_Helper)
-Switch pOther_Scene8                                          "Scene 8"                               <selfautomode> (gInternal_Presence_Helper)
-Switch pOther_Scene9                                          "Scene 9"                               <selfautomode> (gInternal_Presence_Helper)
+Switch pOther_Scene6                                          "Scene 6"                               <selfautomode> (gInternal_State_Helper)
+Switch pOther_Scene7                                          "Scene 7"                               <selfautomode> (gInternal_State_Helper)
+Switch pOther_Scene8                                          "Scene 8"                               <selfautomode> (gInternal_State_Helper)
+Switch pOther_Scene9                                          "Scene 9"                               <selfautomode> (gInternal_State_Helper)
 
 //####### SCENES #######
-String Chart_From                                             "Zeitraum"                              <selfcalendar> (gInternal_Presence_Helper)
-String HabpanelViewer_Control_Cmd                             "Habpanel Command"                      <selfautomode> (gInternal_Presence_Helper)
+String Chart_From                                             "Zeitraum"                              <selfcalendar> (gInternal_State_Helper)
+String HabpanelViewer_Control_Cmd                             "Habpanel Command"                      <selfautomode> (gInternal_State_Helper)

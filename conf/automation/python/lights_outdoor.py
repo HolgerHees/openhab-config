@@ -43,7 +43,7 @@ class LightState:
 @rule(
     triggers = [
 #        ItemStateChangeTrigger("pOutdoor_Streetside_Frontdoor_Motiondetector_State", scope.OPEN),
-        ItemStateChangeTrigger("pOutdoor_Toolshed_Right_Motiondetector_State", scope.OPEN)
+        ItemStateChangeTrigger("pOutdoor_Toolshed_Right_Motiondetector_State", state=scope.OPEN, previous_state=scope.CLOSED)
     ],
     conditions = [
         ItemStateCondition("pOther_Astro_Light_Level", operator="<=", state="0 lx" ) # only during night
@@ -189,7 +189,7 @@ class MotionDetector:
         self.triggerMappings = {}
         for i, entry in enumerate(LIGHT_SETUP):
             for motionDetectorItem in entry[2]:
-                triggers.append(ItemStateChangeTrigger(motionDetectorItem,state=scope.OPEN))
+                triggers.append(ItemStateChangeTrigger(motionDetectorItem, state=scope.OPEN, previous_state=scope.CLOSED))
                 self.triggerMappings[motionDetectorItem]=i
         return triggers
 
